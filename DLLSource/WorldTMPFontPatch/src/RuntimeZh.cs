@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using BepInEx;
 
 namespace WorldTMPFontPatch
@@ -20,6 +21,7 @@ namespace WorldTMPFontPatch
     {
         private static readonly Dictionary<string, string> Map = new Dictionary<string, string>();
         private static string[] _keys = new string[0];
+        private static Regex[] _wordRx = new Regex[0];
 
         public static void Init()
         {
@@ -43,6 +45,14 @@ namespace WorldTMPFontPatch
                 }
                 _keys = new string[Map.Count];
                 Map.Keys.CopyTo(_keys, 0);
+                // 纯字母词预先编译「词边界」正则，避免 Metallics 这类误伤
+                _wordRx = new Regex[_keys.Length];
+                for (int i = 0; i < _keys.Length; i++)
+                {
+                    if (IsPlainWord(_keys[i]))
+                        _wordRx[i] = new Regex(@"(?<![A-Za-z])" + Regex.Escape(_keys[i]) + @"(?![A-Za-z])",
+                                               RegexOptions.Compiled);
+                }
                 BepInEx.Logging.Logger.CreateLogSource("RuntimeZh").LogInfo($"已载入 {Map.Count} 条渲染时替换");
             }
             catch (Exception e)
@@ -66,19 +76,48 @@ namespace WorldTMPFontPatch
             if (Map.TryGetValue(src, out hit))
                 return hit;
 
-            // 拼接串：整句里包含某条英文，就替换掉那部分
+            // 拼接串：整句里包含某条英文，就替换掉那部分。
+            //
+            // 不设长度门槛 —— 短词（Metal / Stop）同样参与替换，但必须按**词边界**
+            // 匹配，否则 "Metal" 会命中 "Metallic"，"Stop" 会命中 "Stopping"。
+            // 这里只影响显示文本，不碰任何数据，所以不存在"改坏代码"的问题。
             string result = src;
             bool changed = false;
             for (int i = 0; i < _keys.Length; i++)
             {
                 string k = _keys[i];
-                if (k.Length >= 8 && result.IndexOf(k, StringComparison.Ordinal) >= 0)
+                if (result.IndexOf(k, StringComparison.Ordinal) < 0)
+                    continue;
+
+                if (IsPlainWord(k))
                 {
+                    // 纯字母词：用词边界，避免命中更长单词的一部分
+                    if (_wordRx[i].IsMatch(result))
+                    {
+                        result = _wordRx[i].Replace(result, Map[k]);
+                        changed = true;
+                    }
+                }
+                else
+                {
+                    // 含空格/标点/标签的碎片本身足够独特，直接替换
                     result = result.Replace(k, Map[k]);
                     changed = true;
                 }
             }
             return changed ? result : null;
+        }
+
+        /// <summary>是否纯字母词（只有大小写字母）。</summary>
+        private static bool IsPlainWord(string s)
+        {
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')))
+                    return false;
+            }
+            return s.Length > 0;
         }
     }
 }
