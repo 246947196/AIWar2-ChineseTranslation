@@ -33,6 +33,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         PatchCharMapping.Ensure();
         Harmony.CreateAndPatchAll(typeof(WorldTMPFontPatchPlugin));
         TextCapture.Init();
+        RuntimeZh.Init();
         EnsureFonts();
     }
 
@@ -336,6 +337,19 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
     {
         if (cachedLegacyFont == null) return;
         string text = value ?? "";
+
+        // 渲染时替换：覆盖那些磁盘上找不到源的文本（运行时拼接/存档固化）
+        string zh = RuntimeZh.Translate(text);
+        if (zh != null)
+        {
+            UnityEngine.UI.Text ov = EnsureOverlay(__instance);
+            if (ov != null)
+            {
+                __instance.color = new Color(0, 0, 0, 0);
+                ov.text = StripRichTextRegex.Replace(zh, "");
+                return;
+            }
+        }
         bool hasDamage = text.Contains("_") || text.Contains("?");
 
         // Fast path: known targets

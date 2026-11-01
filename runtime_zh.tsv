@@ -1,0 +1,3 @@
+# 渲染时替换表：磁盘上找不到源的文本（运行时拼接/存档固化）
+# 格式：英文<TAB>中文，换行用 \n
+click a planet on the galaxy map to select your homeworld.	在银河地图上点击一颗星球来选择你的母星。
