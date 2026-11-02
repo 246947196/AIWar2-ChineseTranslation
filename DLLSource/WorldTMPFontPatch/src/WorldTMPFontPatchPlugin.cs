@@ -205,9 +205,38 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         // 只剥「legacy UnityEngine.UI.Text 不认识」的 TMP 专有标签：
         // <pos=50> <sprite=...> <space=...> <voffset> <link> … 会被当正文画出来。
         // <color> <b> <i> <u> <s> <size> 老式 Text 都支持，必须保留，否则提示全白。
-        @"</?(?:pos|sprite|space|voffset|cspace|mspace|link|indent|align|gradient|mark|nobr|margin|line-height|font-weight|size)[^>]*>",
+        @"</?(?:pos|sprite|space|voffset|cspace|mspace|link|indent|align|gradient|mark|nobr|margin|line-height|font-weight)[^>]*>",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+
+
+    /// <summary>
+    /// 把 TMP 的 &lt;size=108%&gt; 换算成老式 Text 认识的 &lt;size=24&gt;。
+    ///
+    /// 老式 Text 的 size 只接受纯数字，遇到带百分号的标签会整体放弃解析，
+    /// 把后面所有内容当纯文本画出来。但直接剥掉又会丢失大小字分级，
+    /// 所以按覆盖层的实际字号换算成绝对像素。
+    /// </summary>
+    private static readonly Regex SizeTagRegex = new Regex(
+        @"<size=(\d+(?:\.\d+)?)(%?)>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static string ConvertSizeTags(string s, int overlayFontSize)
+    {
+        if (string.IsNullOrEmpty(s) || s.IndexOf("<size=", StringComparison.OrdinalIgnoreCase) < 0)
+            return s;
+        return SizeTagRegex.Replace(s, m =>
+        {
+            double v;
+            if (!double.TryParse(m.Groups[1].Value, System.Globalization.NumberStyles.Float,
+                                 System.Globalization.CultureInfo.InvariantCulture, out v))
+                return string.Empty;
+            int px = m.Groups[2].Value == "%"
+                ? (int)Math.Round(overlayFontSize * v / 100.0)   // 百分比 → 按当前字号折算
+                : (int)Math.Round(v * 2);                        // 绝对点数 → 覆盖层是 2× 绘制再缩 0.5
+            if (px < 6) px = 6;
+            return "<size=" + px + ">";
+        });
+    }
 
     /// <summary>
     /// 修正富文本标签的嵌套顺序。
@@ -472,7 +501,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
             if (ov != null)
             {
                 __instance.color = new Color(0, 0, 0, 0);
-                string finalZh = NormalizeTags(StripRichTextRegex.Replace(zh, ""));
+                string finalZh = NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(zh, ov.fontSize), ""));
                 ov.supportRichText = true;
                 ov.text = finalZh;
                 if (__instance.name == "SubjectSummaryText")
@@ -505,12 +534,12 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
                 if (restored == text)
                     Log($"RENDER#{renderCounter}: NO_RESTORE_NEEDED (or failed)");
                 legacy.supportRichText = true;
-                legacy.text = NormalizeTags(StripRichTextRegex.Replace(restored, ""));
+                legacy.text = NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(restored, legacy.fontSize), ""));
             }
             else
             {
                 legacy.supportRichText = true;
-                legacy.text = NormalizeTags(StripRichTextRegex.Replace(text, ""));
+                legacy.text = NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(text, legacy.fontSize), ""));
             }
             return;
         }
