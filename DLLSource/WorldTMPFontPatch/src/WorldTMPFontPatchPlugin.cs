@@ -238,6 +238,36 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         });
     }
 
+
+    /// <summary>
+    /// 用 TMP 自己的排版结果校准覆盖层字号 —— 不再靠人工试系数。
+    ///
+    /// TMP 的 preferredHeight 是它按当前字号排出来的高度；覆盖层是 2× 绘制再缩 0.5，
+    /// 所以它的 prepreferredHeight/2 才是等效高度。两者一比就是该乘的系数，
+    /// 差得不多（±12% 内）就不动，避免来回抖动。
+    /// </summary>
+    private static void FitToTmp(UnityEngine.UI.Text legacy, TMP_Text tmp)
+    {
+        try
+        {
+            if (legacy == null || tmp == null) return;
+            float tmpH = tmp.preferredHeight;
+            float legacyH = legacy.preferredHeight / 2f;
+            if (tmpH <= 1f || legacyH <= 1f) return;
+
+            float ratio = tmpH / legacyH;
+            if (ratio > 0.9f && ratio < 1.12f) return;      // 已经接近，不动
+            if (ratio < 0.5f) ratio = 0.5f;
+            if (ratio > 1.8f) ratio = 1.8f;
+
+            int next = (int)Math.Round(legacy.fontSize * ratio);
+            if (next < 8) next = 8;
+            if (next > 240) next = 240;
+            legacy.fontSize = next;
+        }
+        catch { }
+    }
+
     /// <summary>
     /// 修正富文本标签的嵌套顺序。
     ///
@@ -504,6 +534,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
                 string finalZh = NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(zh, ov.fontSize), ""));
                 ov.supportRichText = true;
                 ov.text = finalZh;
+                FitToTmp(ov, __instance);
                 if (__instance.name == "SubjectSummaryText")
                 {
                     Log("FINAL head=" + finalZh.Substring(0, Math.Min(160, finalZh.Length)));
@@ -535,6 +566,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
                     Log($"RENDER#{renderCounter}: NO_RESTORE_NEEDED (or failed)");
                 legacy.supportRichText = true;
                 legacy.text = NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(restored, legacy.fontSize), ""));
+                FitToTmp(legacy, __instance);
             }
             else
             {
