@@ -167,6 +167,27 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         return s.Length <= max ? s : s.Substring(0, max) + "...";
     }
 
+
+    /// <summary>
+    /// TMP 实际使用的字号。
+    ///
+    /// TMP 开了自动缩放时，fontSize 是上限值，真正渲染用的是 textInfo 里每个字符的
+    /// pointSize。用 fontSize 去算覆盖层字号，会得到偏大的结果 —— 表现就是字把框占满。
+    /// </summary>
+    private static float EffectivePointSize(TMP_Text tmp)
+    {
+        try
+        {
+            if (tmp.textInfo != null && tmp.textInfo.characterCount > 0)
+            {
+                float ps = tmp.textInfo.characterInfo[0].pointSize;
+                if (ps > 1f) return ps;
+            }
+        }
+        catch { }
+        return tmp.fontSize;
+    }
+
     // ========== Rich text stripping ==========
     private static readonly Regex StripRichTextRegex = new Regex(
         // 只剥「legacy UnityEngine.UI.Text 不认识」的 TMP 专有标签：
@@ -285,7 +306,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
 
         __instance.color = new Color(0, 0, 0, 0);
 
-        int fontSize = Math.Max(11, (int)(__instance.fontSize * 0.65f));
+        int fontSize = Math.Max(11, (int)(EffectivePointSize(__instance) * 0.65f));
 
         var go = new GameObject("TMP_LegacyOverlay", typeof(RectTransform));
         go.transform.SetParent(__instance.transform, false);
@@ -313,6 +334,9 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         t.lineSpacing = 0.9664f;
         t.alignment = TextAnchor.UpperLeft;
         t.supportRichText = true;
+        t.resizeTextForBestFit = true;
+        t.resizeTextMinSize = 8;
+        t.resizeTextMaxSize = Math.Max(12, fontSize * 2);
         t.color = Color.white;
         t.verticalOverflow = VerticalWrapMode.Overflow;
         t.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -343,7 +367,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         {
             // Create on-demand
             tmp.color = new Color(0, 0, 0, 0);
-            int fontSize = Math.Max(11, (int)(tmp.fontSize * 0.65f));
+            int fontSize = Math.Max(11, (int)(EffectivePointSize(tmp) * 0.65f));
 
             var go = new GameObject("TMP_LegacyOverlay", typeof(RectTransform));
             go.transform.SetParent(tmp.transform, false);
@@ -366,6 +390,9 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
             legacy.lineSpacing = 0.9664f;
             legacy.alignment = TextAnchor.UpperLeft;
             legacy.supportRichText = true;
+            legacy.resizeTextForBestFit = true;      // 超出框时自动缩小，而不是把框撑满
+            legacy.resizeTextMinSize = 8;
+            legacy.resizeTextMaxSize = fontSize * 2;
             legacy.color = Color.white;
             legacy.verticalOverflow = VerticalWrapMode.Overflow;
             legacy.horizontalOverflow = HorizontalWrapMode.Wrap;
