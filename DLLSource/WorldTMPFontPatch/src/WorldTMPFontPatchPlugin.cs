@@ -168,9 +168,10 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
 
     // ========== Rich text stripping ==========
     private static readonly Regex StripRichTextRegex = new Regex(
-        // 只剥「legacy UI.Text 不认识的」TMP 专有标签；<color>/<b>/<i>/<u>/<s>/<size>
-        // 老式 Text 都支持，必须保留 —— 否则提示会变成一片白，颜色分级全丢。
-        @"</?(?:pos|sprite|space|voffset|cspace|mspace|link|indent|align|gradient|mark|nobr|margin|line-height)[^>]*>",
+        // 只剥「legacy UnityEngine.UI.Text 不认识」的 TMP 专有标签：
+        // <pos=50> <sprite=...> <space=...> <voffset> <link> … 会被当正文画出来。
+        // <color> <b> <i> <u> <s> <size> 老式 Text 都支持，必须保留，否则提示全白。
+        @"</?(?:pos|sprite|space|voffset|cspace|mspace|link|indent|align|gradient|mark|nobr|margin|line-height|font-weight)[^>]*>",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     // ========== Target detection (matches ChatLog and OngoingMessage TMP components) ==========
@@ -342,9 +343,19 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
     {
         // 用 __0 按位置取第一个参数：TMP 的形参名不一定是 text，按名匹配会失败
         if (string.IsNullOrEmpty(__0)) return;
+        if (__0.IndexOf("<pos=", StringComparison.Ordinal) >= 0)
+            Log("TAGDBG SetText len=" + __0.Length + " head=" + __0.Substring(0, Math.Min(60, __0.Length)));
         string zh = RuntimeZh.Translate(__0);
-        if (zh != null) __0 = zh;
-        else TextCapture.RecordExternal(__0, "TMP.SetText");
+        if (zh != null) 
+        {
+            __0 = zh;
+            // 直接在 TMP 上显示中文翻译，保留所有 HTML 标签
+            Log($"TMD.SETTEXT translated: \"{Truncate(__0, 80)}\"");
+        }
+        else 
+        {
+            TextCapture.RecordExternal(__0, "TMP.SetText");
+        }
     }
 
     // ========== LAYER: set_text display interception ==========
@@ -354,6 +365,10 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
     {
         if (cachedLegacyFont == null) return;
         string text = value ?? "";
+
+        if (text.IndexOf("<pos=", StringComparison.Ordinal) >= 0)
+            Log("TAGDBG set_text name=" + __instance.name + " richText=" + __instance.richText
+                + " len=" + text.Length + " head=" + text.Substring(0, Math.Min(60, text.Length)));
 
         // 渲染时替换：覆盖那些磁盘上找不到源的文本（运行时拼接/存档固化）
         string zh = RuntimeZh.Translate(text);
