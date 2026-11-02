@@ -168,7 +168,10 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
 
     // ========== Rich text stripping ==========
     private static readonly Regex StripRichTextRegex = new Regex(
-        @"</?(?:link|u|s|mark|size|voffset|cspace|mspace|sub|sup)[^>]*>",
+        // 覆盖层用 legacy UI.Text 渲染，它只认 <b>/<i>/<color>/<size>，
+        // <pos>/<sprite>/<space>/<voffset> 等 TMP 专有标签会被当成正文画出来。
+        // 所以走覆盖层时一律剥离全部标签（宁可丢颜色，也不能露标签）。
+        @"<[^>]{1,60}>",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     // ========== Target detection (matches ChatLog and OngoingMessage TMP components) ==========

@@ -52,6 +52,18 @@ namespace WorldTMPFontPatch
                     if (IsPlainWord(_keys[i]))
                         _wordRx[i] = new Regex(@"(?<![A-Za-z])" + Regex.Escape(_keys[i]) + @"(?![A-Za-z])",
                                                RegexOptions.Compiled);
+                    else if (_keys[i].IndexOf(' ') >= 0)
+                    {
+                        // 多词片段：把空格换成 \s+，这样原文被换行/多空格断开时也能命中
+                        string[] parts = _keys[i].Split(' ');
+                        var sb = new StringBuilder();
+                        for (int q = 0; q < parts.Length; q++)
+                        {
+                            if (q > 0) sb.Append(@"\s+");
+                            sb.Append(Regex.Escape(parts[q]));
+                        }
+                        _wordRx[i] = new Regex(sb.ToString(), RegexOptions.Compiled);
+                    }
                 }
                 BepInEx.Logging.Logger.CreateLogSource("RuntimeZh").LogInfo($"已载入 {Map.Count} 条渲染时替换");
             }
@@ -89,7 +101,7 @@ namespace WorldTMPFontPatch
                 if (result.IndexOf(k, StringComparison.Ordinal) < 0)
                     continue;
 
-                if (IsPlainWord(k))
+                if (_wordRx[i] != null)
                 {
                     // 纯字母词：用词边界，避免命中更长单词的一部分
                     if (_wordRx[i].IsMatch(result))
