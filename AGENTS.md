@@ -1147,3 +1147,81 @@ python tools\patch_external_dlls.py --refresh-base   # 重新取基线并重打
 教训：**验证必须进到游戏里**（主菜单加载不出来这些错误）。上次我只跑到主菜单
 就宣布"归零"，用户一进游戏就弹错。以后验收 = 启动 → 进一次战役/教程 → 退出 →
 `python tools\check_run.py`。
+
+---
+
+## 2026-11-02 全天：长句批量翻译 + 悬浮窗事故回滚
+
+### 本轮真正完成的
+
+- `AIWarExternalCode` 里「≥6 个英文词、且像人话」的句子全部翻完（1,673 → 598 → 91 条真句子）。
+  过滤链：词数 → 排除技术串（IL/Harmony/TID/`{0}`）→ 排除日志开头（Bug/Cannot/Could not/…）
+  → 排除「不对玩家说话」的串。工具：`tools/dump_ui_batch.py`，逐批出料 +
+  `tools/batches/apply_batch.py` 写覆盖层。
+- 结局旁白 10 段（`AIWarExternalVisualizationCode`，含 Apkallu 线）。
+- `DeepProcessingCode` 界面文本 4 条。
+- 碎片模板 19 条：`Stored:` / `   Inflow:` / `Civil Authority Balance:` / `(Repayment:` /
+  `Direct Construction` / `<b>Metal Spending On ` / `</color> Warp Gate on ` / `Active <color=#`
+  / ` attack waves on planet ` / ` from wormhole ` / `Wormhole between planets ` 等。
+  这类是「中文名塞进英文模板」，每个碎片都不到 6 词，词数口径永远抓不到。
+- IL 替换：Ext 9,575 / Deep 239 / Viz 118；`manual_zh.tsv` 239 → 283 条。
+- 修 `deploy.ps1`：外部 DLL 一直被跳过（哈希只认原始基线，第一次部署后永不匹配）。
+  现在只要游戏内文件 ∈ {基线, 上次产物} 就允许部署。
+
+### 事故：把悬浮窗拖进覆盖层（本次最大教训）
+
+现象（用户三次截图递进）：
+1. 悬停单位，整块提示露出 `<pos=50><color=#...>` 原始标签
+2. 改完标签后颜色全丢
+3. 再改后字号忽大忽小、图标丢失、文字重叠、别的框颜色也变了
+
+根因链：
+- 起因是要翻译「提示：click a planet on the galaxy map…」→ 引入 `RuntimeZh`（渲染时替换）
+- `RuntimeZh` 命中后调 `EnsureOverlay()`，把 `SubjectSummaryText` 拖进老式 `UI.Text`
+- 而 `NeedsChineseOverlay()` 原本只覆盖 `ChatLog` / `BasicText` ——
+  **悬浮窗本来走 TMP 原生渲染，图标/字号/颜色都是好的**
+- 老式 Text 不支持 `<sprite>`（图标）、`<size=108%>`（百分比）、`<pos>`，
+  于是一个个剥掉/换算 → 信息丢失、字号错乱
+- 为补救又加 `NormalizeTags` / `ConvertSizeTags` / `FinalGuard` / `FitToTmp`，
+  规则互相反馈（换算基准被自动校准改小 → 108% 算成 9 → 标签非法 → 整段当纯文本）
+- 越修越偏，最后连不相干的框都被波及
+
+处理：`DLLSource/WorldTMPFontPatch` 整体回退到 `55e3c4c`，插件 30KB → 24KB。
+提交 `c49a5ad`。`RuntimeZh.cs` 留在仓库但不参与编译（机制见 `d53032c`）。
+
+**教训（下次别犯）**
+- 悬浮窗（`SubjectSummaryText` 等）**不要碰**。TMP 自己会把图标、字号、颜色排好。
+- 覆盖层只服务 `ChatLog` / `BasicText`；任何新需求都不该扩大这个名单。
+- 只解决中文显示，不动渲染管道。
+- 症状驱动修补是无底洞：出现第二个症状就该回滚重来，而不是加第三条规则。
+
+### 未解决：银河地图的提示条
+
+`提示：click a planet on the galaxy map to select your homeworld.`
+
+已排除（都试过，都没命中）：
+- 不在 XML / 六个已补丁 DLL / `arcenui` / `resources.assets` / `level0` / `Assembly-CSharp`
+  （ASCII 与 UTF-16 都搜过）
+- 不走 `TMP_Text.set_text`（采集 173 条里没有它）
+- 不走 `TMP_Text.SetText(string, bool)`（挂上钩子后仍无）
+- 不走 `UI.Text.set_text`（62 条 UI.Text 记录里也没有）
+- 采集器会跳过含中文的串，所以「提示：」来自 DLL 翻译，后半段英文是另一处拼接
+
+**下次接手先定位，不要动手**：
+- 给 `TMP_InputField.set_text` / `TMP_Text.SetText(string)` / `SetCharArray` /
+  `textInfo` / ArcenUI 自绘路径各挂只记录不改的探针
+- 或反射遍历场景内所有 `Text` / `TMP_Text`，打印 `name + text`，直接找出承载这句话的组件
+- 定位到组件后再决定：DLL 补译，还是组件专属处理
+
+### 当前状态
+
+- 可玩、无报错；XML 26,618 条完整
+- DLL：Ext 9,575 / Deep 239 / Viz 118 处替换
+- 插件 24KB：覆盖层仅 ChatLog/BasicText + 聊天框 pivot 修复 + 运行时采集
+- 远端 `main` = `55e3c4c`（之后的回滚提交 `c49a5ad` 尚未推送）
+
+### 下次接手顺序
+
+1. 先读本节「事故」与「未解决」两条
+2. `git log --oneline -5` 确认落点
+3. 动插件之前先问一句：这处界面本来是好的吗？
