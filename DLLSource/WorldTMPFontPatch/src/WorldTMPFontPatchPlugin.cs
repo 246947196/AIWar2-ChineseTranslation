@@ -268,6 +268,20 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         catch { }
     }
 
+
+    /// <summary>
+    /// 最终兜底：处理完仍残留标签（说明有老式 Text 不认的写法），就全部剥掉。
+    ///
+    /// 老式 Text 遇到非法标签会把整段当纯文本画出来 —— 屏幕上出现
+    /// &lt;b&gt;&lt;size=9&gt;&lt;color=#...&gt; 这种东西，比丢颜色难看得多。
+    /// 所以宁可退化成纯文本，也不允许标签漏到界面上。
+    /// </summary>
+    private static string FinalGuard(string s)
+    {
+        if (string.IsNullOrEmpty(s) || s.IndexOf('<') < 0) return s;
+        return Regex.Replace(s, "<[^>]{1,80}>", string.Empty);
+    }
+
     /// <summary>
     /// 修正富文本标签的嵌套顺序。
     ///
@@ -531,10 +545,13 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
             if (ov != null)
             {
                 __instance.color = new Color(0, 0, 0, 0);
-                string finalZh = NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(zh, ov.fontSize), ""));
+                int baseSize = Math.Max(12, (int)Math.Round(EffectivePointSize(__instance) * 2));
+                ov.fontSize = baseSize;
+                // 换算基准必须固定为「点值×2」：之前用 ov.fontSize 做基准，
+                // 它会被自动校准改小，于是 108% 被算成 9，尺寸一路漂掉。
+                string finalZh = FinalGuard(NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(zh, baseSize), "")));
                 ov.supportRichText = true;
                 ov.text = finalZh;
-                FitToTmp(ov, __instance);
                 if (__instance.name == "SubjectSummaryText")
                 {
                     Log("FINAL head=" + finalZh.Substring(0, Math.Min(160, finalZh.Length)));
@@ -564,14 +581,17 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
                     ? RestoreChatLogText(text) : RestoreOngoingText(text);
                 if (restored == text)
                     Log($"RENDER#{renderCounter}: NO_RESTORE_NEEDED (or failed)");
+                int baseSize = Math.Max(12, (int)Math.Round(EffectivePointSize(__instance) * 2));
+                legacy.fontSize = baseSize;
                 legacy.supportRichText = true;
-                legacy.text = NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(restored, legacy.fontSize), ""));
-                FitToTmp(legacy, __instance);
+                legacy.text = FinalGuard(NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(restored, baseSize), "")));
             }
             else
             {
+                int baseSize = Math.Max(12, (int)Math.Round(EffectivePointSize(__instance) * 2));
+                legacy.fontSize = baseSize;
                 legacy.supportRichText = true;
-                legacy.text = NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(text, legacy.fontSize), ""));
+                legacy.text = FinalGuard(NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(text, baseSize), "")));
             }
             return;
         }
