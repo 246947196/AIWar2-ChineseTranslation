@@ -55,6 +55,18 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         }
     }
 
+    /// <summary>供 TextCapture 调用的翻译入口。</summary>
+    public static string RuntimeTranslate(string src)
+    {
+        return RuntimeZh.Translate(src);
+    }
+
+    /// <summary>供其它类写日志。</summary>
+    public static void LogFromCapture(string msg)
+    {
+        Log(msg);
+    }
+
     private static void Log(string msg)
     {
         try { File.AppendAllText(LogPath, $"[{DateTime.Now:HH:mm:ss}] {msg}\n"); }
@@ -193,7 +205,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         // 只剥「legacy UnityEngine.UI.Text 不认识」的 TMP 专有标签：
         // <pos=50> <sprite=...> <space=...> <voffset> <link> … 会被当正文画出来。
         // <color> <b> <i> <u> <s> <size> 老式 Text 都支持，必须保留，否则提示全白。
-        @"</?(?:pos|sprite|space|voffset|cspace|mspace|link|indent|align|gradient|mark|nobr|margin|line-height|font-weight)[^>]*>",
+        @"</?(?:pos|sprite|space|voffset|cspace|mspace|link|indent|align|gradient|mark|nobr|margin|line-height|font-weight|size)[^>]*>",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
 
