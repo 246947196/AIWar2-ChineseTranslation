@@ -174,6 +174,59 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         @"</?(?:pos|sprite|space|voffset|cspace|mspace|link|indent|align|gradient|mark|nobr|margin|line-height|font-weight)[^>]*>",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+
+    /// <summary>
+    /// 修正富文本标签的嵌套顺序。
+    ///
+    /// 游戏拼出来的串经常是 &lt;b&gt;&lt;color&gt;&lt;size&gt;…&lt;/color&gt;&lt;/b&gt;&lt;/size&gt;
+    /// 这种「闭合顺序与打开顺序不一致」的写法。Unity 老式 Text 对这种写法很宽容，
+    /// 但会出现颜色/字号串到下一行的现象。这里按栈重建闭合序列：
+    /// 遇到 &lt;/X&gt; 就先把它上面未闭合的标签依次闭合，再闭合 X。
+    /// </summary>
+    private static string NormalizeTags(string s)
+    {
+        if (string.IsNullOrEmpty(s) || s.IndexOf('<') < 0) return s;
+
+        var sb = new System.Text.StringBuilder(s.Length + 16);
+        var stack = new System.Collections.Generic.List<string>();
+        int i = 0;
+        while (i < s.Length)
+        {
+            int lt = s.IndexOf('<', i);
+            if (lt < 0) { sb.Append(s, i, s.Length - i); break; }
+            sb.Append(s, i, lt - i);
+
+            int gt = s.IndexOf('>', lt);
+            if (gt < 0) { sb.Append(s, lt, s.Length - lt); break; }
+
+            string tag = s.Substring(lt, gt - lt + 1);
+            string inner = tag.Substring(1, tag.Length - 2).Trim();
+
+            if (inner.StartsWith("/", StringComparison.Ordinal))
+            {
+                string name = inner.Substring(1).Trim().ToLowerInvariant();
+                int idx = stack.LastIndexOf(name);
+                if (idx >= 0)
+                {
+                    for (int k = stack.Count - 1; k >= idx; k--)
+                        sb.Append("</").Append(stack[k]).Append('>');
+                    stack.RemoveRange(idx, stack.Count - idx);
+                }
+                // 没有对应开标签的闭合标签直接丢弃
+            }
+            else
+            {
+                string name = inner.Split('=')[0].Trim().ToLowerInvariant();
+                sb.Append(tag);
+                if (name.Length > 0) stack.Add(name);
+            }
+            i = gt + 1;
+        }
+        for (int k = stack.Count - 1; k >= 0; k--)
+            sb.Append("</").Append(stack[k]).Append('>');
+        return sb.ToString();
+    }
+
     // ========== Target detection (matches ChatLog and OngoingMessage TMP components) ==========
     // OngoingMessage uses "BasicText" (NOT "BasicTextUnderlay" — that's the prefab name, not the instance)
     private static bool NeedsChineseOverlay(TMP_Text instance)
@@ -378,7 +431,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
             if (ov != null)
             {
                 __instance.color = new Color(0, 0, 0, 0);
-                string finalZh = StripRichTextRegex.Replace(zh, "");
+                string finalZh = NormalizeTags(StripRichTextRegex.Replace(zh, ""));
                 ov.supportRichText = true;
                 ov.text = finalZh;
                 if (__instance.name == "SubjectSummaryText")
@@ -402,12 +455,12 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
                 if (restored == text)
                     Log($"RENDER#{renderCounter}: NO_RESTORE_NEEDED (or failed)");
                 legacy.supportRichText = true;
-                legacy.text = StripRichTextRegex.Replace(restored, "");
+                legacy.text = NormalizeTags(StripRichTextRegex.Replace(restored, ""));
             }
             else
             {
                 legacy.supportRichText = true;
-                legacy.text = StripRichTextRegex.Replace(text, "");
+                legacy.text = NormalizeTags(StripRichTextRegex.Replace(text, ""));
             }
             return;
         }
