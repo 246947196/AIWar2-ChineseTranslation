@@ -18,6 +18,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
     private static TMP_FontAsset cachedTMPFont;
     private static bool fontInitialized;
     private static bool _sampleSaved;
+    private static bool _inTmpAssign;
 
     private static readonly object captureLock = new object();
     private static System.Collections.Generic.List<string> capturedMessages = new System.Collections.Generic.List<string>();
@@ -529,7 +530,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
     [HarmonyPatch(typeof(TMP_Text), "set_text")]
     private static void OnTMPTextSetText(TMP_Text __instance, string value)
     {
-        if (cachedLegacyFont == null) return;
+        if (cachedLegacyFont == null || _inTmpAssign) return;
         string text = value ?? "";
 
         if (text.IndexOf("<b>", StringComparison.Ordinal) >= 0 && text.Length > 400)
@@ -538,34 +539,23 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
                 + " head=" + text.Substring(0, Math.Min(80, text.Length)));
 
         // 渲染时替换：覆盖那些磁盘上找不到源的文本（运行时拼接/存档固化）
+        //
+        // 关键：替换后**直接交回 TMP 渲染**，不走老式 Text 覆盖层。
+        // TMP 自己会处理 <sprite> 图标、<size> 字号、<color> 颜色；
+        // 一旦走覆盖层，图标必丢、字号还要我们自己换算（换错就露标签）。
         string zh = RuntimeZh.Translate(text);
-        if (zh != null)
+        if (zh != null && !_inTmpAssign)
         {
-            UnityEngine.UI.Text ov = EnsureOverlay(__instance);
-            if (ov != null)
+            try
             {
-                __instance.color = new Color(0, 0, 0, 0);
-                int baseSize = Math.Max(12, (int)Math.Round(EffectivePointSize(__instance) * 2));
-                ov.fontSize = baseSize;
-                // 换算基准必须固定为「点值×2」：之前用 ov.fontSize 做基准，
-                // 它会被自动校准改小，于是 108% 被算成 9，尺寸一路漂掉。
-                string finalZh = FinalGuard(NormalizeTags(StripRichTextRegex.Replace(ConvertSizeTags(zh, baseSize), "")));
-                ov.supportRichText = true;
-                ov.text = finalZh;
-                if (__instance.name == "SubjectSummaryText")
-                {
-                    Log("FINAL head=" + finalZh.Substring(0, Math.Min(160, finalZh.Length)));
-                    // 长文本只存一次完整样本，用来定位老式 Text 解析中断的位置
-                    if (finalZh.Length > 1200 && !_sampleSaved)
-                    {
-                        _sampleSaved = true;
-                        try { File.WriteAllText(Path.Combine(Paths.BepInExRootPath, "subject_sample.txt"), finalZh, new System.Text.UTF8Encoding(false)); }
-                        catch { }
-                    }
-                }
-                return;
+                _inTmpAssign = true;
+                __instance.text = zh;
             }
+            catch { }
+            finally { _inTmpAssign = false; }
+            return;
         }
+
         bool hasDamage = text.Contains("_") || text.Contains("?");
 
         // Fast path: known targets
