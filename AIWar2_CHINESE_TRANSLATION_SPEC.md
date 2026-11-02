@@ -72,17 +72,19 @@ AIWar2_ChineseTranslation/
 | 层 | 对比方式 | 说明 |
 |---|---------|------|
 | XML | 文件哈希 + 字符串级对比 | 用 `display_name`/`description` 等稳定属性名作 ID，精确定位改动 |
-| C# 源码 (`CodeExternal/`) | **仅文件哈希** | 开源代码有翻译副本 `DLLSource/`，文件变了直接用 diff 工具看 |
-| 核心 DLL | 文件哈希 | 无源码，IL 汉化需重新用 `ilpatch` 提取翻译 |
+| C# 源码 (`CodeExternal/`) | **仅文件哈希** | 源码只用来查字符串位置；实际汉化靠 `ilpatch` 打字典，不编译源码 |
+| 外部 / 核心 DLL | 文件哈希 + 字典命中率 | 统一走 `tools/ilpatch`：`dump-ldstr` 出字面量，字典替换后写回 |
 | arcenui | 文件哈希 + 字符串级对比 | 用英文原文作 key，精确定位改动 |
 
-其中 `CodeExternal/` 对应翻译项目的 `DLLSource/`。`CodeExternal/` 变更时，快照只报告哪些 `.cs` 文件哈希变了，翻译者用 `git diff` 或其他 diff 工具对比 `CodeExternal/` 与 `DLLSource/` 即可看到精确差异。
+`CodeExternal/` 与 `DLLSource/` 的差异只用于**定位改了什么字符串**：
+`CodeExternal/` 变更时，快照报告哪些 `.cs` 文件哈希变了，用 diff 看出差异，
+再把新出现的英文句子补进字典（`tools/harvest_cs_tm.py` + `manual_zh.tsv`）。
 
 1. Steam 更新游戏
 2. **运行 `check_update.ps1`**（替代 `check_translation.ps1`）检测变更并生成报告
 3. **运行 `check_update.ps1 -snapshot -force`** 从英文状态更新基线快照
-4. 按报告重新翻译变更的 XML 和 DLL 源码文件
-5. 运行 `build.ps1` 重新编译 DLL
+4. 按报告补译 XML；DLL 侧补 `manual_zh.tsv`（**不编源码**）
+5. 运行 `python tools\patch_external_dlls.py` 重新打 IL 补丁（核心 DLL 见 8.15）
 6. 运行 `deploy.ps1` 重新部署
 7. 更新规范中的版本号 → 提交并打 tag
 
@@ -203,8 +205,17 @@ BepInEx Preloader 在游戏程序集加载前调用 Patcher，通过 Mono.Cecil 
 
 七个 DLL 项目分为三组：
 
-**第一组：有源码的外部代码项目（已完成汉化）**
-三个外部 DLL 项目有完整源码（位于 `CodeExternal/`），已全部汉化并编译。
+**第一组：外部代码项目（改为 IL 补丁，源码仅作参考）**
+
+三个外部 DLL（AIWarExternalCode / DeepProcessingCode / VisualizationCode）有完整源码，
+但**从 2026-08-01 起不再编译源码、不再分叉**，改用与核心 DLL 相同的
+`ilpatch` 字面量替换（流程见 AGENTS.md「外部代码 DLL：不再源码分叉，改 IL 补丁」）。
+
+原因：源码编译出来的 DLL 会连带把该版本的全部逻辑一起带回来。游戏本体一更新，
+分叉还在跑旧逻辑，表现为 `unknown Devourer allegiance`、
+`Unrequested attribute 'Description'` 这类"游戏自己都不认识"的报错。
+
+`DLLSource/` 下的源码**只用于阅读和定位字符串**，不参与构建、不部署。
 
 **第二组：核心 DLL 的 IL 汉化（进行中）**
 三个核心 DLL（ArcenUniversal、ArcenAIW2Core、ArcenAIW2Visualization）用 `ilpatch` 工具（dnlib）直接替换 `ldstr` 字符串字面量（见 8.15）。
@@ -214,22 +225,25 @@ BepInEx Preloader 在游戏程序集加载前调用 Patcher，通过 Mono.Cecil 
 
 ### 8.2 已汉化的 DLL 项目
 
-| 项目 | 源码位置 | 汉化内容 | 编译状态 | 翻译状态 |
+> 外部 DLL 的「汉化内容」指**字典条目数与实际替换数**，不再是"改了多少行源码"。
+> 源码只作查询用。
+
+| 项目 | 源码（仅参考） | 汉化内容 | 实际部署方式 | 翻译状态 |
 |------|---------|---------|---------|---------|
-| AIWarExternalCode | DLLSource/AIWarExternalCode/src/ | 全量汉化 (~2000+ 条字符串，涵盖 EntityText/、UIs/、Scenarios/、Hacking/、BaseInfo/、Helpers/ 等 ~30 个文件，含 Window_PrototypeInGameHoverEntityInfo.cs 10672 行 + Window_InGameHoverEntityInfo.cs 9184 行两超大文件) | ✅ 0 错误 | ✅ 已完成 |
-| AIWarExternalDeepProcessingCode | DLLSource/AIWarExternalDeepProcessingCode/src/ | 聊天消息、少量 UI 文本 | ✅ 0 错误 | ✅ 已完成 |
-| AIWarExternalVisualizationCode | DLLSource/AIWarExternalVisualizationCode/src/ | 银河地图显示模式文本 | ✅ 0 错误 | ✅ 已完成 |
-| ArcenUIAssetRedirect | DLLSource/ArcenUIAssetRedirect/src/ | arcenui AssetBundle 拦截重定向 | ✅ 0 错误 | ✅ 已完成 |
-| ArcenUniversal (IL 汉化) | —（无源码，见 8.15） | UI 组件、通用工具、输入、网络等 | — | ✅ 已部署（151 条 ldstr） |
-| ArcenAIW2Core (IL 汉化) | —（无源码，见 8.15） | 游戏主逻辑、实体、阵营、舰队、科技等 | — | ✅ 已部署（889 条 ldstr） |
-| ArcenAIW2Visualization (IL 汉化) | —（无源码，见 8.15） | 渲染、特效、模型、Shader 等 | — | ✅ 已部署（20 条 ldstr） |
+| AIWarExternalCode | DLLSource/AIWarExternalCode/src/ | 界面文本、实体提示、场景、入侵等（字典 5,600+ 条，实际替换 9,575 处） | `ilpatch` 替换 `ldstr` | ✅ 已部署 |
+| AIWarExternalDeepProcessingCode | DLLSource/AIWarExternalDeepProcessingCode/src/ | 聊天消息、少量 UI 文本（替换 239 处） | `ilpatch` 替换 `ldstr` | ✅ 已部署 |
+| AIWarExternalVisualizationCode | DLLSource/AIWarExternalVisualizationCode/src/ | 银河地图显示模式、结局旁白（替换 118 处） | `ilpatch` 替换 `ldstr` | ✅ 已部署 |
+| ArcenUIAssetRedirect | DLLSource/ArcenUIAssetRedirect/src/ | arcenui AssetBundle 拦截重定向 | 源码编译（BepInEx 插件） | ✅ 已完成 |
+| ArcenUniversal (IL 汉化) | —（无源码，见 8.15） | UI 组件、通用工具、输入、网络等 | `ilpatch` 替换 `ldstr` | ✅ 已部署（151 条） |
+| ArcenAIW2Core (IL 汉化) | —（无源码，见 8.15） | 游戏主逻辑、实体、阵营、舰队、科技等 | `ilpatch` 替换 `ldstr` | ✅ 已部署（889 条） |
+| ArcenAIW2Visualization (IL 汉化) | —（无源码，见 8.15） | 渲染、特效、模型、Shader 等 | `ilpatch` 替换 `ldstr` | ✅ 已部署（20 条） |
 
 ### 8.3 目录结构
 
 ```
 AIWar2_ChineseTranslation/
-├── DLLSource/                                    ← 汉化源码
-│   ├── AIWarExternalCode/                        ← 有源码的外部项目
+├── DLLSource/                                    ← 源码参考（不参与构建、不部署）
+│   ├── AIWarExternalCode/                        ← 仅供查字符串，产物来自 ilpatch
 │   │   ├── src/
 │   │   └── AIWarExternalCode.csproj
 │   ├── AIWarExternalDeepProcessingCode/
@@ -247,12 +261,12 @@ AIWar2_ChineseTranslation/
 │   │   │   └── WorldTMPFontPatchPlugin.cs
 │   │   └── WorldTMPFontPatch.csproj
 │   └── （核心 DLL 无源码，不经 DLLSource；其 IL 汉化见 8.15，产物在 PatchedAssemblies/）
-├── DLLBin/                                       ← 编译产物（外部代码项目）
-│   ├── AIWarExternalCode.dll                     (3564 KB)
-│   ├── AIWarExternalDeepProcessingCode.dll        (1758 KB)
-│   ├── AIWarExternalVisualizationCode.dll         (224 KB)
-│   ├── ArcenUIAssetRedirect.dll                  (6 KB)
-│   └── WorldTMPFontPatch.dll                     (6 KB)
+├── DLLBin/                                       ← 部署产物（全部由 ilpatch 生成）
+│   ├── AIWarExternalCode.dll                     (4078 KB，替换 9,575 处)
+│   ├── AIWarExternalDeepProcessingCode.dll        (2076 KB，替换 239 处)
+│   ├── AIWarExternalVisualizationCode.dll         (310 KB，替换 118 处)
+│   ├── ArcenUIAssetRedirect.dll                  (6 KB，BepInEx 插件)
+│   └── WorldTMPFontPatch.dll                     (24 KB，BepInEx 插件)
 ├── BepInEx/
 ├── GameData/
 ├── build.ps1                                     ← DLL 编译脚本
@@ -282,6 +296,11 @@ AIWar2_ChineseTranslation/
 ### 8.6 （无内容，节号保留）
 
 ### 8.7 编译流程
+
+> **注意：外部 DLL 已不再编译。** 本节的构建命令现在只用于
+> BepInEx 插件（`WorldTMPFontPatch`、`ArcenUIAssetRedirect`）。
+> 外部/核心 DLL 一律走 `tools/ilpatch`，见 8.15 与 AGENTS.md 的重打补丁章节。
+> 保留以下内容是为了插件构建时仍需要这套编译器环境。
 
 ```powershell
 # 一键编译（推荐）
@@ -385,11 +404,44 @@ WorldTMPFontPatch (BepInEx 插件)
 1. **使用 Edit 工具**：翻译时必须使用 Edit 工具逐字符串替换，禁止使用 Write 覆写整个文件
 2. **只改引号内内容**：只能替换 `"..."` 内的文本，不能修改引号外的任何代码
 3. **保留插值和标签**：`$"{variable}"` 中的变量部分保持不变，`<color>` 等标签保持不变
-4. **（外部代码项目）编译验证**：翻译有源码的外部代码项目时，每翻译完一个文件后编译验证，0 错误再继续下一个。核心 DLL 走 IL 汉化（8.15），不编译，用 `ilpatch inspect` 回读验证即可。
+4. **（已废弃）外部代码项目编译验证**：早期做法是逐文件编译验证；自 2026-08-01 起外部 DLL 不再编译，改走 `ilpatch`。
+   现在的验证口径：打完补丁后 `dropped` 必须为 0，再用
+   `ilpatch dump-ldstr` 回读确认中文已进、英文已消失（见 AGENTS.md 重打补丁章节）。
 5. **翻译优先级**：UI 文件（src/UIs/）优先，游戏逻辑文件（BaseInfo/、Sim/ 等）通常不需要翻译。但 BaseInfo/ 下的 Notifier 通报文本（如 AI Reserves、Crashing Nomad、Architrave Expansion 等）是玩家可见提示，必须翻译
 6. **检查遗漏**：翻译大型 UI 文件（如 Window_PrototypeInGameHoverEntityInfo.cs 10672 行、Window_InGameHoverEntityInfo.cs 9184 行）时，需确保不遗漏任何包含玩家可见文本的区块。2026-07-11 采用 **子代理并行翻译** 策略，按 500 行/代理切分，40+ 子代理并行翻译 + 事后全量审计扫描，确保零遗漏。2026-07-10 曾发现 "Resource Multipliers After Time Being Here And Not Crippled" 区块 11 处英文字符串被遗漏
 7. **禁止中文引号**：C# 字符串中不能使用 `""`（中文左右双引号），会被编译器误认为字符串分隔符。**不要使用单引号 `''`** —— C# 中 `'...'` 是字符字面量，只允许单个字符。正确做法是保持 C# 双引号 `"..."`，如需在字符串内引用则用 `「」`。例如：`"点击「是」确认"`。
 8. **引号嵌套**：如果翻译文本中需要引用按钮名称或其他 UI 元素，使用 `「」` 包裹，不要使用 `""` 或 `''`
+
+### 8.14.1 翻译口径（2026-11-02 定稿）
+
+**判断一条字符串能不能翻，先看它是不是被代码当键用。**
+
+`tools/harvest_cs_tm.py` 会把下面九类消费位置的字面量全部拉黑（共 1,108 条），
+命中即不翻 —— 翻了就会 `Could not find '中文'` / `unknown ... allegiance` / 解析失败：
+
+```
+== / !=        case "x":        .Equals("x")
+.Contains / .StartsWith / .EndsWith
+["x"] 字典索引   GetXxxBySetting("x")
+RelatedString = "x"              TryGetValue / GetValue / GetAttribute("x")
+```
+
+另外三类也必须跳过：XML 属性名（3,202 个）、XML 选项值（如 `None`/`Always`）、
+富文本标签本身（`<b>`、`</size>` —— 曾把 `</size>` 误配成「前」，满屏尾巴都变「前」）。
+
+**按长度分流：**
+
+| 类型 | 处理 |
+|---|---|
+| ≥6 词、且像人话 | 直接翻。但必须先排除日志：技术串（IL/Harmony/TID/`{0}`）与日志开头（Bug/Cannot/Could not/…） |
+| <6 词的碎片 | 单独补。典型是「中文名塞进英文模板」：`Active <color>` / `</color> Warp Gate on ` / ` attack waves on planet ` |
+| 纯枚举/资源名（Metal、Science） | **不翻**。翻 DLL 会破坏查表。曾用渲染时替换绕过，该机制已随悬浮窗回滚一并移除（见 AGENTS.md 2026-11-02） |
+
+**验证口径（每条都要做）：**
+
+1. `patch_external_dlls.py` 输出里 `dropped` 必须为 0
+2. `ilpatch dump-ldstr` 回读：中文在、英文消失
+3. 进游戏跑一次（主菜单不够，要进战役），`python tools\check_run.py` 无 `Could not find`、无 `System.Exception`
 
 ### 8.15 核心 DLL 的 IL 级汉化（dnlib 工具方案）
 
