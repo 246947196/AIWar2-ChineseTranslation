@@ -61,31 +61,9 @@ namespace WorldTMPFontPatch
 
         [HarmonyPostfix]
         [HarmonyPatch(typeof(UnityEngine.UI.Text), "set_text")]
-        private static void OnLegacySetText(UnityEngine.UI.Text __instance, string value)
+        private static void OnLegacySetText(string value)
         {
             Record(value, "UI.Text");
-
-            // 老式 UI.Text 也要能翻译：之前只记录、不替换，所以提示条一直是英文
-            if (_inLegacySet || string.IsNullOrEmpty(value)) return;
-            if (value.IndexOf("homeworld", StringComparison.OrdinalIgnoreCase) >= 0)
-                WorldTMPFontPatchPlugin.LogFromCapture("HINTDBG UI.Text len=" + value.Length + " v=" + value.Replace("\n", "|"));
-            string zh = WorldTMPFontPatchPlugin.RuntimeTranslate(value);
-            if (zh == null) return;
-            try
-            {
-                _inLegacySet = true;
-                __instance.text = zh;
-            }
-            catch { }
-            finally { _inLegacySet = false; }
-        }
-
-        private static bool _inLegacySet;
-
-        /// <summary>供其它钩子调用（SetText 路径等）。</summary>
-        public static void RecordExternal(string value, string src)
-        {
-            Record(value, src);
         }
 
         /// <summary>记录一条：value 是最终渲染的字符串，src 标记走了哪条渲染路径。</summary>
