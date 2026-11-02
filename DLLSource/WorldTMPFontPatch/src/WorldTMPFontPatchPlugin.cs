@@ -378,7 +378,11 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
             if (ov != null)
             {
                 __instance.color = new Color(0, 0, 0, 0);
-                ov.text = StripRichTextRegex.Replace(zh, "");
+                string finalZh = StripRichTextRegex.Replace(zh, "");
+                ov.supportRichText = true;
+                ov.text = finalZh;
+                if (__instance.name == "SubjectSummaryText")
+                    Log("FINAL head=" + finalZh.Substring(0, Math.Min(160, finalZh.Length)));
                 return;
             }
         }
@@ -397,10 +401,12 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
                     ? RestoreChatLogText(text) : RestoreOngoingText(text);
                 if (restored == text)
                     Log($"RENDER#{renderCounter}: NO_RESTORE_NEEDED (or failed)");
+                legacy.supportRichText = true;
                 legacy.text = StripRichTextRegex.Replace(restored, "");
             }
             else
             {
+                legacy.supportRichText = true;
                 legacy.text = StripRichTextRegex.Replace(text, "");
             }
             return;
