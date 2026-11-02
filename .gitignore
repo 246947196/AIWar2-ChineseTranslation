@@ -60,3 +60,5 @@ DLLBin/_base/
 _*.merged.tmp.json
 tools/ilpatch/_dump.json
 tools/batches/*.txt
+# 临时提交信息文件
+msg.txt
