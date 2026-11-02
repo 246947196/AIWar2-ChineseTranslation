@@ -66,6 +66,12 @@ namespace WorldTMPFontPatch
             Record(value, "UI.Text");
         }
 
+        /// <summary>供其它钩子调用（SetText 路径等）。</summary>
+        public static void RecordExternal(string value, string src)
+        {
+            Record(value, src);
+        }
+
         /// <summary>记录一条：value 是最终渲染的字符串，src 标记走了哪条渲染路径。</summary>
         private static void Record(string value, string src)
         {

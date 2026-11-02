@@ -168,10 +168,9 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
 
     // ========== Rich text stripping ==========
     private static readonly Regex StripRichTextRegex = new Regex(
-        // 覆盖层用 legacy UI.Text 渲染，它只认 <b>/<i>/<color>/<size>，
-        // <pos>/<sprite>/<space>/<voffset> 等 TMP 专有标签会被当成正文画出来。
-        // 所以走覆盖层时一律剥离全部标签（宁可丢颜色，也不能露标签）。
-        @"<[^>]{1,60}>",
+        // 只剥「legacy UI.Text 不认识的」TMP 专有标签；<color>/<b>/<i>/<u>/<s>/<size>
+        // 老式 Text 都支持，必须保留 —— 否则提示会变成一片白，颜色分级全丢。
+        @"</?(?:pos|sprite|space|voffset|cspace|mspace|link|indent|align|gradient|mark|nobr|margin|line-height)[^>]*>",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     // ========== Target detection (matches ChatLog and OngoingMessage TMP components) ==========
@@ -331,6 +330,21 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         Log($"ENSURE: name='{tmp.name}' parentRect=({parentRect.x},{parentRect.y},{parentRect.width},{parentRect.height}) anchoredPos=({ap.x},{ap.y}) localPos=({lp.x},{lp.y}) sizeDelta=({legacy.rectTransform.sizeDelta.x},{legacy.rectTransform.sizeDelta.y})");
 
         return legacy;
+    }
+
+
+    // ========== LAYER: SetText(string, bool) 路径 ==========
+    // 很多提示气泡不用 text 属性，而是 TMP_Text.SetText(string, bool)，
+    // 这条路径绕开了 set_text，之前既采集不到、也替换不了。
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(TMP_Text), "SetText", new System.Type[] { typeof(string), typeof(bool) })]
+    private static void OnTMPTextSetTextMethod(ref string __0)
+    {
+        // 用 __0 按位置取第一个参数：TMP 的形参名不一定是 text，按名匹配会失败
+        if (string.IsNullOrEmpty(__0)) return;
+        string zh = RuntimeZh.Translate(__0);
+        if (zh != null) __0 = zh;
+        else TextCapture.RecordExternal(__0, "TMP.SetText");
     }
 
     // ========== LAYER: set_text display interception ==========
