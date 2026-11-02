@@ -17,6 +17,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
     private static Font cachedLegacyFont;
     private static TMP_FontAsset cachedTMPFont;
     private static bool fontInitialized;
+    private static bool _sampleSaved;
 
     private static readonly object captureLock = new object();
     private static System.Collections.Generic.List<string> capturedMessages = new System.Collections.Generic.List<string>();
@@ -419,9 +420,10 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         if (cachedLegacyFont == null) return;
         string text = value ?? "";
 
-        if (text.IndexOf("<pos=", StringComparison.Ordinal) >= 0)
-            Log("TAGDBG set_text name=" + __instance.name + " richText=" + __instance.richText
-                + " len=" + text.Length + " head=" + text.Substring(0, Math.Min(60, text.Length)));
+        if (text.IndexOf("<b>", StringComparison.Ordinal) >= 0 && text.Length > 400)
+            Log("BLOCKDBG set_text name=" + __instance.name + " richText=" + __instance.richText
+                + " len=" + text.Length + " area=" + (__instance.rectTransform != null ? __instance.rectTransform.rect.width.ToString("F0") : "?")
+                + " head=" + text.Substring(0, Math.Min(80, text.Length)));
 
         // 渲染时替换：覆盖那些磁盘上找不到源的文本（运行时拼接/存档固化）
         string zh = RuntimeZh.Translate(text);
@@ -435,7 +437,16 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
                 ov.supportRichText = true;
                 ov.text = finalZh;
                 if (__instance.name == "SubjectSummaryText")
+                {
                     Log("FINAL head=" + finalZh.Substring(0, Math.Min(160, finalZh.Length)));
+                    // 长文本只存一次完整样本，用来定位老式 Text 解析中断的位置
+                    if (finalZh.Length > 1200 && !_sampleSaved)
+                    {
+                        _sampleSaved = true;
+                        try { File.WriteAllText(Path.Combine(Paths.BepInExRootPath, "subject_sample.txt"), finalZh, new System.Text.UTF8Encoding(false)); }
+                        catch { }
+                    }
+                }
                 return;
             }
         }
