@@ -189,7 +189,7 @@
   " Shutting Down Server": "",
   " Shutting Down Client": "",
   "Couldn't init Steam - is Steam running?": "无法初始化 Steam — Steam 是否在运行？",
-  "Error on init Steam - is Steam running?": "初始化 Steam 时出错 — Steam 是否在运行？",
+  "Error on init Steam - is Steam running? ": "初始化 Steam 时出错 — Steam 是否在运行？",
   "Hello Steam user '": "",
   "ERROR GETTING STEAM USERNAME": "",
   "Could not find Steam achievement with identifier '": "",

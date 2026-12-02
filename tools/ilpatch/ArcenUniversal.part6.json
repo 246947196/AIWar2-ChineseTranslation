@@ -80,7 +80,7 @@
   "/RequiredMods.txt": "",
   "/RequiredExpansions.txt": "",
   "Could not find required expansion '{0}' that is required by mod '{1}'! This is almost certainly a typo.": "",
-   "Mod '{0}' does not have a valid ModDetails.txt file.\nLine 1 should be the nice display name.\nLine 2 should be the author of the mod.\nLine 3 should be the abbreviation (3-4 letters max).\nLine 4 should be the hex color code for the mod, without a # (pound sign).\nLine 5 optionally allows one to disable and hide the mod, by having the text 'disabled'.": "Mod '{0}' 没有有效的 ModDetails.txt 文件。\n第 1 行应为友好的显示名称。\n第 2 行应为 Mod 作者。\n第 3 行应为缩写（最多 3-4 个字母）。\n第 4 行应为 Mod 的十六进制颜色代码，不带 #（井号）。\n第 5 行可选，可通过填写 'disabled' 文本来禁用并隐藏该 Mod。",
+   "Mod '{0}' does not have a valid ModDetails.txt file.\nLine 1 should be the nice display name.\nLine 2 should be the author of the mod.\nLine 3 should be the abbreviation (3-4 letters max).\nLine 4 should be the hex color code for the mod, without a # (pound sign).\nLine 5 optionally allows one to disable and hide the mod, by having the text 'disabled'.\nA ModIsCosmetic.txt file next to it marks a mod that savegames and multiplayer do not depend on.": "Mod '{0}' 没有有效的 ModDetails.txt 文件。\n第 1 行应为友好的显示名称。\n第 2 行应为 Mod 作者。\n第 3 行应为缩写（最多 3-4 个字母）。\n第 4 行应为 Mod 的十六进制颜色代码，不带 #（井号）。\n第 5 行可选，可通过填写 'disabled' 文本来禁用并隐藏该 Mod。\n旁边的 ModIsCosmetic.txt 文件表示该 Mod 不被存档和多人游戏依赖。",
   "Tried to call ReturnToPool() on an Expansion, which doesn't support that sort of thing (by design).": "",
   "Tried to call InnerSetToDefaults() on an Expansion, which doesn't support that sort of thing (by design).": "",
   "ExpansionInstallation.txt": "",
