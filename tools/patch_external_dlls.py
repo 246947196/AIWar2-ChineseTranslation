@@ -117,6 +117,23 @@ def main():
                     print(f'    合并人工译文 {n} 条')
             except Exception as e:
                 print(f'    !! 人工译文合并失败: {e}')
+        # 安全闸：外部代码里参与比较的字面量必须保持英文，否则和 XML/别的 DLL 的值失配。
+        keyfile = os.path.join(PROJECT, 'tools', 'key_strings.txt')
+        if os.path.exists(keyfile):
+            protected = set()
+            for line in open(keyfile, encoding='utf-8'):
+                line = line.rstrip('\n')
+                if line and not line.startswith('#'):
+                    protected.add(line)
+            d = json.load(open(dct, encoding='utf-8'))
+            removed = [k for k in protected if k in d and d[k].strip()]
+            if removed:
+                for k in removed:
+                    d[k] = ''
+                dct = os.path.join(DICT_DIR, f'_{asm}.guarded.tmp.json')
+                json.dump(d, open(dct, 'w', encoding='utf-8', newline='\n'),
+                          ensure_ascii=False, indent=1, sort_keys=True)
+                print(f'    安全闸：{len(removed)} 条比较字面量保留英文')
         shutil.copy2(base, out)
         bak = out + '.bak'
         if os.path.exists(bak):

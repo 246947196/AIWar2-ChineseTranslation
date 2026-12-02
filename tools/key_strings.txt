@@ -16,11 +16,13 @@ AIAllied
 AIBorderAggression
 AICommandStationOriginal
 AICrossPlanetAttacker
+AIMatrixFortress
 AIPOnClaim
 AIPOnDeath
 AIRelentlessWave
 AIReserves
 AIRiskAnalyzers
+AIW2ProcGen/ZonePreview
 AIWar2GalaxySettingChanged_Int
 AIWar2GalaxySettingChanged_String
 AIWarden
@@ -41,6 +43,7 @@ Allied To AI
 Allied To One AI
 Allied To Players
 AlliedAIFactionIndex
+AlliedHelpOverride
 AllowDarkZenith
 AlwaysSeed
 AntagonizedDysonSphere
@@ -67,6 +70,7 @@ Attritioner
 Attritions
 Balanced
 Balanced Beacons
+Base
 Berserk
 Binding
 Black
@@ -82,7 +86,6 @@ BudgetBoost
 Build Blue Terminus
 Build Epistyle
 Build Harvester
-Build Metal Terminus
 Build Transport
 Build White Terminus
 Burlust
@@ -111,6 +114,7 @@ CampaignType
 CannotBeRepaired
 Ceasefire
 ChromaticHorror
+Civil War
 ClassicFusion
 Cleanup
 ClearOngoingEnergyGift
@@ -126,6 +130,7 @@ Custom/ShipExplosion New Additive
 CustomFactionFieldDropdown
 CycleFleetBehavior
 DZHarvester
+DZMerkismathr
 DZTransport
 Dark Alliance
 Dark Zenith
@@ -133,6 +138,7 @@ DarkSpire
 DarkSpireFactionBaseInfo
 DarkZenith
 DarkZenithEmpire
+DarkZenithMoon
 DarkZenithSidekick
 DarkZenithSvikari
 DataForFaction_CustomFieldDefinitionChanged
@@ -168,6 +174,7 @@ DecreaseFrameSize
 DecreaseSpeed10x
 DecreaseTooltipScale
 Defense Only
+DefensiveDuru
 Delete_Ironman_Only
 Description
 DestroySpeedGroups
@@ -184,9 +191,13 @@ Duration
 Duru
 Duru 
 DysonEmpire
+DysonNeinzulMoon
 DysonSidekick
 DysonSidekickSpireSphere
 DysonSidekickZenithSphere
+DysonSpireMoon
+DysonTemplarMoon
+DysonZenithMoon
 Early Game
 Easier
 Easy
@@ -194,6 +205,7 @@ EditFleetName
 Elderlings
 Electrotoxic
 Elite
+EmptyPlanet
 Enabled
 Energy_1_1t9k
 Energy_2_10k
@@ -203,6 +215,7 @@ Energy_5_500k
 Energy_Ongoing
 EnragedMacrophage
 Evuck
+ExecutionerLock
 Exogalactic Wormhole
 ExtragalacticWar
 FFHarmonics
@@ -242,11 +255,13 @@ Hardened
 Harmonic
 Hidden
 HitAndRun
+HoldProduction
 Hostile
 Hostile To All
 Hostile to Player
 Huge
 HumanArkEmpire
+HumanArkSidekick
 HumanEmpire
 HumanMarauders
 HumanResistanceFighters
@@ -272,7 +287,6 @@ IsMultiShot
 IsReal
 IsSpread
 Join Allied Factions
-Kilrathi
 Label
 Large
 Large Cluster
@@ -289,7 +303,7 @@ MacrophageInfestation
 MaddenedElderlings
 MainGameVisualsInitialized
 Major
-Malware
+MajorDuru
 MalwareBodyguard
 MalwareForApkallu
 MalwareForApkalluEmpire
@@ -312,6 +326,7 @@ Minor Faction Allied
 Minor Faction Team Blue
 Minor Faction Team Green
 Minor Faction Team Red
+MinorDuru
 MinorFaction
 Mod_TurtleDefenses
 Moderate
@@ -350,6 +365,7 @@ OpenBuildTab
 OpenChat
 OpenEncyclopedia_AndSearch
 OpenFactionWindowWithoutPausing
+OpenFleetMetrics
 OpenFleetsTab
 OpenGalaxy_AndSearch
 OpenHackingTab
@@ -363,6 +379,7 @@ OpenTipsTab
 Orbit_Ancestor
 Orbit_Flagship
 Orbit_GravWell
+OrbitalAIMatrixFortress
 Order_Attack
 Order_CustomSystem_1
 Order_CustomSystem_2
@@ -419,6 +436,9 @@ Res_FuelRadon
 Res_FuelXenon
 Res_Metal
 Res_Multiplier
+Rescue Envoy
+Rescue Hierophant
+Rescue Pilgrim
 ResetCameraRotationAndTilt
 ResourceOne
 ResourceThree
@@ -444,9 +464,11 @@ ScourgeSpire
 ScourgeSpireFortress
 ScourgeThoraxian
 ScourgeVassal
+ScourgeVassalBuild
 ScourgeZenith
 ScoutAll
 ScrapUnits
+SealFissure
 SecondZiggurat
 SelectAllMobileMilitary
 SelectAllNonFlagshipMilitary
@@ -478,6 +500,7 @@ ShowActivity
 ShowLastAbortCode
 ShowLastDamage
 SimplyRegenerate
+Skarrith
 Slow
 Slower
 Small
@@ -502,6 +525,7 @@ Spire
 SpireDestroyerNeuralNet
 SpireFrigateNeuralNet
 SpireInfusedEmpire
+SpireSidekickMoon
 SplitSelection
 StartingIndexChanges
 StartingIndex_FromAutoAssignInMapgen
@@ -561,6 +585,7 @@ TractorReverse
 TransformInto
 Transforming
 Transpiler
+Unknown
 UnloadTransports
 Unused
 UpgradeFleetViaScience
@@ -645,40 +670,57 @@ Ziggurat of
 ZigguratWings_Brood
 Zombification
 Zombification_HostileToAll
+Zombification_Weakened
 _Internal
 achievementteset
 aibudget
 aip
 albedo
+all
+allied to ai
+allied to one ai
 alljournals
 allnecroflagships
 alloutguard
 alterai
 angermanagement
 any
+arenaclear
+arenaspawn
 armor
 bTeamColor
+battle
+battleadd
+battleseal
+battlethin
 beamall
 beamswarm
 beamtest
 braindead
 braindeath
+breachoffers
 brutal
 buildprogress
 buildtest
 bypass
+cam
 cap
 chainlight
+check
 children
+clear
 companiontest
 concede
+convergence
 count
 countpercent
 countunbuilt
 createenemy
+current
 dFactionType_Add
 dFactionType_Remove
 damage
+dark alliance
 decimate
 decimation
 destroycurrentp
@@ -709,6 +751,8 @@ essence
 findp
 forgetthepast
 forscience
+freezelrp
+friendly to players
 grantalloutguard
 grantalltech
 hacking
@@ -716,6 +760,9 @@ hard
 healme
 heighttest
 hitsall
+hostile to all
+hostile to player
+hostile to players only
 hull
 hurryup
 i'mwatchingyourhouse
@@ -736,9 +783,11 @@ instawave
 instawaves
 instigator
 journal
+jump
 kill
 killdireguardposts
 killwarden
+lahmu
 lightningall
 link
 livegraftship
@@ -753,14 +802,22 @@ margin-right
 marklevel
 mass
 metal
+minor faction allied
+minor faction team blue
+minor faction team green
+minor faction team red
 moderate
+move
+movelog
 mp
+mq
 multiplydrones
 multiplyfrigates
 multiplystrikecraft
 multiplyturrets
 mypotluck
 name
+next
 nobr
 nomad
 noplans
@@ -768,18 +825,26 @@ now
 nullDiff
 ohmu
 oor
+orbit
 outguard
 output
 overlordtransform
 owner
+pan
 phasetest
+planet
+player allied
 playerpotluck
 popcity
 populatespirecity
 pos
 pp
 prefix
+prev
 progress
+push
+ramp
+random
 range
 rate
 reload
@@ -789,15 +854,23 @@ resourceone
 resourcethree
 resourcetwo
 restack
+restart
 resync
+review
 riches
+running
+save
 scanforlife
+scene
 science
 scorchtest
 scrap
 scrubfoes
+set
 shields
 shots
+showcase
+skybox
 space
 spawn
 spawnenemy
@@ -811,11 +884,15 @@ stackinfo
 stacking
 stallframe
 stallsim
+status
 stopsim
 strength
+stuckships
 tableflip
 techs
 templarwave
+threatlog
+tilt
 transformoverlord
 types
 voicelady
@@ -826,6 +903,9 @@ wingame
 wormholeinvasion
 zeuscc
 zeusds
+zigclaims
+zigguratrepick
+zigrepick
 zmhere
 ~1 Hour
 ~30 Minutes

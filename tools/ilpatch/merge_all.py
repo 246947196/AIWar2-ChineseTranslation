@@ -9,6 +9,8 @@ if not os.path.exists(os.path.join(HERE, "tools/ilpatch")):
 
 SKELETON = os.path.join(HERE, "tools/ilpatch", f"{DLL}.extract.json")
 OUTPUT = os.path.join(HERE, "tools/ilpatch", f"{DLL}.merged.json")
+# 参与代码比较的字面量：宁可不翻，也不能让中文进 DLL。
+PROTECT_FILE = os.path.join(HERE, "tools/ilpatch", "dll_key_strings.txt")
 
 with open(SKELETON, "r", encoding="utf-8") as f:
     skeleton = json.load(f)
@@ -78,6 +80,23 @@ if os.path.exists(OLD_MERGED):
         else:
             print("  -> Skeleton unchanged. Use --force to recover from .bak and continue.")
             sys.exit(1)
+
+# 安全闸：代码里参与 == / != / Equals / switch 比较的字面量必须保持英文。
+# 这些值一旦翻成中文，XML 里仍是英文的枚举值就会和 DLL 里的比较失配，逻辑直接错。
+protected = set()
+if os.path.exists(PROTECT_FILE):
+    with open(PROTECT_FILE, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if line and not line.startswith("#"):
+                protected.add(line)
+forced = 0
+for k in list(skeleton.keys()):
+    if k in protected and skeleton[k].strip():
+        skeleton[k] = ""
+        forced += 1
+if forced:
+    print(f"[{DLL}] 安全闸：{forced} 条参与代码比较的字面量已强制保留英文")
 
 # Write
 with open(OUTPUT, "w", encoding="utf-8") as f:
