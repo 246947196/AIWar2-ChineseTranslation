@@ -74,7 +74,7 @@ foreach ($sub in @('core', 'patchers', 'plugins\I18NFont4UnityGame', 'plugins\Ch
     }
 }
 # 4) 汉化插件 DLL（从 DLLBin 取，不是外部代码分叉）
-foreach ($name in @('ArcenUIAssetRedirect.dll', 'WorldTMPFontPatch.dll')) {
+foreach ($name in @('ArcenUIAssetRedirect.dll', 'WorldTMPFontPatch.dll', 'GalaxySettingDisplayPatch.dll')) {
     $src = Join-Path $projectDir "DLLBin\$name"
     if (Test-Path $src) {
         $sources += @{ Path = $src; Entry = "_payload/BepInEx/plugins/ChineseTranslation/$name" }

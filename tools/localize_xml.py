@@ -64,6 +64,18 @@ RISKY_ATTRS = {'category', 'text', 'value', 'abbreviation', 'default_option',
 NEVER_ATTRS = {'field_value', 'default_option', 'arbitrary_options',
                'minor_faction_allegiance', 'allegiance'}
 
+# 下拉选项的“逻辑值”和“显示值”分离：arbitrary_options 保持英文给代码比较，
+# 这里额外写一份 arbitrary_options_display 给加载器补丁填 DisplayName。
+# 顺序必须与 arbitrary_options 完全一致；数量不一致时加载器会回退英文。
+DISPLAY_OPTION_MAPS = {
+    'galaxy_setting#HackingPointsScaling':
+        '软性递减,线性递减,不递减,独立采集',
+    'galaxy_setting#SciencePointsScaling':
+        '软性递减,线性递减,不递减,独立采集',
+    'galaxy_setting#CivilAuthorityRepaymentMultiplier':
+        '0.1倍,0.25倍,0.5倍,0.75倍,1倍,1.5倍,2倍,2.5倍,3倍,3.5倍,4倍,5倍,6倍',
+}
+
 _ENTITIES = {'&quot;': '"', '&apos;': "'", '&lt;': '<', '&gt;': '>', '&amp;': '&'}
 
 
@@ -546,6 +558,20 @@ def cmd_build(args):
             hits = 0
             for at in iter_attrs(text):
                 attr = at.name
+                if attr == 'arbitrary_options' and at.path[-1] in DISPLAY_OPTION_MAPS:
+                    val = _normcrlf(unesc(at.raw))
+                    opts = [x.strip() for x in val.split(',') if x.strip()]
+                    disp = DISPLAY_OPTION_MAPS[at.path[-1]]
+                    disp_list = [x.strip() for x in disp.split(',') if x.strip()]
+                    if len(opts) == len(disp_list):
+                        insert_at = at.end + 1  # 跳过属性值的收尾引号
+                        pieces.append(text[pos:insert_at])
+                        pieces.append(f' arbitrary_options_display="{esc(disp)}"')
+                        pos = insert_at
+                        hits += 1
+                        stats['display_attr'] += 1
+                        continue
+                    print(f'  WARN {rel}: {at.path[-1]} 选项数 {len(opts)} 与显示名 {len(disp_list)} 不一致，跳过')
                 if attr in NEVER_ATTRS:
                     stats['kept_en'] += 1
                     continue
@@ -591,7 +617,8 @@ def cmd_build(args):
 
     print(f'生成 {stats["file"]} 个文件，替换 {stats["hit"]} 处，'
           f'未命中文本 {stats["gap"]} 处，'
-          f'因被代码比较而保留英文 {stats["kept_en"]} 处')
+          f'因被代码比较而保留英文 {stats["kept_en"]} 处，'
+          f'新增选项显示名 {stats["display_attr"]} 处')
     print(f'输出目录: {os.path.relpath(out_root, PROJECT)}')
 
     gaps.sort()

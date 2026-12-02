@@ -531,6 +531,14 @@ if (Test-Path $worldTmpDll) {
     Write-Host "  WorldTMPFontPatch.dll not found in DLLBin, skipping" -ForegroundColor DarkYellow
 }
 
+$galaxyDisplayDll = Join-Path $translationDir "DLLBin\GalaxySettingDisplayPatch.dll"
+if (Test-Path $galaxyDisplayDll) {
+    Copy-Item $galaxyDisplayDll "$pluginDir\" -Force
+    Write-Host "  Deployed: GalaxySettingDisplayPatch.dll ($([math]::Round((Get-Item $galaxyDisplayDll).Length/1KB)) KB)" -ForegroundColor Gray
+} else {
+    Write-Host "  GalaxySettingDisplayPatch.dll not found in DLLBin, skipping" -ForegroundColor DarkYellow
+}
+
 # Deploy extracted TTF font for WorldTMPFontPatch
 $ttfSrc = Join-Path $translationDir "tools\mi_sans.ttf"
 $ttfDst = "$pluginDir\mi_sans.ttf"
