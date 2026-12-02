@@ -457,5 +457,11 @@
  "galaxy map": "星系地图",
  "ironman": "铁人",
  "scenario": "场景",
+ "x</color> damage to target": "倍</color>伤害对目标",
+ "x</color> damage to the target": "倍</color>伤害对目标",
+ "x</color> damage to this": "倍</color>伤害对本舰",
+ "x</color> damage to this ship": "倍</color>伤害对本舰",
+ "x</color> extra damage to target": "倍</color>额外伤害对目标",
+ "x</color> extra damage to this ship": "倍</color>额外伤害对本舰",
  "﻿All Your Fleets": "你的全部舰队"
 }
