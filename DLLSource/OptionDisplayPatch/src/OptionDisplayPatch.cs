@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using Arcen.Universal;
 using BepInEx;
 using BepInEx.Logging;
@@ -16,6 +17,9 @@ namespace OptionDisplayPatch
         internal static ManualLogSource Log;
         internal static System.Collections.Generic.Dictionary<string, string> Names =
             new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal);
+
+        private Harmony _harmony;
+        private bool _miscPatched;
 
         private void Awake()
         {
@@ -31,11 +35,105 @@ namespace OptionDisplayPatch
                 return;
             }
 
-            Harmony harmony = new Harmony("aiwar2.chinesetranslation.optiondisplay");
-            harmony.Patch(target,
+            _harmony = new Harmony("aiwar2.chinesetranslation.optiondisplay");
+            _harmony.Patch(target,
                 postfix: new HarmonyMethod(AccessTools.Method(
                     typeof(OptionDisplayPlugin), nameof(Postfix))));
             Log.LogInfo($"OptionDisplayPatch 已挂载，映射 {Names.Count} 条");
+        }
+
+        private void Update()
+        {
+            if (_miscPatched) return;
+            if (Type.GetType("Arcen.AIW2.External.SaveGameData, AIWarExternalCode") == null) return;
+            TryPatchMisc();
+        }
+
+        private void TryPatchMisc()
+        {
+            try
+            {
+                Type saveType = Type.GetType("Arcen.AIW2.External.SaveGameData, AIWarExternalCode");
+                MethodInfo setStuff = AccessTools.Method(saveType, "setStuff");
+                if (setStuff != null)
+                {
+                    HarmonyMethod savePostfix = new HarmonyMethod(
+                        AccessTools.Method(typeof(OptionDisplayPlugin), nameof(SavePostfix)));
+                    _harmony.Patch(setStuff, postfix: savePostfix);
+                }
+
+                Type hackType = Type.GetType("Arcen.AIW2.External.Window_ResourceBar+tHacking, AIWarExternalCode");
+                MethodInfo levelText = AccessTools.Method(hackType, "GetHackingLevelText");
+                if (levelText != null)
+                {
+                    HarmonyMethod hackingPostfix = new HarmonyMethod(
+                        AccessTools.Method(typeof(OptionDisplayPlugin), nameof(HackingPostfix)));
+                    _harmony.Patch(levelText, postfix: hackingPostfix);
+                }
+
+                _miscPatched = true;
+                Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级");
+            }
+            catch (Exception ex)
+            {
+                _miscPatched = true;
+                Log.LogError("附加显示补丁挂载失败: " + ex);
+            }
+        }
+
+        private static readonly Regex DisplayWords = new Regex(
+            @"\b(Very Easy|Easy|Slothful|Indifferent|Moderate|High|Extreme|Terrifying|Adaptive|Random|Secret)\b",
+            RegexOptions.Compiled);
+
+        private static readonly System.Collections.Generic.Dictionary<string, string> DisplayMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Very Easy", "非常简单" },
+                { "Easy", "简单" },
+                { "Slothful", "怠惰" },
+                { "Indifferent", "漠然" },
+                { "Moderate", "中等" },
+                { "High", "高" },
+                { "Extreme", "极端" },
+                { "Terrifying", "恐怖" },
+                { "Adaptive", "自适应" },
+                { "Random", "随机" },
+                { "Secret", "秘密" },
+            };
+
+        private static string CleanDisplay(string input)
+        {
+            if (string.IsNullOrEmpty(input)) return input;
+            return DisplayWords.Replace(input,
+                match => DisplayMap.TryGetValue(match.Value, out string zh) ? zh : match.Value);
+        }
+
+        private static FieldInfo _difficultyField;
+        private static FieldInfo _masterAiField;
+
+        private static void SavePostfix(object __instance)
+        {
+            if (__instance == null) return;
+            Type type = __instance.GetType();
+            if (_difficultyField == null) _difficultyField = type.GetField("difficulty");
+            if (_masterAiField == null) _masterAiField = type.GetField("masterAIType");
+
+            string difficulty = _difficultyField?.GetValue(__instance) as string;
+            string masterAi = _masterAiField?.GetValue(__instance) as string;
+            string newDifficulty = CleanDisplay(difficulty);
+            string newMasterAi = CleanDisplay(masterAi);
+
+            if (newDifficulty != difficulty) _difficultyField.SetValue(__instance, newDifficulty);
+            if (newMasterAi != masterAi) _masterAiField.SetValue(__instance, newMasterAi);
+        }
+
+        private static void HackingPostfix(ref string __result)
+        {
+            __result = CleanDisplay(__result);
+            if (string.IsNullOrEmpty(__result)) return;
+            __result = __result
+                .Replace("AI response level for ", "AI 反应等级：")
+                .Replace("Hacking points spent against this faction: ", "已对该派系投入的黑客点数：");
         }
 
         private static void LoadNames()
