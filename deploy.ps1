@@ -547,6 +547,21 @@ if (Test-Path $aiTypeDisplayDll) {
     Write-Host "  AITypeDisplayPatch.dll not found in DLLBin, skipping" -ForegroundColor DarkYellow
 }
 
+$optionDisplayDll = Join-Path $translationDir "DLLBin\OptionDisplayPatch.dll"
+if (Test-Path $optionDisplayDll) {
+    Copy-Item $optionDisplayDll "$pluginDir\" -Force
+    Write-Host "  Deployed: OptionDisplayPatch.dll ($([math]::Round((Get-Item $optionDisplayDll).Length/1KB)) KB)" -ForegroundColor Gray
+} else {
+    Write-Host "  OptionDisplayPatch.dll not found in DLLBin, skipping" -ForegroundColor DarkYellow
+}
+$optionDisplayMap = Join-Path $translationDir "DLLBin\option_display_zh.tsv"
+if (Test-Path $optionDisplayMap) {
+    Copy-Item $optionDisplayMap "$pluginDir\" -Force
+    Write-Host "  Deployed: option_display_zh.tsv ($([math]::Round((Get-Item $optionDisplayMap).Length/1KB)) KB)" -ForegroundColor Gray
+} else {
+    Write-Host "  option_display_zh.tsv not found in DLLBin, skipping" -ForegroundColor DarkYellow
+}
+
 # Deploy extracted TTF font for WorldTMPFontPatch
 $ttfSrc = Join-Path $translationDir "tools\mi_sans.ttf"
 $ttfDst = "$pluginDir\mi_sans.ttf"
