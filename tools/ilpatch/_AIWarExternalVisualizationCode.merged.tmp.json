@@ -121,7 +121,9 @@
  " metal to the civilian authorities for construction, on the side.  That's a lot of schools, hospitals, and orphanages that are now probably up for incineration.  But it was a nice thought.": "金属用于建设。这足以建造大量现在可能要被焚烧的学校、医院和孤儿院。但这确实是个好意。",
  " metal to the civilian authorities for construction, on the side.  That's a lot of schools, hospitals, and other infrastructure to boost humanity bouncing back.": "金属用于建设。这足以建造大量学校、医院和其他基础设施来促进人类的复兴。",
  " put up an admittedly valiant fight, but not nearly enough to stop the utter destruction of your home planet ": "舰队确实进行了英勇的战斗，但远不足以阻止你的母星",
+ " set; map concealed.": "已启用；地图已隐藏。",
  " the \"Hide Unexplored Planets\" setting was enabled.": "已启用'隐藏未探索星球'设置。",
+ " to select your homeworld.": "上的行星来选择你的母星。",
  " to upgrade next time.\n": " 用于下次升级。\n",
  " was settled out of desperation.  We now have an entire galaxy in which humans can grow and learn in peace.": "是出于绝望才定居的。我们现在拥有了整个人类可以和平成长和学习的银河系。",
  "% faster than normal due to decreased gravity. ": "% 因重力降低，移动速度比正常更快。 ",
@@ -254,6 +256,7 @@
  "Hacking is done with flagships at the same planet unless otherwise specified. Many structures and planets have potential hacks. ": "除非另有说明，入侵由同一星球上的旗舰执行。许多建筑与星球都有可入侵的项目。",
  "Hatch ": "孵化 ",
  "Helps you plan your strategy; this lists your active objectives. Left-click on an Objective to focus on it, or right-click to cycle its priority between lower, normal, and higher.": "帮你规划战略：这里列出你当前的目标。左键点击目标可聚焦它，右键点击可在较低、普通、较高之间循环切换优先级。",
+ "Hide Unexplored Planets": "隐藏未探索行星",
  "How many of your Warriors have evolved or hybridized so far.": "你的战士中已有多少完成进化或混血。",
  "However, the AI will start trying to destroy this structure after you have captured it.  ": "不过，在你占领之后，AI 会开始设法摧毁此建筑。  ",
  "If the Hjarn on one of those planets is destroyed then it will stop that planet's conversion.": "如果那些星球上的亚恩被摧毁，该星球的转化就会停止。",
@@ -390,5 +393,7 @@
  "Your forces now control this region of the galaxy, and are in the process of applying the Fimbulwinter to all planets.": "你的部队现在控制着银河系的这一区域，正在对所有星球施加芬布尔之冬。",
  "Your scourge grows by its own rules: how many Mark 7 Spawners each Subjugator needs, when a Subjugator becomes a Nemesis, which marks let Warriors evolve and hybridize, and how much experience each mark costs.\n\n": "你的天灾按自己的规则成长：每名冲击者需要多少座 7 级孵化器、冲击者何时变成复仇者……",
  "Your scourge vassals have structures ready to upgrade:\n": "你的天灾附庸有建筑可以升级：\n",
+ "click a planet on the ": "点击",
+ "galaxy map": "星系地图",
  "﻿All Your Fleets": "你的全部舰队"
 }

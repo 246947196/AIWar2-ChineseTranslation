@@ -88,9 +88,11 @@
  " seconds to retrieve it before someone else does. Some Spire Debris is generated shortly after a new Spire City is built.": " 秒时间取回它，否则他人将捷足先登。新尖塔城市建成后不久便会生成一些尖塔碎片。",
  " seconds.": "秒。",
  " sends its regards.": "</color> 致以问候。",
+ " set; map concealed.": "已启用；地图已隐藏。",
  " since there is already a city there.": "上建造新城市，因为该星球上已有一座城市。",
  " stabs at thee!": "</color> 刺向你！",
  " to aid in its defense": "上建立前哨站以协助防御",
+ " to select your homeworld.": "上的行星来选择你的母星。",
  " to upgrade next time.\n": " 用于下次升级。\n",
  " was crippled, and so could not transform.": "已损坏，因此无法变形。",
  " was crippled, and so faction ": "已损坏，因此阵营",
@@ -221,6 +223,7 @@
  "Hack Target At Planet": "入侵本星球目标",
  "Hacking is done with flagships at the same planet unless otherwise specified. Many structures and planets have potential hacks. ": "除非另有说明，入侵由同一星球上的旗舰执行。许多建筑与星球都有可入侵的项目。",
  "Helps you plan your strategy; this lists your active objectives. Left-click on an Objective to focus on it, or right-click to cycle its priority between lower, normal, and higher.": "帮你规划战略：这里列出你当前的目标。左键点击目标可聚焦它，右键点击可在较低、普通、较高之间循环切换优先级。",
+ "Hide Unexplored Planets": "隐藏未探索行星",
  "Hostile Marauders": "敌对掠夺者",
  "How many of your Warriors have evolved or hybridized so far.": "你的战士中已有多少完成进化或混血。",
  "However, the AI will start trying to destroy this structure after you have captured it.  ": "不过，在你占领之后，AI 会开始设法摧毁此建筑。  ",
@@ -392,6 +395,8 @@
  "Your scourge grows by its own rules: how many Mark 7 Spawners each Subjugator needs, when a Subjugator becomes a Nemesis, which marks let Warriors evolve and hybridize, and how much experience each mark costs.\n\n": "你的天灾按自己的规则成长：每名冲击者需要多少座 7 级孵化器、冲击者何时变成复仇者……",
  "Your scourge vassals have structures ready to upgrade:\n": "你的天灾附庸有建筑可以升级：\n",
  "armory already dead.": "军械库已死亡。",
+ "click a planet on the ": "点击",
+ "galaxy map": "星系地图",
  "structure already dead.": "建筑已死亡。",
  "﻿All Your Fleets": "你的全部舰队"
 }
