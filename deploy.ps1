@@ -539,6 +539,14 @@ if (Test-Path $galaxyDisplayDll) {
     Write-Host "  GalaxySettingDisplayPatch.dll not found in DLLBin, skipping" -ForegroundColor DarkYellow
 }
 
+$aiTypeDisplayDll = Join-Path $translationDir "DLLBin\AITypeDisplayPatch.dll"
+if (Test-Path $aiTypeDisplayDll) {
+    Copy-Item $aiTypeDisplayDll "$pluginDir\" -Force
+    Write-Host "  Deployed: AITypeDisplayPatch.dll ($([math]::Round((Get-Item $aiTypeDisplayDll).Length/1KB)) KB)" -ForegroundColor Gray
+} else {
+    Write-Host "  AITypeDisplayPatch.dll not found in DLLBin, skipping" -ForegroundColor DarkYellow
+}
+
 # Deploy extracted TTF font for WorldTMPFontPatch
 $ttfSrc = Join-Path $translationDir "tools\mi_sans.ttf"
 $ttfDst = "$pluginDir\mi_sans.ttf"
