@@ -62,6 +62,19 @@ namespace OptionDisplayPatch
                     _harmony.Patch(setStuff, postfix: savePostfix);
                 }
 
+                Type metaType = Type.GetType("Arcen.AIW2.External.SaveMetaField, AIWarExternalCode");
+                if (metaType != null)
+                {
+                    MethodInfo setMeta = AccessTools.Method(
+                        saveType, "Set_MetaField_FromString", new[] { metaType, typeof(string) });
+                    if (setMeta != null)
+                    {
+                        HarmonyMethod metaPostfix = new HarmonyMethod(
+                            AccessTools.Method(typeof(OptionDisplayPlugin), nameof(MetaPostfix)));
+                        _harmony.Patch(setMeta, postfix: metaPostfix);
+                    }
+                }
+
                 Type hackType = Type.GetType("Arcen.AIW2.External.Window_ResourceBar+tHacking, AIWarExternalCode");
                 MethodInfo levelText = AccessTools.Method(hackType, "GetHackingLevelText");
                 if (levelText != null)
@@ -131,6 +144,20 @@ namespace OptionDisplayPatch
 
             if (newDifficulty != difficulty) _difficultyField.SetValue(__instance, newDifficulty);
             if (newMasterAi != masterAi) _masterAiField.SetValue(__instance, newMasterAi);
+        }
+
+        private static void MetaPostfix(object __instance, object field)
+        {
+            if (__instance == null || field == null) return;
+            string name = field.ToString();
+            if (name != "Difficulty" && name != "MasterAIType") return;
+
+            Type type = __instance.GetType();
+            FieldInfo target = type.GetField(name == "Difficulty" ? "difficulty" : "masterAIType");
+            if (target == null) return;
+            string value = target.GetValue(__instance) as string;
+            string cleaned = CleanDisplay(value);
+            if (cleaned != value) target.SetValue(__instance, cleaned);
         }
 
         private static void HackingPostfix(ref string __result)
