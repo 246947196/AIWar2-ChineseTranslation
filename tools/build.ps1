@@ -1,4 +1,4 @@
-# Build script for translated DLLs
+﻿# Build script for translated DLLs
 # Usage: .\tools\build.ps1
 #        .\tools\build.ps1 -BepInExOnly   # 只编译 BepInEx 插件（外部代码 DLL 现在走 IL 补丁，不重编译）
 

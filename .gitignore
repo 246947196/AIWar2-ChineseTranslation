@@ -58,6 +58,7 @@ dist/
 DLLBin/_base/
 # 补丁过程中的临时文件
 _*.merged.tmp.json
+_*.guarded.tmp.json
 tools/ilpatch/_dump.json
 tools/batches/*.txt
 # 临时提交信息文件

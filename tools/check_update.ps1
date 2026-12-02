@@ -1,4 +1,4 @@
-# AI War 2 Update Detection Script
+﻿# AI War 2 Update Detection Script
 # Usage:
 #   .\tools\check_update.ps1                  -- Detect changes, generate report
 #   .\tools\check_update.ps1 -snapshot        -- Take baseline snapshot (fails if exists)
