@@ -139,6 +139,11 @@ namespace OptionDisplayPatch
                 else
                     Log.LogInfo("悬停信息类型未找到");
 
+                PatchSettingsToggle("Arcen.AIW2.External.Window_SettingsMenu+bXmlModToggle");
+                PatchSettingsToggle("Arcen.AIW2.External.Window_SettingsMenu+bExpansionToggle");
+                PatchSettingsToggle("Arcen.AIW2.External.Window_SettingsMenu+tExpansionToggleDisabledDuringGame");
+                PatchSettingsToggle("Arcen.AIW2.External.Window_SettingsMenu+tExpansionNotInstalled");
+
                 _miscPatched = true;
                 Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级、能量面板、AIP 原因");
             }
@@ -256,6 +261,61 @@ namespace OptionDisplayPatch
             {
                 if (instruction.opcode == OpCodes.Ldstr && (string)instruction.operand == "albedo")
                     instruction.operand = "反照率";
+                yield return instruction;
+            }
+        }
+
+        private void PatchSettingsToggle(string typeName)
+        {
+            Type type = Type.GetType(typeName + ", AIWarExternalCode");
+            if (type == null)
+            {
+                Log.LogInfo("模组按钮类型未找到: " + typeName);
+                return;
+            }
+
+            MethodInfo method = AccessTools.Method(type, "GetTextToShowFromVolatile");
+            if (method == null)
+            {
+                Log.LogInfo("模组按钮方法未找到: " + typeName);
+                return;
+            }
+
+            HarmonyMethod transpiler = new HarmonyMethod(
+                AccessTools.Method(typeof(OptionDisplayPlugin), nameof(SettingsToggleTranspiler)));
+            _harmony.Patch(method, transpiler: transpiler);
+            Log.LogInfo("模组按钮显示补丁已挂载: " + typeName);
+        }
+
+        private static IEnumerable<CodeInstruction> SettingsToggleTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            foreach (CodeInstruction instruction in instructions)
+            {
+                if (instruction.opcode != OpCodes.Ldstr)
+                {
+                    yield return instruction;
+                    continue;
+                }
+
+                string text = (string)instruction.operand;
+                switch (text)
+                {
+                    case "Enabled":
+                        instruction.operand = "启用";
+                        break;
+                    case "Disabled":
+                        instruction.operand = "禁用";
+                        break;
+                    case "<color=#666666>Disabled":
+                        instruction.operand = "<color=#666666>禁用";
+                        break;
+                    case "<color=#666666>Disabled</color>":
+                        instruction.operand = "<color=#666666>禁用</color>";
+                        break;
+                    case "Not Installed":
+                        instruction.operand = "未安装";
+                        break;
+                }
                 yield return instruction;
             }
         }

@@ -354,3 +354,10 @@ x</color> extra damage to target	倍</color>额外伤害对目标
 x</color> damage to this	倍</color>伤害对本舰
 x</color> damage to this ship	倍</color>伤害对本舰
 x</color> extra damage to this ship	倍</color>额外伤害对本舰
+<size=60%>T-C:</size> <pos=20>	<size=60%>总转换：</size> <pos=20>
+<size=50%>DLC:</size> <pos=20>	<size=50%>扩展包：</size> <pos=20>
+<size=50%>Feat:</size> <pos=20>	<size=50%>精选：</size> <pos=20>
+<size=60%>Mod:</size>	<size=60%>模组：</size>
+<size=60%>Expansion:</size> 	<size=60%>扩展包：</size> 
+Mod: 	模组：
+DLC Expansion: 	扩展包：
