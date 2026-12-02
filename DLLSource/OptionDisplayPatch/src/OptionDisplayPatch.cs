@@ -84,6 +84,26 @@ namespace OptionDisplayPatch
                     _harmony.Patch(levelText, postfix: hackingPostfix);
                 }
 
+                Type energyType = Type.GetType("Arcen.AIW2.External.Window_EnergyPopout, AIWarExternalCode");
+                if (energyType != null)
+                {
+                    MethodInfo tabLabel = AccessTools.Method(energyType, "GetTabLabel");
+                    if (tabLabel != null)
+                    {
+                        HarmonyMethod tabPostfix = new HarmonyMethod(
+                            AccessTools.Method(typeof(OptionDisplayPlugin), nameof(EnergyTabPostfix)));
+                        _harmony.Patch(tabLabel, postfix: tabPostfix);
+                    }
+
+                    MethodInfo columnLabel = AccessTools.Method(energyType, "GetColumnLabel");
+                    if (columnLabel != null)
+                    {
+                        HarmonyMethod columnPostfix = new HarmonyMethod(
+                            AccessTools.Method(typeof(OptionDisplayPlugin), nameof(EnergyColumnPostfix)));
+                        _harmony.Patch(columnLabel, postfix: columnPostfix);
+                    }
+                }
+
                 _miscPatched = true;
                 Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级");
             }
@@ -144,6 +164,43 @@ namespace OptionDisplayPatch
 
             if (newDifficulty != difficulty) _difficultyField.SetValue(__instance, newDifficulty);
             if (newMasterAi != masterAi) _masterAiField.SetValue(__instance, newMasterAi);
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, string> EnergyTabMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "By unit type", "按单位类型" },
+                { "By fleet", "按舰队" },
+                { "By planet", "按星球" },
+                { "Production", "生产" },
+            };
+
+        private static readonly System.Collections.Generic.Dictionary<string, string> EnergyColumnMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Unit", "单位" },
+                { "Count", "数量" },
+                { "Each", "单个" },
+                { "Hidden", "隐藏" },
+                { "Fleet", "舰队" },
+                { "Units", "单位数" },
+                { "Planet", "星球" },
+                { "Own", "自有" },
+                { "From planet owner", "来自星球所有者" },
+                { "Share", "占比" },
+                { "Total", "总计" },
+            };
+
+        private static void EnergyTabPostfix(ref string __result)
+        {
+            if (!string.IsNullOrEmpty(__result) && EnergyTabMap.TryGetValue(__result, out string zh))
+                __result = zh;
+        }
+
+        private static void EnergyColumnPostfix(ref string __result)
+        {
+            if (!string.IsNullOrEmpty(__result) && EnergyColumnMap.TryGetValue(__result, out string zh))
+                __result = zh;
         }
 
         private static void MetaPostfix(object __instance, object field)

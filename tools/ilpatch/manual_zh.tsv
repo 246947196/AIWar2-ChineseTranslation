@@ -297,3 +297,14 @@ community	社区
 scenario	场景
 ironman	铁人
 Start Game	开始游戏
+Energy: 	能量：
+Produced: 	生产：
+Used: 	消耗：
+<b>Total</b>	<b>总计</b>
+Other types	其他类型
+Other fleets	其他舰队
+Other planets	其他星球
+Sent to other empires	送往其他帝国
+Unaccounted	未计入
+No fleet	无舰队
+<b>Energy</b>	<b>能量</b>
