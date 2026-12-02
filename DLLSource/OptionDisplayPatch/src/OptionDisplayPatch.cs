@@ -82,23 +82,29 @@ namespace OptionDisplayPatch
         }
 
         private static readonly Regex DisplayWords = new Regex(
-            @"\b(Very Easy|Easy|Slothful|Indifferent|Moderate|High|Extreme|Terrifying|Adaptive|Random|Secret)\b",
+            @"\b(Easier|Very Easy|Easy|Slothful|Indifferent|Moderate|Hard|Brutal|SuperCat|High|Extreme|Terrifying|Adaptive|Random|Secret|Any|Full)\b",
             RegexOptions.Compiled);
 
         private static readonly System.Collections.Generic.Dictionary<string, string> DisplayMap =
             new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
             {
                 { "Very Easy", "非常简单" },
+                { "Easier", "简单" },
                 { "Easy", "简单" },
                 { "Slothful", "怠惰" },
                 { "Indifferent", "漠然" },
                 { "Moderate", "中等" },
+                { "Hard", "困难" },
+                { "Brutal", "残暴" },
+                { "SuperCat", "极难" },
                 { "High", "高" },
                 { "Extreme", "极端" },
                 { "Terrifying", "恐怖" },
                 { "Adaptive", "自适应" },
                 { "Random", "随机" },
                 { "Secret", "秘密" },
+                { "Any", "任意" },
+                { "Full", "全难度" },
             };
 
         private static string CleanDisplay(string input)
