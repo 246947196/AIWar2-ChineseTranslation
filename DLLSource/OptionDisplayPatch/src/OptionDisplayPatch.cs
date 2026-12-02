@@ -104,8 +104,25 @@ namespace OptionDisplayPatch
                     }
                 }
 
+                Type aipType = Type.GetType("Arcen.AIW2.External.Window_ResourceBar+tAIP, AIWarExternalCode");
+                if (aipType != null)
+                {
+                    MethodInfo reasonLabel = AccessTools.Method(aipType, "GetAIPReasonLabel");
+                    if (reasonLabel != null)
+                    {
+                        HarmonyMethod reasonPostfix = new HarmonyMethod(
+                            AccessTools.Method(typeof(OptionDisplayPlugin), nameof(AIPReasonPostfix)));
+                        _harmony.Patch(reasonLabel, postfix: reasonPostfix);
+                        Log.LogInfo("AIP 原因标签补丁已挂载");
+                    }
+                    else
+                        Log.LogInfo("AIP 原因标签方法未找到");
+                }
+                else
+                    Log.LogInfo("AIP 类型未找到");
+
                 _miscPatched = true;
-                Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级");
+                Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级、能量面板、AIP 原因");
             }
             catch (Exception ex)
             {
@@ -191,6 +208,29 @@ namespace OptionDisplayPatch
                 { "Total", "总计" },
             };
 
+        private static readonly System.Collections.Generic.Dictionary<string, string> AIPReasonMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Starting", "起始" },
+                { "Kills", "击杀" },
+                { "Captures", "占领" },
+                { "Hacks", "黑客行动" },
+                { "Failed Hacks", "失败的黑客行动" },
+                { "Claims", "宣称" },
+                { "Drilling", "钻探" },
+                { "Risk Analyzers", "风险分析器" },
+                { "Escalation", "升级" },
+                { "Fleet Concentration", "舰队集结" },
+                { "Auto Increase", "自动增加" },
+                { "Debug", "调试" },
+                { "Other", "其他" },
+            };
+
+        private static void AIPReasonPostfix(ref string __result)
+        {
+            if (!string.IsNullOrEmpty(__result) && AIPReasonMap.TryGetValue(__result, out string zh))
+                __result = zh;
+        }
         private static void EnergyTabPostfix(ref string __result)
         {
             if (!string.IsNullOrEmpty(__result) && EnergyTabMap.TryGetValue(__result, out string zh))
