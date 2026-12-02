@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Text;
 using System.Text.RegularExpressions;
 using Arcen.Universal;
@@ -121,6 +122,23 @@ namespace OptionDisplayPatch
                 else
                     Log.LogInfo("AIP 类型未找到");
 
+                Type protoHoverType = Type.GetType("Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo, AIWarExternalCode");
+                if (protoHoverType != null)
+                {
+                    MethodInfo writeDamageModifier = AccessTools.Method(protoHoverType, "WriteDamageModifierData");
+                    if (writeDamageModifier != null)
+                    {
+                        HarmonyMethod albedoTranspiler = new HarmonyMethod(
+                            AccessTools.Method(typeof(OptionDisplayPlugin), nameof(AlbedoTranspiler)));
+                        _harmony.Patch(writeDamageModifier, transpiler: albedoTranspiler);
+                        Log.LogInfo("反照率显示补丁已挂载");
+                    }
+                    else
+                        Log.LogInfo("伤害修正方法未找到");
+                }
+                else
+                    Log.LogInfo("悬停信息类型未找到");
+
                 _miscPatched = true;
                 Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级、能量面板、AIP 原因");
             }
@@ -230,6 +248,16 @@ namespace OptionDisplayPatch
         {
             if (!string.IsNullOrEmpty(__result) && AIPReasonMap.TryGetValue(__result, out string zh))
                 __result = zh;
+        }
+
+        private static IEnumerable<CodeInstruction> AlbedoTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            foreach (CodeInstruction instruction in instructions)
+            {
+                if (instruction.opcode == OpCodes.Ldstr && (string)instruction.operand == "albedo")
+                    instruction.operand = "反照率";
+                yield return instruction;
+            }
         }
         private static void EnergyTabPostfix(ref string __result)
         {
