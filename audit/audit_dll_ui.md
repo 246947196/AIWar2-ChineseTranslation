@@ -886,12 +886,14 @@ Total strength decrease of all ` → `
 **处理**：
 - `GameData\Configuration\TechUpgrade\CMP_Techs.xml` 与 `build_output\...\CMP_Techs.xml`：25 条 `display_name` 去掉 `武器：/船体：/民用：/指挥：/防御：` 前缀，保留原分类颜色，名称本身仍按原色显示；不改 `name`、`short_name`、数值、图标、tags。
 - `zh_tm.tsv` 同步 25 条 `item:display_name`，避免后续 `build_output` 重新生成时回退。
-- `Cost: <size=70%>` → `" 费用：<size=70%>"`：让 `等级 0/4` 与 `费用` 之间出现一个空格；只改显示字符串，不改布局代码。
+- `Cost: <size=70%>` → `" <size=70%>"`：去掉“费用：”二字，只保留前导空格和资源图标/数值；`等级 0/4` 后直接显示图标。
+- `OptionDisplayPatch` 的 `ScienceGroupMap` 增加 `Economy & Defense` / `Economy and Defense` → `经济与防御`，修截图底部仍露的 `[-] Economy & Defense` 分组标题。
 
-**预期读法**：第一行变为 `伏击武器` / `火炮武器` / `轻型船体` 等，颜色保留；第二行变为 `等级 0/4 费用：...`，不再压到右侧强度数值。
+**预期读法**：第一行变为 `伏击武器` / `火炮武器` / `轻型船体` 等，颜色保留；第二行变为 `等级 0/2 [图标]4,000`，不再出现“费用”二字，也不压到右侧强度数值；分组标题变为 `[-] 经济与防御`。
 
 **验证**：
 - `verify_audit_entries.py --asm AIWarExternalCode` → 407 条 / 错误 0 / 警告 0 / 占位符 0。
 - 游戏内 `CMP_Techs.xml` 抽查：25 条分类前缀 0 残留；`伏击武器`、`火炮武器`、`轻型船体`、`经济型` 均为带颜色的纯名称。
-- `AIWarExternalCode.dll` 4,197,376 B / **654122FA09FF**（`DLLBin` 与 `GameData\ModdableLogicDLLs` 一致）；`dump-ldstr` 中为 `" 费用：<size=70%>"`。
-- `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\game_20261203_220621.zip`。未启动游戏。
+- `AIWarExternalCode.dll` 4,197,376 B / **3197A0BF82C2**（`DLLBin` 与 `GameData\ModdableLogicDLLs` 一致）；`dump-ldstr` 中为 `" <size=70%>"`，`费用：` 0 命中。
+- `OptionDisplayPatch.dll` **41,472 B / 942649CFCF05**（`DLLBin`、`GameData\ModdableLogicDLLs`、`BepInEx\plugins\ChineseTranslation` 三处一致）；`dump-ldstr` 中 `Economy & Defense` 与 `经济与防御` 均在。
+- `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\game_20261203_221305.zip`。未启动游戏。

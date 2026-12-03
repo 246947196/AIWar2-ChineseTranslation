@@ -456,6 +456,8 @@ namespace OptionDisplayPatch
                 { "Weapons", "武器" },
                 { "Hulls", "舰体" },
                 { "Economy", "经济" },
+                { "Economy & Defense", "经济与防御" },
+                { "Economy and Defense", "经济与防御" },
                 { "Defense", "防御" },
                 { "Logistics", "后勤" },
                 { "Science", "科技" },
