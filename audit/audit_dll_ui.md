@@ -916,3 +916,19 @@ Total strength decrease of all ` → `
 - `OptionDisplayPatch.dll` **42,496 B / 31B3BAF3A5B3**（`DLLBin`、`GameData\ModdableLogicDLLs`、`BepInEx\plugins\ChineseTranslation` 三处一致）。
 - `dump-ldstr` 已含 `点击隐藏或显示 `、` 项科技。旗舰升级始终显示。`、`旗舰`、`舰队/旗舰`、`战斗空间站`、`城市`。
 - `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\game_20261203_221954.zip`。未启动游戏。
+## 十三、牵引范围短提示 albedo/engine 露英文（2026-12-03）
+
+**现象**：单位悬浮提示显示 `仅瞄准 albedo 小于 0.40 和 engine 小于 18.00 gx.`，不是汉化回退，而是 `WriteTractorRangeInfo` 的短模式（`WriteFull=false`）原本走 `albedo/engine/mass` 字面量，完整模式才走 `反照率/引擎功率/质量`。
+
+**处理**：`OptionDisplayPatch` 新增 `PatchTractorRangeInfo`，对 `Window_InGameHoverEntityInfo::WriteTractorRangeInfo` 与 `Window_PrototypeInGameHoverEntityInfo::WriteTractorRangeInfo`（3 参重载）挂 `TractorRangeTranspiler`：
+- `albedo → 反照率`
+- `engine → 引擎功率`
+- `mass → 质量`
+- 句末 `.  → 。  `（仅该显示方法）
+
+**预期读法**：`仅瞄准 反照率 小于 0.40 和 引擎功率 小于 18.00 gx。`
+
+**验证**：
+- `OptionDisplayPatch.dll` **43,008 B / C9B13D2799B0**（`DLLBin`、`GameData\ModdableLogicDLLs`、`BepInEx\plugins\ChineseTranslation` 三处一致）。
+- `dump-ldstr` 已含 `albedo`、`反照率`、`engine`、`引擎功率`、`mass`、`质量`、`。  `，说明规则已编译。
+- `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\game_20261203_222505.zip`。未启动游戏。

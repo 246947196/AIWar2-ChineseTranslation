@@ -149,6 +149,7 @@ namespace OptionDisplayPatch
                 PatchMetalButtons();
                 PatchScienceGroupHeader();
                 PatchScienceGroupTooltip();
+                PatchTractorRangeInfo();
                 PatchPlanetResourceLabels();
                 PatchFleetMetricsLabels();
                 PatchShipSidebarHeaders();
@@ -519,6 +520,26 @@ namespace OptionDisplayPatch
                 new LitRule(".", "。", 1, "Click to hide or show the "),
                 new LitRule(" techs. Flagship upgrades are always shown.",
                     " 项科技。旗舰升级始终显示。"),
+            });
+        }
+
+        private void PatchTractorRangeInfo()
+        {
+            PatchTooltipMethod("Arcen.AIW2.External.Window_InGameHoverEntityInfo",
+                "WriteTractorRangeInfo", nameof(TractorRangeTranspiler), "游戏内牵引提示", 3);
+            PatchTooltipMethod("Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo",
+                "WriteTractorRangeInfo", nameof(TractorRangeTranspiler), "原型牵引提示", 3);
+        }
+
+        private static IEnumerable<CodeInstruction> TractorRangeTranspiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("albedo", "反照率"),
+                new LitRule("engine", "引擎功率"),
+                new LitRule("mass", "质量"),
+                new LitRule(".  ", "。  "),
             });
         }
 
