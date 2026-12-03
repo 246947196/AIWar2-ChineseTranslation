@@ -79,14 +79,14 @@
 <color=#75ddff>CAPTURE:</color> Flagship	<color=#75ddff>占领：</color> 旗舰	journal:sidebar_text
 <color=#75ddff>CAPTURE:</color> Nearby ARS	<color=#75ddff>占领:</color> 附近的高级研究站	journal:sidebar_text
 <color=#75ddff>CAPTURE:</color> Nearby ARS	<color=#75ddff>占领：</color> 附近的高级研究站	journal:sidebar_text
-<color=#7bffcc>Command:</color> Economic	<color=#7bffcc>指挥：</color> 经济型	item:display_name
-<color=#7bffcc>Command:</color> Logistical	<color=#7bffcc>指挥：</color> 后勤型	item:display_name
-<color=#7bffcc>Command:</color> Military	<color=#7bffcc>指挥：</color> 军事型	item:display_name
-<color=#908dfe>Defense:</color> Forcefields	<color=#908dfe>防御：</color> 力场	item:display_name
-<color=#908dfe>Defense:</color> Forcefields	<color=#908dfe>防御：</color>力场护盾	item:display_name
-<color=#908dfe>Defense:</color> Minefields	<color=#908dfe>防御：</color> 雷区	item:display_name
-<color=#908dfe>Defense:</color> Mobile Fort	<color=#908dfe>防御：</color> 移动要塞	item:display_name
-<color=#908dfe>Defense:</color> Station-Keepers	<color=#908dfe>防御：</color> 站台守卫	item:display_name
+<color=#7bffcc>Command:</color> Economic	<color=#7bffcc>经济型</color>	item:display_name
+<color=#7bffcc>Command:</color> Logistical	<color=#7bffcc>后勤型</color>	item:display_name
+<color=#7bffcc>Command:</color> Military	<color=#7bffcc>军事型</color>	item:display_name
+<color=#908dfe>Defense:</color> Forcefields	<color=#908dfe>力场</color>	item:display_name
+<color=#908dfe>Defense:</color> Forcefields	<color=#908dfe>力场</color>	item:display_name
+<color=#908dfe>Defense:</color> Minefields	<color=#908dfe>雷区</color>	item:display_name
+<color=#908dfe>Defense:</color> Mobile Fort	<color=#908dfe>移动要塞</color>	item:display_name
+<color=#908dfe>Defense:</color> Station-Keepers	<color=#908dfe>站台守卫</color>	item:display_name
 <color=#ADD8E6>Lost Humans</color>	<color=#ADD8E6>失落人类s</color>	display_mode:display_name
 <color=#a0a0a0>Debug Mode</color>	<color=#a0a0a0>调试模式</color>	custom_field:display_name
 <color=#a1ffa1>Brief:</color> AI Civil War	<color=#a1ffa1>简报：</color> 人工智能内战	journal:sidebar_text
@@ -163,15 +163,15 @@
 <color=#dddd22>3x</color> Laser Gatling	<color=#dddd22>3x</color> 激光加特林	system:display_name
 <color=#dddd22>4x</color> Ballistic Cannon	<color=#dddd22>4x</color> 弹道加农炮	system:display_name
 <color=#dddd22>4x</color> Plasma Torpedo	<color=#dddd22>4x</color> 等离子鱼雷	system:display_name
-<color=#f7fe8d>Civilian:</color> Engineering	<color=#f7fe8d>民用：</color> 工程学	item:display_name
-<color=#f7fe8d>Civilian:</color> Orbital Mining	<color=#f7fe8d>民用：</color> 轨道采矿	item:display_name
-<color=#fa7bff>Hull:</color> Alien	<color=#fa7bff>船体：</color> 外星船体	item:display_name
-<color=#fa7bff>Hull:</color> Command	<color=#fa7bff>船体：</color>指挥部	item:display_name
-<color=#fa7bff>Hull:</color> Expatriate	<color=#fa7bff>船体：</color> 流亡船体	item:display_name
-<color=#fa7bff>Hull:</color> Heavy	<color=#fa7bff>船体：</color> 重型船体	item:display_name
-<color=#fa7bff>Hull:</color> Light	<color=#fa7bff>船体：</color> 轻型船体	item:display_name
-<color=#fa7bff>Hull:</color> Medium	<color=#fa7bff>船体：</color> 中型船体	item:display_name
-<color=#fa7bff>Hull:</color> Turret	<color=#fa7bff>船体：</color> 炮塔	item:display_name
+<color=#f7fe8d>Civilian:</color> Engineering	<color=#f7fe8d>工程学</color>	item:display_name
+<color=#f7fe8d>Civilian:</color> Orbital Mining	<color=#f7fe8d>轨道采矿</color>	item:display_name
+<color=#fa7bff>Hull:</color> Alien	<color=#fa7bff>外星船体</color>	item:display_name
+<color=#fa7bff>Hull:</color> Command	<color=#fa7bff>指挥部</color>	item:display_name
+<color=#fa7bff>Hull:</color> Expatriate	<color=#fa7bff>流亡船体</color>	item:display_name
+<color=#fa7bff>Hull:</color> Heavy	<color=#fa7bff>重型船体</color>	item:display_name
+<color=#fa7bff>Hull:</color> Light	<color=#fa7bff>轻型船体</color>	item:display_name
+<color=#fa7bff>Hull:</color> Medium	<color=#fa7bff>中型船体</color>	item:display_name
+<color=#fa7bff>Hull:</color> Turret	<color=#fa7bff>炮塔</color>	item:display_name
 <color=#ff5aea>Deepstrike Danger</color>	<color=#ff5aea>深度打击危险</color>	display_mode:display_name
 <color=#ff5aea>Threat</color>	<color=#ff5aea>威胁</color>	display_mode:display_name
 <color=#ff6a30>ENEMY:</color> AI Eye	<color=#ff6a30>敌人:</color> AI监视眼	journal:sidebar_text
@@ -227,16 +227,16 @@
 <color=#ffb37b>Upgrade:</color> Ormr	<color=#ffb37b>升级：</color>奥姆	item:display_name
 <color=#ffb37b>Upgrade:</color> Royal Mummy	<color=#ffb37b>升级:</color> 皇家木乃伊	item:display_name
 <color=#ffb37b>Upgrade:</color> Withered Mummy	<color=#ffb37b>升级:</color> 枯萎木乃伊	item:display_name
-<color=#ffb37b>Weapon:</color> Ambush	<color=#ffb37b>武器：</color> 伏击武器	item:display_name
-<color=#ffb37b>Weapon:</color> Artillery	<color=#ffb37b>武器：</color> 火炮武器	item:display_name
-<color=#ffb37b>Weapon:</color> Core	<color=#ffb37b>武器：</color> 核心武器	item:display_name
-<color=#ffb37b>Weapon:</color> Disruptive	<color=#ffb37b>武器：</color> 干扰武器	item:display_name
-<color=#ffb37b>Weapon:</color> Exotic	<color=#ffb37b>武器：</color> 异种武器	item:display_name
-<color=#ffb37b>Weapon:</color> Melee	<color=#ffb37b>武器：</color> 近战武器	item:display_name
-<color=#ffb37b>Weapon:</color> Piercing	<color=#ffb37b>武器：</color> 穿透武器	item:display_name
-<color=#ffb37b>Weapon:</color> Raid	<color=#ffb37b>武器：</color> 突袭武器	item:display_name
-<color=#ffb37b>Weapon:</color> Splash	<color=#ffb37b>武器：</color> 溅射武器	item:display_name
-<color=#ffb37b>Weapon:</color> Subterfuge	<color=#ffb37b>武器：</color> 诡计武器	item:display_name
+<color=#ffb37b>Weapon:</color> Ambush	<color=#ffb37b>伏击武器</color>	item:display_name
+<color=#ffb37b>Weapon:</color> Artillery	<color=#ffb37b>火炮武器</color>	item:display_name
+<color=#ffb37b>Weapon:</color> Core	<color=#ffb37b>核心武器</color>	item:display_name
+<color=#ffb37b>Weapon:</color> Disruptive	<color=#ffb37b>干扰武器</color>	item:display_name
+<color=#ffb37b>Weapon:</color> Exotic	<color=#ffb37b>异种武器</color>	item:display_name
+<color=#ffb37b>Weapon:</color> Melee	<color=#ffb37b>近战武器</color>	item:display_name
+<color=#ffb37b>Weapon:</color> Piercing	<color=#ffb37b>穿透武器</color>	item:display_name
+<color=#ffb37b>Weapon:</color> Raid	<color=#ffb37b>突袭武器</color>	item:display_name
+<color=#ffb37b>Weapon:</color> Splash	<color=#ffb37b>溅射武器</color>	item:display_name
+<color=#ffb37b>Weapon:</color> Subterfuge	<color=#ffb37b>诡计武器</color>	item:display_name
 <color=#ffbbbb>Devourer Chrysalis Thread Start/End Trace</color>	<color=#ffbbbb>吞噬者蛹线程开始/结束追踪</color>	setting:display_name
 <color=#ffd267>CONCEPT:</color> Argon, Radon, and Xenon Fuel	<color=#ffd267>概念:</color> 氩气、氡气和氙气燃料	journal:sidebar_text
 <color=#ffd267>CONCEPT:</color> Argon, Radon, and Xenon Fuel	<color=#ffd267>概念：</color> 氩、氡和氙燃料	journal:sidebar_text

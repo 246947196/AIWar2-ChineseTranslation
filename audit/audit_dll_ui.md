@@ -878,3 +878,20 @@ Total strength decrease of all ` → `
 5. 上一节（第三轮）留下的存疑项依旧有效。
 
 
+
+## 十一、科技列表显示名去分类前缀（2026-12-03）
+
+**现象**：科技侧栏每行第一行是 `武器： 伏击武器` 这类带分类前缀的显示名，右侧强度数值用 `<pos=65%>` 固定定位；中文名变长后，`武器： 火炮武器` 会压到 `$1.60` 上，`$1.41 $10.6` 也会挤到 `核心武器` 末尾。第二行 `等级 0/4` 与 `费用` 之间也没有空隙。
+
+**处理**：
+- `GameData\Configuration\TechUpgrade\CMP_Techs.xml` 与 `build_output\...\CMP_Techs.xml`：25 条 `display_name` 去掉 `武器：/船体：/民用：/指挥：/防御：` 前缀，保留原分类颜色，名称本身仍按原色显示；不改 `name`、`short_name`、数值、图标、tags。
+- `zh_tm.tsv` 同步 25 条 `item:display_name`，避免后续 `build_output` 重新生成时回退。
+- `Cost: <size=70%>` → `" 费用：<size=70%>"`：让 `等级 0/4` 与 `费用` 之间出现一个空格；只改显示字符串，不改布局代码。
+
+**预期读法**：第一行变为 `伏击武器` / `火炮武器` / `轻型船体` 等，颜色保留；第二行变为 `等级 0/4 费用：...`，不再压到右侧强度数值。
+
+**验证**：
+- `verify_audit_entries.py --asm AIWarExternalCode` → 407 条 / 错误 0 / 警告 0 / 占位符 0。
+- 游戏内 `CMP_Techs.xml` 抽查：25 条分类前缀 0 残留；`伏击武器`、`火炮武器`、`轻型船体`、`经济型` 均为带颜色的纯名称。
+- `AIWarExternalCode.dll` 4,197,376 B / **654122FA09FF**（`DLLBin` 与 `GameData\ModdableLogicDLLs` 一致）；`dump-ldstr` 中为 `" 费用：<size=70%>"`。
+- `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\game_20261203_220621.zip`。未启动游戏。
