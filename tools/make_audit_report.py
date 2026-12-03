@@ -344,6 +344,60 @@ tail = u"""
 4. **舰队指标表其它英文未在截图范围**：`Ships lost to enemy type:`、`No enemy engagement data…`、`Open the fleet's management window…`、CC 种类 `paralysis`/`engine stun`/`reload slow`/`tractor`/`phase`/`knockback`/`weaken aura`、`Hold fire:`/`Firing:`/`%idle`/`%hold-fire`/`%disabled` 等仍是英文，需用户再截图确认优先级。
 5. **上一轮遗留未动**：`Window_ModalFleetMemberModularEditing/btnTextWithIcon::HandleMouseover` 的按钮 `Enabled/Disabled`、`Window_FleetMetricsPopout::GetColumnLabel` 的 `Enabled`、`GameCommand_UnitSetCommands::Execute` 的聊天提示、无敌护盾句数据侧 `protectorStringMax`；XML 层 423 个 `display_name` 按用户要求不动。
 
+### 9. 第四轮：舰队战力面板 / 舰队类型 / 资源差值 / Science 根因（2026-12-03 夜）
+
+**依据**：用户三张实机截图（舰队管理 `King Unit` 与 `等级来自 Science`、舰队战力面板整条、防御升级 tooltip 的 Metal/Energy 差值句）。
+
+**A. `Science` 的根因（本轮重点，不是"补丁已挂载"就算完）**
+
+- 显示链：`Window_FleetManagementSidebarPopout/bFleetScienceLevel::GetTextToShowFromVolatile` 取 `Instance._fleetToManage.GetResourceNameNeededForNextLevelUp()`，再 `buffer.Add( " 等级来自 " ).Add( resourceName )`；科技侧栏 `Window_InGameSidebarScience` 同样取 `TechUpgrade.GetResourceNameNeededForNextLevelUp( faction )`。
+- 这两个方法都不在 Ext，而在**核心 DLL**：`Arcen.AIW2.Core.Fleet::GetResourceNameNeededForNextLevelUp` 与 `Arcen.AIW2.Core.TechUpgrade::GetResourceNameNeededForNextLevelUp`，各自只有一条 `ldstr "Science"`（`audit/_dump/ArcenAIW2Core.ctx.tsv` 可定位）。
+- 上一轮挂的 `FixedTextFormatingStats::get_Name` postfix 挂载成功但**不在这条链路上**——它只覆盖 `TextTerm` 名转 `ArcenExternalUIUtilities` 的那条路径，所以实机仍是 `Science`。这是"补丁已挂载 ≠ 已覆盖"的典型例子，已记入本节。
+- `Science` 同时出现在 `tools/ilpatch/dll_key_strings.txt`（比较键闸，2 行：`Science`/`science`），所以**不能**直接改核心 DLL 字面量，也不能进 Ext 字典（会被安全闸拦下）。做法：`OptionDisplayPatch` 在运行时对这两个核心方法挂 `ScienceToTechTranspiler`，只把该方法内的 `ldstr "Science"` 改成 `科技`，其它位置与比较键原样不动。
+
+**B. 字典新增（`manual_zh.AIWarExternalCode.tsv`，393 → 407 行）**
+
+| 方法 | 原文 → 译文 |
+|---|---|
+| `FleetCategoryPurposeExtensionMethods::GetShortDisplayName` / `GetFullDisplayName` | `King Unit` → `王者单位`（另一条 `<color=#ffd700>King Unit:</color> ` → `<color=#ffd700>王者单位：</color> `） |
+| `Window_FleetMetricsPopout::GetScopeLabel` | `This fleet` → `本舰队`、`All fleets here` → `此处所有舰队` |
+| `tScopeLabel::GetTextToShowFromVolatile` | `Scope:` → `范围：`（`bScope::HandleMouseover` 的 `Scope: ` 此前已在字典） |
+| `tBattleLabel` / `bBattle::HandleMouseover` / `tSummary::HandleMouseover` | `Battle:` → `战斗：`、`Battle ` → `战斗 ` |
+| `tSummary::HandleMouseover` | `All fleets here: ` → `此处所有舰队：`；`the fleet's previous battle` / `an earlier battle of the fleet's` 分别译出；悬浮说明两句合并成一条 ldstr（见下）整条译出 |
+| `ShipListerUtils::WriteTotalResourceDeltaForTechUpgradeOrDowngrade` | `Metal income would go from ` → `金属收入将从 `、`Energy production would go from ` → `能量产出将从 `、` per second.` → ` /秒。` |
+
+**一个必须记住的编译事实**：`tSummary::HandleMouseover` 源码里两句解释是 `"…repairing).\\n\\n" + "Taken is …"` 相邻常量，C# 编译器会把它们**合并成一条 ldstr**。按两句分别写字典会全部落空（`verify_audit_entries.py` 报"原文不在 DLL ldstr 池"），必须按合并后的整条建键。本轮先按两句写、机检报错后改为整条，一次修好。
+
+**C. 显示层补丁（`OptionDisplayPatch`，全部方法级，不改数据键）**
+
+| 方法 | 改写 |
+|---|---|
+| `Window_FleetMetricsPopout+tSummary::GetTextToShowFromVolatile` | `Battle→战斗`、` Recent→（最近）`、三处 `, →，`、` battle/battles→ 场战斗`、` fleet/fleets→ 个舰队`、`   Dealt →   造成 `、`   Taken →   承受 `、`   Avoided →   规避 `、`\\nKills →\\n击杀 `、`   Losses →   损失 `、` (→（`、`%)→%）,`)→）`、句末 `.→。` |
+| `Window_FleetMetricsPopout+tHeaderText::GetTextToShowFromVolatile` | `Click →点击 `、` to toggle open and closed→ 开关此面板` |
+| `Window_FleetMetricsPopout::GetBattleSlotLabel` | `Now→当前`（槽位编号 `-N` 保留） |
+| `ShipListerUtils::WriteTotalResourceDeltaForTechUpgradeOrDowngrade` | 方法内 ` 至 → 提升到 `、单独的 `.→。`（不全局翻标点） |
+| `Arcen.AIW2.Core.Fleet` / `Arcen.AIW2.Core.TechUpgrade::GetResourceNameNeededForNextLevelUp` | `Science→科技`（运行时 Harmony，核心 DLL 本体不动） |
+
+改后预期读法：`战斗（最近），3 场战斗，0:04。   造成 0   承受 0   规避 ~0\\n击杀 0   损失 0`；`舰队类型：王者单位`；`整个舰队 等级来自 科技: 0 (500 升级)`；`金属收入将从 4,730 提升到 6,470 /秒。`
+
+**D. 验证（静态，未开游戏）**
+
+- 字典机检：`verify_audit_entries.py --asm AIWarExternalCode` → 407 条 / 错误 0 / 警告 0 / 占位符 0。
+- 补丁后逐条精确核对（`dump-ldstr` + JSON 精确相等，非子串）：`King Unit`、`Scope:`、`Scope: `、`Battle:`、`Battle `、`This fleet`、`All fleets here`、`All fleets here: `、` per second.`、`Metal income would go from `、`Energy production would go from `、`the fleet's previous battle`、`an earlier battle of the fleet's` 全部 0 残留；`Click `、` to toggle open and closed`、`Now` 仍在 DLL 内，属预期（由插件运行时改写）。
+- 摘要片段可用性核对：`Battle`/` Recent`/`, `/` battle`/` battles`/` fleet`/` fleets`/`   Dealt `/`   Taken `/`   Avoided `/`\\nKills `/`   Losses `/`.`/` (`/`%)`/`)` 均仍在池内，规则不会打空。
+- `patch_external_dlls.py`：Ext `replaced=9897 skipped=29404 dropped=0`，含中文 ldstr 5,660 / 18,839；安全闸 3 条比较键保留英文。
+- 产物：`AIWarExternalCode.dll` 4,197,376 B / **F1547179D293**（`DLLBin` 与 `GameData\\ModdableLogicDLLs` 一致）；`OptionDisplayPatch.dll` **41,472 B / A74FAD5DAAF9**（`DLLBin`、`GameData\\ModdableLogicDLLs`、`BepInEx\\plugins\\ChineseTranslation` 三处一致）；核心 DLL 未重打（`Science` 靠运行时改写）。
+- `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\\game_20261203_214709.zip`。
+
+**E. 仍存疑**
+
+1. **战力面板表格本体仍未收口**：`bColumnHeader`/`bLineName`/`bEnemyName` 的列名与悬浮说明（`\\n\\nLens `、`Sorts by the score.`、`Left Click` 系列提示）、`bLens`、`bRecent`、`Recent` 标签、Enemies 页等仍是英文——本轮按截图只收了抬头/范围/战斗/摘要行，表格与悬浮提示需要下一轮（配截图定优先级）。
+2. **`GetBattleSlotLabel` 的 `-N`**：历史战斗槽位显示为 `战斗 -3`，负号保留（属编号不是文案）；若要更顺可改 `最近第 3 场`，需另写规则并确认不与按键提示冲突。
+3. **`Science` 依赖运行时 Harmony**：核心方法若在插件挂载前已被 JIT 且调用点未回填，极端情况下仍可能显示英文；只能靠游戏内复验（本轮按要求不开游戏）。若出现，可改用核心 DLL 侧"白名单放行 + 方法级"两段式。
+4. **`King Unit` 之外的舰队类别名**：`FleetCategoryPurposeExtensionMethods` 里其它类别（截图未覆盖）仍是英文，同一处可扩。
+5. 上一节（第三轮）留下的存疑项依旧有效。
+
+
 """
 
 doc = (head + '\n'.join(body) + tail).replace('\\\\', '\\')

@@ -156,6 +156,8 @@ namespace OptionDisplayPatch
                 PatchTrends();
                 PatchFleetKeybindNone();
                 PatchResourceNames();
+                PatchFleetMetricsPanel();
+                PatchCoreResourceNames();
 
                 _miscPatched = true;
                 Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级、能量面板、AIP 原因");
@@ -991,6 +993,130 @@ namespace OptionDisplayPatch
             _harmony.Patch(getter, postfix: new HarmonyMethod(
                 AccessTools.Method(typeof(OptionDisplayPlugin), nameof(ResourceNamePostfix))));
             Log.LogInfo("资源显示名补丁已挂载");
+        }
+
+        // ================== 舰队战力面板 / 资源差值 / 核心资源名 ==================
+        // tSummary 把"Battle + 可选 最近/槽位 + 时间 + Dealt/Taken/Avoided + Kills/Losses"
+        // 逐段拼接，标点与占位空格都是独立字面量，只有方法级改写才能连成顺读的中文。
+        private static IEnumerable<CodeInstruction> FleetMetricsSummaryTranspiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("Battle", "战斗"),
+                new LitRule(" Recent", "（最近）"),
+                new LitRule(", ", "，", 1),
+                new LitRule(", ", "，", 2),
+                new LitRule(", ", "，", 3),
+                new LitRule(" battle", " 场战斗"),
+                new LitRule(" battles", " 场战斗"),
+                new LitRule(" fleet", " 个舰队"),
+                new LitRule(" fleets", " 个舰队"),
+                new LitRule("   Dealt ", "   造成 "),
+                new LitRule("   Taken ", "   承受 "),
+                new LitRule("   Avoided ", "   规避 "),
+                new LitRule("\nKills ", "\n击杀 "),
+                new LitRule("   Losses ", "   损失 "),
+                new LitRule(" (", "（"),
+                new LitRule("%)", "%）"),
+                new LitRule(")", "）"),
+                new LitRule(".", "。"),
+            });
+        }
+
+        // 抬头右侧的快捷键提示："Click " + 按键 + " to toggle open and closed"
+        private static IEnumerable<CodeInstruction> FleetMetricsHeaderTranspiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("Click ", "点击 "),
+                new LitRule(" to toggle open and closed", " 开关此面板"),
+            });
+        }
+
+        // 战斗槽位标签：Slot 0 → "Now"，其余 "-N"。只在显示方法内改，槽位编号本身不动。
+        private static IEnumerable<CodeInstruction> FleetBattleSlotTranspiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("Now", "当前"),
+            });
+        }
+
+        // 资源差值句：' 至 ' 改顺读，句末单独的 '.' 改中文句号（只在方法内，不全局翻标点）
+        private static IEnumerable<CodeInstruction> ResourceDeltaTranspiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule(" 至 ", " 提升到 "),
+                new LitRule(".", "。"),
+            });
+        }
+
+        private void PatchFleetMetricsPanel()
+        {
+            const string popout = "Arcen.AIW2.External.Window_FleetMetricsPopout";
+            PatchTooltipMethod(popout + "+tSummary", "GetTextToShowFromVolatile",
+                nameof(FleetMetricsSummaryTranspiler), "舰队战力摘要");
+            PatchTooltipMethod(popout + "+tHeaderText", "GetTextToShowFromVolatile",
+                nameof(FleetMetricsHeaderTranspiler), "舰队战力抬头");
+            PatchTooltipMethod(popout, "GetBattleSlotLabel",
+                nameof(FleetBattleSlotTranspiler), "舰队战斗槽位");
+            PatchTooltipMethod("Arcen.AIW2.External.ShipListerUtils",
+                "WriteTotalResourceDeltaForTechUpgradeOrDowngrade",
+                nameof(ResourceDeltaTranspiler), "升级资源差值");
+        }
+
+        // 核心 DLL 的 Fleet/TechUpgrade::GetResourceNameNeededForNextLevelUp 直接返回
+        // "Science" 字面量（这是 UI 资源标签，但同时也在 dll_key_strings 比较键表里，
+        // 所以不能改核心 DLL 的字面量），只能在运行时对这两个方法做 ldstr 改写。
+        private static IEnumerable<CodeInstruction> ScienceToTechTranspiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("Science", "科技"),
+            });
+        }
+
+        private static Type FindCoreType(string fullName)
+        {
+            Type direct = Type.GetType(fullName + ", ArcenAIW2Core", false);
+            if (direct != null) return direct;
+            foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type found = asm.GetType(fullName, false);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private void PatchCoreResourceNames()
+        {
+            HarmonyMethod transpiler = new HarmonyMethod(
+                AccessTools.Method(typeof(OptionDisplayPlugin), nameof(ScienceToTechTranspiler)));
+            foreach (string typeName in new[] { "Arcen.AIW2.Core.Fleet", "Arcen.AIW2.Core.TechUpgrade" })
+            {
+                Type type = FindCoreType(typeName);
+                if (type == null)
+                {
+                    Log.LogInfo("核心类型未找到: " + typeName);
+                    continue;
+                }
+                int count = 0;
+                foreach (MethodInfo method in type.GetMethods(
+                    BindingFlags.Public | BindingFlags.NonPublic |
+                    BindingFlags.Instance | BindingFlags.Static))
+                {
+                    if (method.Name != "GetResourceNameNeededForNextLevelUp") continue;
+                    _harmony.Patch(method, transpiler: transpiler);
+                    count++;
+                }
+                Log.LogInfo("核心资源名补丁已挂载: " + typeName + " (" + count + " 个重载)");
+            }
         }
 
         private static void LoadNames()
