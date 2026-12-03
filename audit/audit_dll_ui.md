@@ -897,3 +897,22 @@ Total strength decrease of all ` → `
 - `AIWarExternalCode.dll` 4,197,376 B / **3197A0BF82C2**（`DLLBin` 与 `GameData\ModdableLogicDLLs` 一致）；`dump-ldstr` 中为 `" <size=70%>"`，`费用：` 0 命中。
 - `OptionDisplayPatch.dll` **41,472 B / 942649CFCF05**（`DLLBin`、`GameData\ModdableLogicDLLs`、`BepInEx\plugins\ChineseTranslation` 三处一致）；`dump-ldstr` 中 `Economy & Defense` 与 `经济与防御` 均在。
 - `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\game_20261203_221305.zip`。未启动游戏。
+## 十二、科技分组悬浮提示与旗舰标签（2026-12-03）
+
+**现象**：科技侧栏分组头悬浮提示仍英文——`Click to hide or show the Flagships.`；另一组显示 `Click to hide or show the 舰体.`，句子框架仍是英文。
+
+**根因**：`Window_InGameSidebarScience/btnScienceTech::HandleMouseover` 用两条 `Click to hide or show the ` 前缀加分组标签运行时拼接；`Flagships` 等分组标签未进 `ScienceGroupMap`，所以后缀露英文；句号是单独 ldstr `"."`。
+
+**处理**：
+- `OptionDisplayPatch.ScienceGroupMap` 增加 `Flagships → 旗舰`、`Fleets/Flagships → 舰队/旗舰`、`Battlestations → 战斗空间站`、`Fleets/Battlestations → 舰队/战斗空间站`、`Cities → 城市`、`Fleets/Cities → 舰队/城市`。
+- 新增 `PatchScienceGroupTooltip`，在 `btnScienceTech::HandleMouseover` 上挂 `ScienceGroupTooltipTranspiler`：
+  - `Click to hide or show the ` → `点击隐藏或显示 `（两处）。
+  - 句号 `.` → `。`（限定出现次数 1、前一条 ldstr 为前缀）。
+  - ` techs. Flagship upgrades are always shown.` → ` 项科技。旗舰升级始终显示。`
+
+**预期读法**：`点击隐藏或显示 旗舰。` / `点击隐藏或显示 舰体。`；带 `techs` 的长句读作 `点击隐藏或显示 旗舰 项科技。旗舰升级始终显示。`
+
+**验证**：
+- `OptionDisplayPatch.dll` **42,496 B / 31B3BAF3A5B3**（`DLLBin`、`GameData\ModdableLogicDLLs`、`BepInEx\plugins\ChineseTranslation` 三处一致）。
+- `dump-ldstr` 已含 `点击隐藏或显示 `、` 项科技。旗舰升级始终显示。`、`旗舰`、`舰队/旗舰`、`战斗空间站`、`城市`。
+- `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\game_20261203_221954.zip`。未启动游戏。

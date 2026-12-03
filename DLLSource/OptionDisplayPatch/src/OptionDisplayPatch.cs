@@ -148,6 +148,7 @@ namespace OptionDisplayPatch
                 PatchMetalPurpose();
                 PatchMetalButtons();
                 PatchScienceGroupHeader();
+                PatchScienceGroupTooltip();
                 PatchPlanetResourceLabels();
                 PatchFleetMetricsLabels();
                 PatchShipSidebarHeaders();
@@ -468,6 +469,12 @@ namespace OptionDisplayPatch
                 { "Ships", "舰船" },
                 { "Structures", "建筑" },
                 { "Tech", "科技" },
+                { "Flagships", "旗舰" },
+                { "Fleets/Flagships", "舰队/旗舰" },
+                { "Battlestations", "战斗空间站" },
+                { "Fleets/Battlestations", "舰队/战斗空间站" },
+                { "Cities", "城市" },
+                { "Fleets/Cities", "舰队/城市" },
                 { "Fleets/Command Stations", "舰队/指挥站" },
                 { "Command Stations", "指挥站" },
             };
@@ -495,6 +502,24 @@ namespace OptionDisplayPatch
             _harmony.Patch(method, postfix: new HarmonyMethod(
                 AccessTools.Method(typeof(OptionDisplayPlugin), nameof(ScienceGroupPostfix))));
             Log.LogInfo("科技分组标题补丁已挂载");
+        }
+
+        private void PatchScienceGroupTooltip()
+        {
+            PatchTooltipMethod("Arcen.AIW2.External.Window_InGameSidebarScience+btnScienceTech",
+                "HandleMouseover", nameof(ScienceGroupTooltipTranspiler), "科技分组悬浮提示");
+        }
+
+        private static IEnumerable<CodeInstruction> ScienceGroupTooltipTranspiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("Click to hide or show the ", "点击隐藏或显示 "),
+                new LitRule(".", "。", 1, "Click to hide or show the "),
+                new LitRule(" techs. Flagship upgrades are always shown.",
+                    " 项科技。旗舰升级始终显示。"),
+            });
         }
 
         private static IEnumerable<CodeInstruction> PlanetResourceTranspiler(IEnumerable<CodeInstruction> instructions)
