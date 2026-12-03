@@ -153,6 +153,9 @@ namespace OptionDisplayPatch
                 PatchShipSidebarHeaders();
                 PatchQuickStartPlayerType();
                 PatchEntityTooltipLiterals();
+                PatchTrends();
+                PatchFleetKeybindNone();
+                PatchResourceNames();
 
                 _miscPatched = true;
                 Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级、能量面板、AIP 原因");
@@ -352,16 +355,22 @@ namespace OptionDisplayPatch
 
         private void PatchThreatColumn()
         {
+            // ColumnLabel 与 ColumnShortLabel 各返回一组字面量：短标签分支（Threat / Vs Others）
+            // 只在 ColumnShortLabel 里，长标签分支在 ColumnLabel 里，两个都要挂同一个 postfix，
+            // 否则表头会一半中文一半英文。
             Type type = Type.GetType("Arcen.AIW2.External.ThreatUISnapshot, AIWarExternalCode");
-            MethodInfo method = type == null ? null : AccessTools.Method(type, "ColumnLabel");
-            if (method == null)
+            foreach (string methodName in new[] { "ColumnLabel", "ColumnShortLabel" })
             {
-                Log.LogInfo("威胁列标签方法未找到");
-                return;
+                MethodInfo method = type == null ? null : AccessTools.Method(type, methodName);
+                if (method == null)
+                {
+                    Log.LogInfo("威胁列标签方法未找到: " + methodName);
+                    continue;
+                }
+                _harmony.Patch(method, postfix: new HarmonyMethod(
+                    AccessTools.Method(typeof(OptionDisplayPlugin), nameof(ThreatColumnPostfix))));
+                Log.LogInfo("威胁列标签补丁已挂载: " + methodName);
             }
-            _harmony.Patch(method, postfix: new HarmonyMethod(
-                AccessTools.Method(typeof(OptionDisplayPlugin), nameof(ThreatColumnPostfix))));
-            Log.LogInfo("威胁列标签补丁已挂载");
         }
 
         private static readonly System.Collections.Generic.Dictionary<string, string> MetalPurposeMap =
@@ -913,6 +922,75 @@ namespace OptionDisplayPatch
             __result = __result
                 .Replace("AI response level for ", "AI 反应等级：")
                 .Replace("Hacking points spent against this faction: ", "已对该派系投入的入侵点数：");
+        }
+
+        // ================== 数值趋势 / 快捷键 / 资源名 显示层 ==================
+        // AddTrend 里的 " over " + 分钟数 + " min" 是运行时拼接，不是整句字面量，
+        // 只能在这两个 AddTrend 方法上做方法级改写；不改任何数据键。
+        private static IEnumerable<CodeInstruction> TrendTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("● steady", "● 稳定"),
+                new LitRule(" over ", "，持续 "),
+                new LitRule(" min", " 分钟"),
+            });
+        }
+
+        private void PatchTrends()
+        {
+            PatchTooltipMethod("Arcen.AIW2.External.ThreatUISnapshot", "AddTrend",
+                nameof(TrendTranspiler), "威胁趋势");
+            PatchTooltipMethod("Arcen.AIW2.External.EnergyUISnapshot", "AddTrend",
+                nameof(TrendTranspiler), "能量趋势");
+        }
+
+        // 舰队管理面板"快捷键"下拉项与悬浮说明里的 None（仅在显示方法内替换）
+        private static IEnumerable<CodeInstruction> NoneToWuTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("None", "无"),
+            });
+        }
+
+        private void PatchFleetKeybindNone()
+        {
+            PatchTooltipMethod("Arcen.AIW2.External.Window_FleetManagementSidebarPopout+DropdownOptionFleetKeybindIndexData",
+                "GetOptionNameFromVolatile", nameof(NoneToWuTranspiler), "舰队快捷键项");
+            PatchTooltipMethod("Arcen.AIW2.External.Window_FleetManagementSidebarPopout+tFleetKeybindHeader",
+                "TooltipForFleetKeybind", nameof(NoneToWuTranspiler), "舰队快捷键说明");
+        }
+
+        // TextTerm.Science 的显示名走 ArcenExternalUIUtilities.Science，
+        // 而那是 FixedTextFormatingStats 的 Name 字段（"Science" 字面量在 .cctor 里）。
+        // 只改写读取显示名的属性，不动该字段本身：Style 查不到时自动回落到显式 hex/sprite，视觉不变。
+        private static readonly System.Collections.Generic.Dictionary<string, string> ResourceNameMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Science", "科技" },
+                { "AIPReduction", "AIP 削减" },
+            };
+
+        private static void ResourceNamePostfix(ref string __result)
+        {
+            if (!string.IsNullOrEmpty(__result) && ResourceNameMap.TryGetValue(__result, out string zh))
+                __result = zh;
+        }
+
+        private void PatchResourceNames()
+        {
+            Type type = Type.GetType("Arcen.AIW2.External.FixedTextFormatingStats, AIWarExternalCode");
+            PropertyInfo nameProp = type == null ? null : type.GetProperty("Name");
+            MethodInfo getter = nameProp == null ? null : nameProp.GetGetMethod();
+            if (getter == null)
+            {
+                Log.LogInfo("资源显示名属性未找到");
+                return;
+            }
+            _harmony.Patch(getter, postfix: new HarmonyMethod(
+                AccessTools.Method(typeof(OptionDisplayPlugin), nameof(ResourceNamePostfix))));
+            Log.LogInfo("资源显示名补丁已挂载");
         }
 
         private static void LoadNames()

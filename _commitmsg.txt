@@ -1,0 +1,17 @@
+收口舰队指标/舰队管理/威胁面板英文并补挂短列标签补丁
+
+- 威胁面板：ThreatUISnapshot::ColumnLabel 之外补挂 ColumnShortLabel，
+  修掉表头 Threat / Vs Others 一直英文的问题（两套标签共用同一 postfix）
+- 趋势行：ThreatUISnapshot/EnergyUISnapshot::AddTrend 方法级改写
+  " over "→"，持续 "、" min"→" 分钟"，拼出"● 稳定，持续 2 分钟"
+- 舰队管理：快捷键下拉项与悬浮说明里的 None → 无（仅显示方法内替换）
+- 资源名：FixedTextFormatingStats::get_Name 显示名 Science→科技、
+  AIPReduction→AIP 削减，科技升级与舰队等级行不再出现 Science
+- 字典：新增 14 条，覆盖舰队战史空态两条长句、侧栏三条热键后缀、
+  "\nTotal strength increase/decrease of all " 前缀、威胁面板
+  Threat in the galaxy / Not Threat / Visible, by Planet / Not visible /
+  None visible / 情报说明长句、● steady；现共 393 条
+- 审计：audit_dll_ui.md 第十节新增第 8 小节，记本轮改动、哈希与仍存疑项
+  （威胁标题、跨碎片数值后缀、其余资源名、指标表其它英文、上轮遗留）
+- 产物：AIWarExternalCode.dll 4,199,424 B / 42383DCD46CC；
+  OptionDisplayPatch.dll 38,400 B / 04CC374B720B（三处副本一致）

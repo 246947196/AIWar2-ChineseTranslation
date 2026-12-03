@@ -377,3 +377,17 @@ s when it strikes a target that uses less than 	秒；击中能量消耗低于 �
  seconds to come back online.	 秒后才能重新上线。
 \n\n<size=80%><color=#999999>Left click: Show detailed breakdown\nRight click: Show text breakdown</color></size>	\n\n<size=80%><color=#999999>左键：显示详细分类\n右键：显示文字明细</color></size>
 /sec</color> in times of need)</b>	/秒</color>，应急时）</b>
+<color=#999999>This fleet hasn't fought a battle on its current planet yet. Moving the flagship to a different planet starts a new battle there and resets this data.</color>\n	<color=#999999>本舰队尚未在当前星球上打过仗。把旗舰移动到其他星球后，会在那里开启新的战斗并重置这些数据。</color>\n
+\n<color=#999999>You can see a detailed version in the Fleets sidebar.</color>\n	\n<color=#999999>你可以在「舰队」侧栏里查看详细版本。</color>\n
+</color> for fleet metrics.</color>\n	</color> 查看舰队指标。</color>\n
+</color> for enemy ship metrics.</color>\n	</color> 查看敌方舰船指标。</color>\n
+</color> for full verbose fleet metrics.</color>\n	</color> 查看完整详细的舰队指标。</color>\n
+\nTotal strength increase of all 	\n所有
+\nTotal strength decrease of all 	\n所有
+<size=125%>Threat in the galaxy: 	<size=125%>银河内威胁：
+<size=90%><color=#888888>Not Threat:</color>  	<size=90%><color=#888888>非威胁：</color>  
+<b>Visible, by Planet</b>	<b>按星球查看可见威胁</b>
+  <size=85%>(click a planet to go there)</size>	  <size=85%>（点击星球即可前往）</size>
+<i>Not visible</i>	<i>不可见</i>
+<i>By tapping into AI communications channels, and combining that with what our sensors can pick up, here's what the intelligence department thinks the AI's capabilities are.</i>	<i>通过监听 AI 的通信信道，并结合我方传感器能探测到的信息，情报部门对 AI 的能力做出了如下判断。</i>
+● steady	● 稳定
