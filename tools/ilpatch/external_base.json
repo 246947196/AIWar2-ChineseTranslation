@@ -1,8 +1,8 @@
 {
   "AIWarExternalCode": {
     "base_sha256": "a194f9e649e0e8f96f66e7108fe22ce61cb98e8778ba77deecc37cf1fa09821e",
-    "cjk": 5262,
-    "dll_sha256": "ea7c7dc750a4cc4022b1611efd5c96cb7c86ac2eb4ddeb022c1affc1bde18c5e"
+    "cjk": 5266,
+    "dll_sha256": "12eb5f6800add24c12c8bdf79e4ff97279c36a0a09fc548d822032664f8b4825"
   },
   "AIWarExternalDeepProcessingCode": {
     "base_sha256": "838776d38a64c4bea863b3c8dace34ca5790b57bea398ae4df7234da75a5cb8a",

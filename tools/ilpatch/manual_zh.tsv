@@ -384,3 +384,28 @@ Outguard are groups of anti-ai stragglers that can be called to come fight for y
  affordable / 	 可购买 / 
  Techs	 科技
 </color><color=#9a9a9a> affordable / 	</color><color=#9a9a9a> 可购买 / 
+<b>Fleet Metrics</b>	<b>舰队战力</b>
+Options for configuring the sidebar.	侧栏配置选项。
+Your fleets at this planet.	你在此星球的舰队。
+Fleets you are keeping an eye on.	你正在关注的舰队。
+You have never had vision of this planet.	你从未见过这颗星球。
+Your original scans of this system were not exhaustive, and turned up nothing.  There may be something here, but if so you'll have to send a spy or another ship here to investigate.\n\nIf this planet is truly barren even of metal desposits, then something terrible must have happened here.	你最初对这里的扫描不全面，没发现任何东西。这里也许有东西；若有，得派间谍或另一艘舰船来调查。\n\n如果这颗星球连金属矿都没有，那这里一定发生过可怕的事。
+Ship icons, and their strength rollups, can be grouped by relationship to you, by faction, or by faction with a split out for stationary and mobile units.	舰船图标及其兵力汇总可按与你的关系、按阵营，或按阵营并区分固定/移动单位分组。
+Local fleets are the ones that you personally control, which are at the planet you are viewing.  You can see them and their health status above or below the main ship lists, or not at all.	本地舰队是你亲自控制、位于当前星球的舰队。可以在主舰船列表上方或下方看到它们及生命状态，也可以完全不显示。
+Watched fleets are the ones that you personally control, which are on any planet other than this one, and that you have marked that you want to monitor (usually to keep an eye on health).  You can see them and their health status above or below the main ship lists, or not at all.	关注舰队是你亲自控制、位于其他星球、并标记要监视（通常关注生命状态）的舰队。可以在主舰船列表上方或下方看到它们及生命状态，也可以完全不显示。
+You can also choose to show fleets belonging to other players.	你还可以选择显示其他玩家的舰队。
+Ships can either be listed as icons in a grid, or wider text entries in rows.  The icons are the classic view, but the text is much easier to visually understand, and is the new default.	舰船可以显示为网格中的图标，也可以显示为更宽的文字行。图标是经典视图，但文字在视觉上更容易理解，也是新的默认方式。
+Ships can be shown with or without damage dealt.	舰船可以显示或不显示造成的伤害。
+You've seen this planet in the past, and are still able to monitor all the ships that existed on that planet at the time you saw them.  However, any new ships that have entered the planet are invisible to you.	你过去见过这颗星球，仍能看到当时存在的所有舰船；但之后进入该星球的舰船对你不可见。
+AT THIS PLANET AS OF 	本星球截至 
+ SECONDS AGO:	 秒前：
+AT THIS PLANET:	本星球：
+\nStrength of 	\n兵力：
+ forces: 	 
+ ships: 	 舰船：
+ non-combatants: 	 非战斗单位：
+\nShip line details:\n	\n舰船线详情：\n
+ weaker ship line not shown\n	 条较弱舰船线未显示\n
+ weaker ship lines not shown\n	 条较弱舰船线未显示\n
+\nMetal value of living ships: 	\n存活舰船金属价值：
+Your fleets at this planet.	你在此星球的舰队。

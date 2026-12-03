@@ -149,6 +149,8 @@ namespace OptionDisplayPatch
                 PatchMetalButtons();
                 PatchScienceGroupHeader();
                 PatchPlanetResourceLabels();
+                PatchFleetMetricsLabels();
+                PatchShipSidebarHeaders();
 
                 _miscPatched = true;
                 Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级、能量面板、AIP 原因");
@@ -451,6 +453,8 @@ namespace OptionDisplayPatch
                 { "Ships", "舰船" },
                 { "Structures", "建筑" },
                 { "Tech", "科技" },
+                { "Fleets/Command Stations", "舰队/指挥站" },
+                { "Command Stations", "指挥站" },
             };
 
         private static void ScienceGroupPostfix(object __instance, string Label)
@@ -514,6 +518,149 @@ namespace OptionDisplayPatch
             _harmony.Patch(method, transpiler: new HarmonyMethod(
                 AccessTools.Method(typeof(OptionDisplayPlugin), nameof(PlanetResourceTranspiler))));
             Log.LogInfo("星球资源标签补丁已挂载");
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, string> FleetColumnMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Line", "舰船线" },
+                { "Ships", "舰船" },
+                { "Str", "战力" },
+                { "Score", "评分" },
+                { "Dmg", "伤害" },
+                { "Absorbed", "承受" },
+                { "Avoided", "规避" },
+                { "Kills", "击杀" },
+                { "Losses", "损失" },
+                { "Firing", "开火占比" },
+                { "Listed %", "标称 %" },
+                { "Bonus", "加成" },
+                { "Reduced", "减免" },
+                { "Overkill", "过量伤害" },
+                { "Allies", "友军" },
+                { "Vs ships", "对舰船" },
+                { "Shield %", "护盾 %" },
+                { "Drawn", "吸引" },
+                { "Metal", "金属" },
+                { "Revived", "复活" },
+                { "Kill str", "击杀战力" },
+                { "Avd other", "规避其他" },
+                { "Pinned", "钉住" },
+                { "Debuff s", "减益秒" },
+                { "CC kinds", "控制类型" },
+                { "Enabled", "促成" },
+                { "Enb other", "促成其他" },
+                { "Healing", "治疗" },
+                { "Lifesteal", "吸血" },
+                { "Revives", "复活次数" },
+                { "Stolen", "转化" },
+                { "Metabol.", "代谢" },
+                { "Score terms", "评分项" },
+                { "Roles", "定位" },
+            };
+
+        private static readonly System.Collections.Generic.Dictionary<string, string> FleetTabMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Overview", "总览" },
+                { "Damage", "伤害" },
+                { "Durability", "耐久" },
+                { "Control", "控制" },
+                { "Support", "支援" },
+                { "Roles", "定位" },
+                { "Enemies", "敌人" },
+                { "Matchups", "对位" },
+            };
+
+        private static void FleetColumnPostfix(ref string __result)
+        {
+            if (!string.IsNullOrEmpty(__result) && FleetColumnMap.TryGetValue(__result, out string zh))
+                __result = zh;
+        }
+
+        private static void FleetTabPostfix(ref string __result)
+        {
+            if (!string.IsNullOrEmpty(__result) && FleetTabMap.TryGetValue(__result, out string zh))
+                __result = zh;
+        }
+
+        private void PatchFleetMetricsLabels()
+        {
+            Type type = Type.GetType("Arcen.AIW2.External.Window_FleetMetricsPopout, AIWarExternalCode");
+            if (type == null)
+            {
+                Log.LogInfo("舰队战力面板类型未找到");
+                return;
+            }
+
+            MethodInfo columnMethod = AccessTools.Method(type, "GetColumnLabel");
+            if (columnMethod != null)
+            {
+                _harmony.Patch(columnMethod, postfix: new HarmonyMethod(
+                    AccessTools.Method(typeof(OptionDisplayPlugin), nameof(FleetColumnPostfix))));
+                Log.LogInfo("舰队战力列标签补丁已挂载");
+            }
+
+            MethodInfo tabMethod = AccessTools.Method(type, "GetTabLabel");
+            if (tabMethod != null)
+            {
+                _harmony.Patch(tabMethod, postfix: new HarmonyMethod(
+                    AccessTools.Method(typeof(OptionDisplayPlugin), nameof(FleetTabPostfix))));
+                Log.LogInfo("舰队战力页签补丁已挂载");
+            }
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, string> ShipSidebarHeaderMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "No Vision Here", "此处无视野" },
+                { "Old Scans Show Nothing", "旧扫描无内容" },
+                { "Group Ships By ", "舰船分组依据 " },
+                { "Faction", "阵营" },
+                { "Fac & Move", "阵营与移动" },
+                { "Relationship", "关系" },
+                { "Local Fleets ", "本地舰队 " },
+                { "Above Ships", "舰船列表上方" },
+                { "Below Ships", "舰船列表下方" },
+                { "Not Shown", "不显示" },
+                { "Watched Fleets ", "关注舰队 " },
+                { " Allied Fleets", " 盟友舰队" },
+                { "Show", "显示" },
+                { "Hide", "隐藏" },
+                { "Ships Shown As ", "舰船显示方式 " },
+                { "Icons", "图标" },
+                { "Text", "文字" },
+                { "Don't Show", "不显示" },
+                { " Ship Damage", " 舰船伤害" },
+                { " Ship Metal Loss", " 舰船金属损失" },
+            };
+
+        private static IEnumerable<CodeInstruction> ShipSidebarHeaderTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            foreach (CodeInstruction instruction in instructions)
+            {
+                if (instruction.opcode == OpCodes.Ldstr)
+                {
+                    string text = (string)instruction.operand;
+                    if (ShipSidebarHeaderMap.TryGetValue(text, out string zh))
+                        instruction.operand = zh;
+                }
+                yield return instruction;
+            }
+        }
+
+        private void PatchShipSidebarHeaders()
+        {
+            Type type = Type.GetType("Arcen.AIW2.External.Window_InGameSidebarShips+txtHeader, AIWarExternalCode");
+            MethodInfo method = type == null ? null : AccessTools.Method(type, "GetTextToShowFromVolatile");
+            if (method == null)
+            {
+                Log.LogInfo("舰船侧栏表头方法未找到");
+                return;
+            }
+            _harmony.Patch(method, transpiler: new HarmonyMethod(
+                AccessTools.Method(typeof(OptionDisplayPlugin), nameof(ShipSidebarHeaderTranspiler))));
+            Log.LogInfo("舰船侧栏表头补丁已挂载");
         }
         private static void EnergyTabPostfix(ref string __result)
         {
