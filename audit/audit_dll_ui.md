@@ -757,3 +757,16 @@
 - `patch_external_dlls.py` 重打：`AIWarExternalCode` replaced 9,854 / skipped 29,447 / dropped 0，含中文 ldstr 5,632 / 18,840；`DLLBin` 与 `GameData\ModdableLogicDLLs` 两处均为 4,199,424 B / `B99988098B24`。
 - 已部署；游戏当时先运行导致 `winhttp.dll` 被锁，退出后重新部署成功；部署后游戏进程已关闭。
 
+### 9. 金属面板偿还率后缀（截图反馈，2026-12-03 21:03）
+
+用户提供金属面板 tooltip 截图，`与平民当局的结余：0（偿还率：0/sec in times of need）` 只剩后缀英文；来源 `Window_ResourceBar/tMetal::HandleMouseover`。
+
+| 原文 | 译文 | 说明 |
+|---|---|---|
+| `/sec</color> in times of need)</b>` | `/秒</color>，应急时）</b>` | 保留 `/秒` 与右侧括号；前面已有中文 `（偿还率：` |
+
+- `manual_zh.AIWarExternalCode.tsv` 378 → 379；`verify_audit_entries --asm AIWarExternalCode` 379 条 / 错误 0 / 警告 0 / 占位符 0 / 译法冲突 0。
+- `patch_external_dlls.py` 重打：`AIWarExternalCode` replaced 9,857 / skipped 29,444 / dropped 0，含中文 ldstr 5,633 / 18,840；`DLLBin` 与 `GameData\ModdableLogicDLLs` 两处均为 4,199,424 B / `D7E932A63108`。
+- 已部署；部署前后游戏进程均关闭。
+
+
