@@ -151,6 +151,7 @@ namespace OptionDisplayPatch
                 PatchPlanetResourceLabels();
                 PatchFleetMetricsLabels();
                 PatchShipSidebarHeaders();
+                PatchQuickStartPlayerType();
 
                 _miscPatched = true;
                 Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级、能量面板、AIP 原因");
@@ -661,6 +662,42 @@ namespace OptionDisplayPatch
             _harmony.Patch(method, transpiler: new HarmonyMethod(
                 AccessTools.Method(typeof(OptionDisplayPlugin), nameof(ShipSidebarHeaderTranspiler))));
             Log.LogInfo("舰船侧栏表头补丁已挂载");
+        }
+
+        private static string TranslateQuickStartMeta(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return text;
+            return text.Replace("Human Empire", "人类帝国")
+                       .Replace("Spectator", "旁观者");
+        }
+
+        private static IEnumerable<CodeInstruction> QuickStartMetaTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            foreach (CodeInstruction instruction in instructions)
+            {
+                yield return instruction;
+                if (instruction.opcode == OpCodes.Ldfld && instruction.operand is FieldInfo field &&
+                    (field.Name == "difficulty" || field.Name == "playerType"))
+                {
+                    yield return new CodeInstruction(OpCodes.Call,
+                        AccessTools.Method(typeof(OptionDisplayPlugin), nameof(TranslateQuickStartMeta)));
+                }
+            }
+        }
+
+        private void PatchQuickStartPlayerType()
+        {
+            Type type = Type.GetType("Arcen.AIW2.External.Window_LoadQuickStartMenu+bQuickStart, AIWarExternalCode");
+            MethodInfo method = type == null ? null : AccessTools.Method(type, "GetTextToShowFromVolatile");
+            if (method == null)
+            {
+                Log.LogInfo("快速开始卡片方法未找到");
+                return;
+            }
+            _harmony.Patch(method, transpiler: new HarmonyMethod(
+                AccessTools.Method(typeof(OptionDisplayPlugin), nameof(QuickStartMetaTranspiler))));
+            Log.LogInfo("快速开始派系名补丁已挂载");
         }
         private static void EnergyTabPostfix(ref string __result)
         {

@@ -46,6 +46,7 @@ CJK = re.compile(r'[\u4e00-\u9fff]')
 # 永远视为玩家可见文本的属性
 SAFE_ATTRS = {
     'display_name', 'display_name_for_sidebar', 'default_display_name',
+    'lobby_prefix', 'uncontrolled_name',
     'description', 'description_short', 'description_full', 'description_prefix',
     'description_of_effects', 'description_damage_name', 'description_conditions',
     'tooltip', 'full_text', 'sidebar_text', 'chat_text', 'chat_message_from',

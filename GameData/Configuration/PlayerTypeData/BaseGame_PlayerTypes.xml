@@ -57,7 +57,7 @@
 这是传统的AI战争体验，也是默认的游戏方式。"/>
 
   <player_type name="Spectator"
-        display_name="旁观者" short_name="Spectator" uncontrolled_name="Spectator " lobby_prefix="Spectator "
+        display_name="旁观者" short_name="旁观者" uncontrolled_name="旁观者" lobby_prefix="旁观者"
         sort_order="9000"
         base_info_source="SpectatorFactionBaseInfo"
         deep_info_source="SpectatorFactionDeepInfo"
