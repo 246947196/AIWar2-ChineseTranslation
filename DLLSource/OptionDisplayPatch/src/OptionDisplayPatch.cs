@@ -152,6 +152,7 @@ namespace OptionDisplayPatch
                 PatchFleetMetricsLabels();
                 PatchShipSidebarHeaders();
                 PatchQuickStartPlayerType();
+                PatchEntityTooltipLiterals();
 
                 _miscPatched = true;
                 Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级、能量面板、AIP 原因");
@@ -698,6 +699,159 @@ namespace OptionDisplayPatch
             _harmony.Patch(method, transpiler: new HarmonyMethod(
                 AccessTools.Method(typeof(OptionDisplayPlugin), nameof(QuickStartMetaTranspiler))));
             Log.LogInfo("快速开始派系名补丁已挂载");
+        }
+
+        // ================== 单位悬浮提示（tooltip）显示层 ==================
+        // 目的：1) Enabled/Disabled/Regenerate/damage 同时是数据键或比较键，不能改 DLL 字面量，
+        //          只在具体显示方法的 ldstr 上替换；
+        //       2) 跨碎片语序（If none remain in the Galaxy / If the last N … are destroyed /
+        //          1 of N ship lines / X out of Y present）靠逐片段译文拼不通顺，
+        //          在显示方法的 ldstr 上按"前一个 ldstr"做定向改写，实现等价于整句。
+        // 规则一律写在具体方法上，不碰 case/比较/序列化路径。
+        private sealed class LitRule
+        {
+            public readonly string From;
+            public readonly string To;
+            public readonly int Occurrence;   // 0 = 全部；n = 该方法内第 n 次出现的原文
+            public readonly string After;     // 非空时，要求前一个 ldstr 等于它
+
+            public LitRule(string from, string to, int occurrence = 0, string after = null)
+            {
+                From = from; To = to; Occurrence = occurrence; After = after;
+            }
+        }
+
+        private static IEnumerable<CodeInstruction> ApplyLitRules(
+            IEnumerable<CodeInstruction> instructions, LitRule[] rules)
+        {
+            System.Collections.Generic.Dictionary<string, int> counts =
+                new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal);
+            string prevLit = null;
+            foreach (CodeInstruction ins in instructions)
+            {
+                if (ins.opcode == OpCodes.Ldstr && ins.operand is string raw)
+                {
+                    int seen = counts.TryGetValue(raw, out int c) ? c + 1 : 1;
+                    counts[raw] = seen;
+                    foreach (LitRule r in rules)
+                    {
+                        if (r.From == raw &&
+                            (r.Occurrence == 0 || r.Occurrence == seen) &&
+                            (r.After == null || r.After == prevLit))
+                        {
+                            ins.operand = r.To;
+                            break;
+                        }
+                    }
+                    prevLit = raw;
+                }
+                yield return ins;
+            }
+        }
+
+        private static IEnumerable<CodeInstruction> EntityAttrTextTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                // Regenerate 作为"不可再生"句子里的动词标签
+                new LitRule("Regenerate", "再生"),
+                // If none remain in the Galaxy +AIP.
+                new LitRule("If none remain in the ", "若银河中无一幸存，则 "),
+                new LitRule("若在 ", "若银河中无一幸存，则 "),
+                new LitRule("Galaxy ", ""),
+                new LitRule("银河 ", ""),
+                // If the last N in the Galaxy are destroyed +AIP.
+                new LitRule("If the last ", "若银河中最后 "),
+                new LitRule("若最后 ", "若银河中最后 "),
+                new LitRule(" in the ", " 个", 0, "If the last "),
+                new LitRule(" 在全", " 个", 0, "若最后 "),
+                new LitRule("are destroyed ", "被摧毁，"),
+                new LitRule("被摧毁时， ", "被摧毁，"),
+                // 1 of N ship lines
+                new LitRule("1 of ", "共 "),
+                new LitRule("1/", "共 "),
+                new LitRule(" ship lines", " 条舰船线中的 1 条"),
+                new LitRule(" 单位线路", " 条舰船线中的 1 条"),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> SystemTextTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("Enabled", "已启用"),
+                new LitRule("Disabled", "已禁用"),
+                new LitRule(" due to being in ", "，处于 "),
+                new LitRule("（处于 ", "，处于 "),
+                new LitRule(" due to not being in ", "，不在 "),
+                new LitRule(" 因为不在 ", "，不在 "),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> PrototypeSystemInfoTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("Enabled", "已启用"),
+                new LitRule("Disabled", "已禁用"),
+                new LitRule(" due to being in ", "，处于 "),
+                new LitRule("（处于 ", "，处于 "),
+                new LitRule(" due to not being in ", "，不在 "),
+                new LitRule(" 因为不在 ", "，不在 "),
+                new LitRule("</color> targets with ", "</color> 个目标各受 "),
+                new LitRule("</color> 个目标，附带", "</color> 个目标各受 "),
+                new LitRule("damage", "伤害"),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> InGameHoverSystemInfoTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("</color> targets with ", "</color> 个目标各受 "),
+                new LitRule("</color> 个目标，附带", "</color> 个目标各受 "),
+                new LitRule("damage", "伤害"),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> PrototypeEntityTextTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                // X out of Y … is/are present → 简洁陈述，去掉英文系动词与 required
+                new LitRule(" is", ""),
+                new LitRule(" are", ""),
+                new LitRule(" required", ""),
+                new LitRule(" 所需", ""),
+            });
+        }
+
+        private void PatchEntityTooltipLiterals()
+        {
+            PatchTooltipMethod("Arcen.AIW2.External.EntityAttrText", "Write",
+                nameof(EntityAttrTextTranspiler), "单位属性提示");
+            PatchTooltipMethod("Arcen.AIW2.External.SystemText", "Write",
+                nameof(SystemTextTranspiler), "单位系统提示");
+            PatchTooltipMethod("Arcen.AIW2.External.Window_InGameHoverEntityInfo", "_WriteSystemInfo",
+                nameof(InGameHoverSystemInfoTranspiler), "游戏内悬浮系统信息");
+            PatchTooltipMethod("Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo", "WriteSystemInfo",
+                nameof(PrototypeSystemInfoTranspiler), "原型悬浮系统信息");
+            PatchTooltipMethod("Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo", "_GetTextForEntity",
+                nameof(PrototypeEntityTextTranspiler), "原型悬浮单位说明");
+        }
+
+        private void PatchTooltipMethod(string typeName, string methodName, string transpilerName, string label)
+        {
+            Type type = Type.GetType(typeName + ", AIWarExternalCode");
+            MethodInfo method = type == null ? null : AccessTools.Method(type, methodName);
+            if (method == null)
+            {
+                Log.LogInfo(label + "方法未找到: " + typeName + "::" + methodName);
+                return;
+            }
+            _harmony.Patch(method, transpiler: new HarmonyMethod(
+                AccessTools.Method(typeof(OptionDisplayPlugin), transpilerName)));
+            Log.LogInfo(label + "补丁已挂载: " + typeName + "::" + methodName);
         }
         private static void EnergyTabPostfix(ref string __result)
         {

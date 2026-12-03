@@ -171,11 +171,11 @@ tail = u"""
 | DLLBin\\AIWarExternalCode.dll | 4,199,424 B | 4D7391FCFC0B | SAME |
 | DLLBin\\AIWarExternalDeepProcessingCode.dll | 2,028,544 B | 5CCF0AE8E88E | SAME |
 | DLLBin\\AIWarExternalVisualizationCode.dll | 310,272 B | EA61077C621F | SAME |
-| DLLBin\\OptionDisplayPatch.dll | 31,232 B | E98D990C28DD | SAME（`ModdableLogicDLLs` 与 `BepInEx\\plugins\\ChineseTranslation` 两处均一致） |
+| DLLBin\\OptionDisplayPatch.dll | 35,840 B | A15318FBC240 | SAME（`ModdableLogicDLLs` 与 `BepInEx\\plugins\\ChineseTranslation` 两处均一致） |
 
 - `verify_patch.py`：Core 794 applied / Universal 162 / Visualization 13，均 0 pending、0 missing。
 - IL 补丁 `dropped=0`（Core 原始 ldstr 11,914 / Universal 5,741 / Visualization 616 / ExternalCode 39,301 / DeepProcessing 13,493 / ExternalVisualization 1,251）。
-- 部署：`deploy.ps1 -Force -IncludeExternalDlls`，809 个 XML 校验失败 0；备份 `_backup\\game_20261203_200009.zip`（单位 tooltip 轮）。
+- 部署：`deploy.ps1 -Force -IncludeExternalDlls`，809 个 XML 校验失败 0；备份 `_backup\\game_20261203_203143.zip`（单位 tooltip 显示层轮）。
 - 历史残留清理：`GameData\\ModdableLogicDLLs\\OptionDisplayPatch.dll` 原为 9,216 B 旧构建（5A8EE901F86B），`e504826` 后为 29,696 B（7EC4445E476C），`7551721` 后又落回旧值；本轮已重新部署同步为 31,232 B / E98D990C28DD。
 
 ## 八、遗留与后续
@@ -266,6 +266,42 @@ tail = u"""
 - `_tooltip_static_check.py`：57 / 57 条英文原文已从打补丁后的 DLL 中消失、中文均能命中。
 - `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；`DLLBin` 与 `GameData\\ModdableLogicDLLs` 两处 `AIWarExternalCode.dll` 一致（4,199,424 B / 4D7391FCFC0B），Deep / Viz 未变动（5CCF0AE8E88E / EA61077C621F）。
 - 未启动游戏：按用户要求不自动开游戏，待用户实测截图后再补运行时确认。
+
+### 7. 本轮续做：显示层补齐 4 个同名数据键 + 跨碎片语序（2026-12-03 晚）
+
+**做法**：在 `OptionDisplayPatch` 里加"规则化 ldstr 转写器"（`LitRule`：原文 / 译文 / 第几次出现 / 前一个 ldstr 必须是什么），**只挂在具体显示方法上**，因此 `case "Regenerate"`、`name.Equals("damage")`、`Enabled`/`Disabled` 的 1 + 17 处数据比较全部原样保留。
+
+| 方法 | 改写内容 | 说明 |
+|---|---|---|
+| `EntityAttrText::Write` | `Regenerate→再生`；`若在 →若银河中无一幸存，则 `、`银河 →（删）`；`若最后 →若银河中最后 `、` 在全→ 个`、`被摧毁时， →被摧毁，`；`1/ →共 `、` 单位线路→ 条舰船线中的 1 条` | 4 处语序全部整句化 |
+| `Window_PrototypeInGameHoverEntityInfo::WriteSystemInfo` | `Enabled→已启用`、`Disabled→已禁用`、`damage→伤害`；`（处于 →，处于 `、` 因为不在 →，不在 `；`</color> 个目标，附带→</color> 个目标各受 ` | 原型悬浮（百科）系统行 |
+| `Window_InGameHoverEntityInfo::_WriteSystemInfo` | `damage→伤害`；`</color> 个目标，附带→</color> 个目标各受 ` | 游戏内悬浮系统行 |
+| `Window_PrototypeInGameHoverEntityInfo::_GetTextForEntity` | ` 所需`/` is`/` are` → 空串 | 无敌护盾计数句去掉英文系动词 |
+| `SystemText::Write` | `Enabled/Disabled`、`（处于 / 因为不在` 同规则 | **实际为空操作**：release DLL 里该方法不含这些字面量（见下） |
+
+**改后读法**（按 IL 顺序拼出的预期文本）：
+- `若银河中无一幸存，则 +5 AIP.`
+- `若银河中最后 3 个被摧毁，+5 AIP.`
+- `共 3 条舰船线中的 1 条`
+- `仅有 2 / 5 守护单位在场`（`所需的 5 / 5 守护单位在场`）
+- `已启用，处于 电浆 物质态` / `已禁用，不在 电浆 物质态`
+- `…3 个目标各受 50%伤害 平均分摊，每束最大伤害 120`
+
+**源码与 DLL 的不一致（重要）**：`EntityText.Systems.cs:483/487` 的 `Enabled/Disabled` 位于 `#if` 编译排除块（同段还有 `debugStage`、`#endregion`），release DLL 的 `SystemText::Write` 里查不到这两个字面量，所以游戏内悬浮实际显示点只有 `Window_PrototypeInGameHoverEntityInfo::WriteSystemInfo`；游戏内 hover 的 `_WriteSystemInfo` 只有 `damage` 与 AOE 目标句。
+
+**静态验证**：
+- `tools\\_rule_sim.py` 用 ctx 的 IL 顺序 + 当前字典模拟规则：`EntityAttrText::Write` 命中 9 条、`Prototype::WriteSystemInfo` 6 条、`InGameHover::_WriteSystemInfo` 2 条、`_GetTextForEntity` 3 条、`SystemText::Write` 0 条（空操作），无一条打偏。
+- `OptionDisplayPatch.dll` 字面量抽查：`若银河中无一幸存，则 `、`若银河中最后 `、` 条舰船线中的 1 条`、`</color> 个目标各受 `、`，处于 `、`，不在 `、`再生` 均在。
+- `OptionDisplayPatch.dll` 35,840 B / A15318FBC240，`DLLBin`、`GameData\\ModdableLogicDLLs`、`BepInEx\\plugins\\ChineseTranslation` 三处一致。
+- 未启动游戏（按用户要求），本轮结论为静态 + 离线模拟，最终以游戏内截图为准。
+
+**仍未覆盖（存疑，留待下一轮或运行时确认）**：
+1. `Window_ModalFleetMemberModularEditing/btnTextWithIcon::HandleMouseover` 里的 `Enabled`/`Disabled`（模块编辑按钮的**按钮文本**，不是 tooltip），未改。
+2. `Window_FleetMetricsPopout::GetColumnLabel` 返回 `"Enabled"`（舰队指标**列名**），该返回值可能参与列匹配，未改。
+3. `GameCommand_UnitSetCommands::Execute` 的 `Enabled/Disabled hold fire mode`（聊天栏提示），未改。
+4. 无敌护盾句里 `protectorStringMax` 由数据提供，若其为英文单复数（如 `Guardian(s)`），仍会显英文——属 XML/数据层。
+5. `If the last N in the Galaxy` 句里的 `N` 由 `AddNumber` 输出，若数值带千分位或图标，读作"最后 1,024 个"仍通顺，但无法在拼句阶段验证。
+6. `1 of N ship lines` 仅在 `Squad.IsFakeEntity` 分支出现；`available`（numChoices==0）走另一条 `available` 字面量，未在本轮口径内。
 """
 
 doc = (head + '\n'.join(body) + tail).replace('\\\\', '\\')
