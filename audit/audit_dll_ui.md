@@ -1,8 +1,8 @@
 # AI War 2 汉化 · DLL 隐藏英文字段审计清单
 
-审计对象：`D:\\Steam\\steamapps\\common\\AI War 2\\AIWar2_ChineseTranslation`（基线 commit `28bd798`）。
+审计对象：`D:\Steam\steamapps\common\AI War 2\AIWar2_ChineseTranslation`（当前文档对应 commit `7551721`；审计基线 `28bd798`，增量已见第九节）。
 口径：只处理**会长到玩家眼前**的 IL 字面量与 BepInEx 显示补丁文本；XML 键、序列化键、控制绑定、调试日志、名称查表键一律不碰。
-方法：每帧一条 `ldstr` 上下文（`tools\\dump_literals_ctx.ps1`，dnlib 导出 asm/类型::方法/IL偏移/字面量）→ 按方法名与字面量形状分桶（`tools\\audit_dll_literals.py`：UI / MAYBE / DEBUG / IDENT / SKIP）→ 六路并行人工判定 → `tools\\verify_audit_entries.py` 四道机检（原文在 DLL ldstr 池、未命中安全闸、占位符数量一致、跨文件译法不冲突）。
+方法：每帧一条 `ldstr` 上下文（`tools\dump_literals_ctx.ps1`，dnlib 导出 asm/类型::方法/IL偏移/字面量）→ 按方法名与字面量形状分桶（`tools\audit_dll_literals.py`：UI / MAYBE / DEBUG / IDENT / SKIP）→ 六路并行人工判定 → `tools\verify_audit_entries.py` 四道机检（原文在 DLL ldstr 池、未命中安全闸、占位符数量一致、跨文件译法不冲突）。
 
 ## 一、汇总
 
@@ -14,7 +14,7 @@
 | AIWarExternalCode | 13,582 | 317 | — | 10,245 | 3,020 |
 | AIWarExternalDeepProcessingCode | 7,382 | 98 | — | 6,855 | 429 |
 | AIWarExternalVisualizationCode | 756 | 11 | — | 739 | 6 |
-| OptionDisplayPatch | 211 | 0 | 148 | 63 | 0 |
+| OptionDisplayPatch | 211 | 0（另有 1 处显示层补丁，见第九节） | 148 | 63 | 0 |
 | AITypeDisplayPatch | 17 | 0 | — | 17 | 0 |
 | GalaxySettingDisplayPatch | 4 | 0 | — | 4 | 0 |
 | WorldTMPFontPatch | 94 | 0 | — | 94 | 0 |
@@ -548,12 +548,12 @@
 | DLLBin\AIWarExternalCode.dll | 4,200,960 B | D8A5CDACEE4F | SAME |
 | DLLBin\AIWarExternalDeepProcessingCode.dll | 2,028,544 B | 5CCF0AE8E88E | SAME |
 | DLLBin\AIWarExternalVisualizationCode.dll | 310,272 B | EA61077C621F | SAME |
-| DLLBin\OptionDisplayPatch.dll | 29,696 B | 7EC4445E476C | SAME（两处部署目录一致） |
+| DLLBin\OptionDisplayPatch.dll | 31,232 B | E98D990C28DD | SAME（`ModdableLogicDLLs` 与 `BepInEx\plugins\ChineseTranslation` 两处均一致） |
 
 - `verify_patch.py`：Core 794 applied / Universal 162 / Visualization 13，均 0 pending、0 missing。
 - IL 补丁 `dropped=0`（Core 原始 ldstr 11,914 / Universal 5,741 / Visualization 616 / ExternalCode 39,301 / DeepProcessing 13,493 / ExternalVisualization 1,251）。
-- 部署：`deploy.ps1 -Force -IncludeExternalDlls`，809 个 XML 校验失败 0；备份 `_backup\game_20261203_095529.zip`。
-- 修正的历史残留：`GameData\ModdableLogicDLLs\OptionDisplayPatch.dll` 原为 9,216 B 旧构建（5A8EE901F86B），现已与 `DLLBin` 一致（29,696 B / 7EC4445E476C）。
+- 部署：`deploy.ps1 -Force -IncludeExternalDlls`，809 个 XML 校验失败 0；备份 `_backup\game_20261203_104536.zip`。
+- 历史残留清理：`GameData\ModdableLogicDLLs\OptionDisplayPatch.dll` 原为 9,216 B 旧构建（5A8EE901F86B），`e504826` 后为 29,696 B（7EC4445E476C），`7551721` 后又落回旧值；本轮已重新部署同步为 31,232 B / E98D990C28DD。
 
 ## 八、遗留与后续
 
@@ -561,3 +561,42 @@
 2. **`GameData\ModdableLogicDLLs\ArcenAIW2Visualization.dll`**（165,376 B / 2026-07-18）是 `deploy.ps1` 一直在往里复制的旧版未汉化副本；当前游戏 `Managed` 为 177,664 B（1BCF51B44427），实际渲染走 `PatchedAssemblies` + AssemblyRedirector，故未见异常，属既有行为，本轮未改动。
 3. **3,494 条存疑**：需要的是"拼接骨架证据"而非猜译，建议按 DLL 单独开工单，配合运行时截图/日志定位 sink 后再补。
 4. 阵营专名（Eanna / Kalu / Apostate / Alkahest / Ichor 等）TM 未覆盖，本轮按音译先落地，若要官方口径需另行拍板。
+
+## 九、增量记录（commit 7551721，2026-12-03）
+
+### 1. 快速开始卡片残留 `Human Empire` —— 存档快照类漏翻
+
+- **现象**：快速开始（QuickStart）卡片显示"简单 · Human Empire"。
+- **排查**：XML 侧 `GameData\Configuration\PlayerTypeData\BaseGame_PlayerTypes.xml` 的 `display_name` / `lobby_prefix` / `uncontrolled_name` 已是中文，但卡片文本取的是 QuickStart `.save` 内的 `playerType` 旧英文快照；`.save` 是压缩二进制（3,442 B，非文本），XML 覆盖不到，IL 字面量审计也扫不到——它不在 `ldstr` 池里，属"数据快照不是文案"。
+- **处理**：`OptionDisplayPatch` 增加显示层 transpiler：在 `Arcen.AIW2.External.Window_LoadQuickStartMenu+bQuickStart::GetTextToShowFromVolatile` 中对 `difficulty` / `playerType` 字段读取后插入 `TranslateQuickStartMeta`（`Human Empire→人类帝国`、`Spectator→旁观者`）。
+- **验证**：游戏内实测卡片显示"简单 · 人类帝国"；`BepInEx\LogOutput.log` 有 `[Info :OptionDisplay] 快速开始派系名补丁已挂载`，无 Exception / Unrequested 记录。
+- **覆盖面**：`PlayerTypeData` 下仅 `HumanEmpire`、`Spectator` 两种玩家类型，均已覆盖；日后 DLC / 模组新增 `player_type` 时需在 `TranslateQuickStartMeta` 补词条，否则新类型仍显英文。
+
+### 2. 生成器属性白名单漏项
+
+`tools\localize_xml.py` 的 `SAFE_ATTRS` 补入 `lobby_prefix`、`uncontrolled_name`（`uncontrolled_name` 此前被当成标识属性跳过，`lobby_prefix` 未列入安全集），`build_output` 与 `GameData` 的 `BaseGame_PlayerTypes.xml` 已按新白名单重新生成中文。
+
+### 3. 本次复核结论
+
+- `7551721` 后 `GameData\ModdableLogicDLLs\OptionDisplayPatch.dll` 停留在 `e504826` 的 29,696 B 旧构建（`BepInEx\plugins\ChineseTranslation` 是新的 31,232 B，故游戏内表现正确），已重新部署同步，现三处一致（E98D990C28DD）。
+- 静态复核无回归：核心三 DLL `verify_patch.py` 794 / 162 / 13 全 applied、0 pending 0 missing；外部三份译文 317 / 98 / 11 校验 0 错误 0 冲突；`option_display_zh.tsv` 两处部署一致（371C1BA9C8FB）。
+- 字面量层结论不变：判定 32,003 / 已修 439 / 确认不翻 27,922 / 存疑 3,494；本次新增的 1 处显示层补丁不在该口径内，单独记在本节。
+- 运行日志：今日 10:13 唯一 Exception 是 `SteamApi_Init failed with NoSteamClient`（离线启动，与译文无关）；`check_run.py` 报的 4 条致命全部落在 11/2 的 5.850 旧记录（该脚本按整篇日志扫描，不按启动分段）。
+
+### 4. 新发现：XML `display_name` 层仍有英文残留（未在本次修复）
+
+`tools\scan_xml_english_names.py` 扫 `build_output`：纯英文 `display_name` / `short_name` / `uncontrolled_name` / `lobby_prefix` 共 **559 次 / 423 种**。
+
+| 层 | 出现 | 不同 |
+|---|---:|---:|
+| base GameData | 130 | 111 |
+| XMLMods/Generator | 142 | 80 |
+| XMLMods/DysonSidekick | 113 | 84 |
+| XMLMods/Reclaimers | 32 | 30 |
+| XMLMods/Poi | 31 | 24 |
+| Expansions/3_The_Neinzul_Abyss | 28 | 16 |
+| Expansions/1_The_Spire_Rises | 18 | 10 |
+
+- 基础游戏里是真名：`Antimatter Jaws`、`Borrow Line`、`Dismantle Dyson Antagonizer`、`Alerted Raider Eye`、`Camera Navigate Forward`、`Asteroid Belt`、`Density Map`、`Core`/`Disrupt`/`Economic`/`Exotic`（科技分类）等，都是会进悬浮提示/侧栏的名字。
+- 根因：这些串不在 `zh_tm.tsv`（423 种里约 160 种虽有 TM 条目，但命中的是别的上下文，例：`Spacetime Lens` 的 TM 条目是 `system:display_name`，扩展里同名 `<system>` 未按文件级映射替换）。
+- 建议分三批补：基础游戏 111 种 → DLC 26 种 → 常用模组（Generator / DysonSidekick / Reclaimers / Poi 等），补齐后重跑 `python tools\localize_xml.py build` 再部署。本轮未动，以免半成品混进正式包。
