@@ -369,3 +369,18 @@ DLC Expansion: 	扩展包：
 \n\nNo matter the AIP Floor, no reduction will happen that would cause AIP to shrink below the <color=#f97331>AIP Never Reduces Below</color> amount above, or shrink while it is already below that amount.	\n\n无论 AIP 下限是多少，减少都不会让 AIP 低于上方的 <color=#f97331>AIP 永不低于</color> 数值，也不会在已经低于该数值时继续减少。
 \n\n<b><u>AI Mark Levels</u></b>	\n\n<b><u>AI 等级</u></b>
 \n\n<b>Current Mark Level For 	\n\n<b>当前等级：
+<b><size=120%>Under Attack: 	<b><size=120%>遭受攻击：
+<size=85%><color=#bbbbbb>Total strength of attacking enemy ships on your team's planets</color></size>\n	<size=85%><color=#bbbbbb>敌方舰船正在你方星球上攻击的总战力</color></size>\n
+\n<size=80%><color=#999999>Left-click for performance stats.  Middle-click for allegiance debug info.  Right-click for NPC ship cap info.</color></size>	\n<size=80%><color=#999999>左键：性能统计。中键：阵营调试信息。右键：NPC 舰船上限信息。</color></size>
+<b><size=120%>Threat: 	<b><size=120%>威胁：
+\n<color=#888888>Not Threat:</color>\n	\n<color=#888888>非威胁：</color>\n
+\n<b>Most visible Threat:</b>\n	\n<b>最明显的威胁：</b>\n
+\n<size=80%><color=#999999>AI forces actively waiting to strike.  Most AI forces will not bother you until you bother them. These units, however... <color=#ffa1a1>they're ready to come at any time they sense a weakness</color>.\n\nThreat is caused when an AI unit is angered or aggroed by your forces, and survives. If a threat unit lives long enough without doing anything, it will join the Hunter Fleet, a far smarter grouping of threat, with...<color=#ffa1a1>concerning intelligence</color>.</color></size>	\n<size=80%><color=#999999>AI 部队正在主动等待出击。大多数 AI 部队不会主动招惹你，直到你先动手。但这些单位……<color=#ffa1a1>一旦察觉到弱点，随时都会扑上来</color>。\n\n威胁来自被你的部队激怒或吸引、并且存活下来的 AI 单位。如果威胁单位长时间无所事事，就会加入猎手舰队——一个聪明得多的威胁集群，拥有……<color=#ffa1a1>令人担忧的智能</color>。</color></size>
+\n\n<size=80%><color=#999999>Left click: Show detailed planetary breakdown\nRight click: Show text breakdown</color></size>	\n\n<size=80%><color=#999999>左键：显示各星球详细分布\n右键：显示文字明细</color></size>
+<b><size=120%>Energy: 	<b><size=120%>能量：
+No Outguard Contacted	未联系任何外卫
+Outguard On Call	外卫待命
+Outguard are groups of anti-ai stragglers that can be called to come fight for you temporarily.  Throughout the galaxy, you will find Outguard Beacons that are able to call to specific outguard groups.  If you hack the beacon on a planet, then you can hire any outguard groups on the other end of it.  The two key advantages of outguards over regular ships are that they don't cost energy and they can be summoned more quickly.  They act of their own accord, however.	外卫是一群反 AI 的散兵游勇，可以临时呼叫来为你作战。银河系各处都有外卫信标，能够联络特定的外卫队伍。如果你入侵某颗星球上的信标，就可以雇佣另一端的任何外卫队伍。外卫相比常规舰船的两个关键优势是不消耗能量、召唤更快；不过它们会自行行动。
+ affordable / 	 可购买 / 
+ Techs	 科技
+</color><color=#9a9a9a> affordable / 	</color><color=#9a9a9a> 可购买 / 

@@ -144,6 +144,12 @@ namespace OptionDisplayPatch
                 PatchSettingsToggle("Arcen.AIW2.External.Window_SettingsMenu+tExpansionToggleDisabledDuringGame");
                 PatchSettingsToggle("Arcen.AIW2.External.Window_SettingsMenu+tExpansionNotInstalled");
 
+                PatchThreatColumn();
+                PatchMetalPurpose();
+                PatchMetalButtons();
+                PatchScienceGroupHeader();
+                PatchPlanetResourceLabels();
+
                 _miscPatched = true;
                 Log.LogInfo("附加显示补丁已挂载: 存档难度、黑客反应等级、能量面板、AIP 原因");
             }
@@ -261,6 +267,8 @@ namespace OptionDisplayPatch
             {
                 if (instruction.opcode == OpCodes.Ldstr && (string)instruction.operand == "albedo")
                     instruction.operand = "反照率";
+                else if (instruction.opcode == OpCodes.Ldstr && (string)instruction.operand == "armor")
+                    instruction.operand = "装甲";
                 yield return instruction;
             }
         }
@@ -318,6 +326,194 @@ namespace OptionDisplayPatch
                 }
                 yield return instruction;
             }
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, string> ThreatColumnMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Threat", "威胁" },
+                { "Free Threat", "游离威胁" },
+                { "Hunter", "猎手" },
+                { "Warden", "守卫者" },
+                { "Praetorian", "禁卫军" },
+                { "Against other Factions", "对其他派系" },
+                { "Vs Others", "对其他派系" },
+            };
+
+        private static void ThreatColumnPostfix(ref string __result)
+        {
+            if (!string.IsNullOrEmpty(__result) && ThreatColumnMap.TryGetValue(__result, out string zh))
+                __result = zh;
+        }
+
+        private void PatchThreatColumn()
+        {
+            Type type = Type.GetType("Arcen.AIW2.External.ThreatUISnapshot, AIWarExternalCode");
+            MethodInfo method = type == null ? null : AccessTools.Method(type, "ColumnLabel");
+            if (method == null)
+            {
+                Log.LogInfo("威胁列标签方法未找到");
+                return;
+            }
+            _harmony.Patch(method, postfix: new HarmonyMethod(
+                AccessTools.Method(typeof(OptionDisplayPlugin), nameof(ThreatColumnPostfix))));
+            Log.LogInfo("威胁列标签补丁已挂载");
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, string> MetalPurposeMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Engineer Construction Assistance", "工程师建造协助" },
+                { "Engineer Factory Assistance", "工程师工厂协助" },
+                { "Claiming", "占领" },
+                { "Factory Ship Production", "工厂舰船生产" },
+                { "Rebuilding Remains", "重建残骸" },
+                { "Repairing Engines", "维修引擎" },
+                { "Repairing Hulls", "维修船体" },
+                { "Repairing Shields", "维修护盾" },
+                { "Direct Construction", "直接建造" },
+                { "Building Drones", "建造无人机" },
+            };
+
+        private static void MetalPurposePostfix(ref string __result)
+        {
+            if (!string.IsNullOrEmpty(__result) && MetalPurposeMap.TryGetValue(__result, out string zh))
+                __result = zh;
+        }
+
+        private void PatchMetalPurpose()
+        {
+            Type type = Type.GetType("Arcen.AIW2.External.Window_MetalEconomyPopout, AIWarExternalCode");
+            MethodInfo method = type == null ? null : AccessTools.Method(type, "PurposeFriendlyName");
+            if (method == null)
+            {
+                Log.LogInfo("金属用途标签方法未找到");
+                return;
+            }
+            _harmony.Patch(method, postfix: new HarmonyMethod(
+                AccessTools.Method(typeof(OptionDisplayPlugin), nameof(MetalPurposePostfix))));
+            Log.LogInfo("金属用途标签补丁已挂载");
+        }
+
+        private static IEnumerable<CodeInstruction> MetalButtonTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            foreach (CodeInstruction instruction in instructions)
+            {
+                if (instruction.opcode == OpCodes.Ldstr)
+                {
+                    switch ((string)instruction.operand)
+                    {
+                        case "Stop": instruction.operand = "停止"; break;
+                        case "Resume": instruction.operand = "继续"; break;
+                        case "Pause": instruction.operand = "暂停"; break;
+                        case "Held": instruction.operand = "保持"; break;
+                    }
+                }
+                yield return instruction;
+            }
+        }
+
+        private void PatchMetalButtons()
+        {
+            foreach (string typeName in new[]
+            {
+                "Arcen.AIW2.External.Window_MetalEconomyPopout+bPlanetHoldToggle",
+                "Arcen.AIW2.External.Window_MetalEconomyPopout+bHoldFireToggle",
+                "Arcen.AIW2.External.Window_MetalEconomyPopout+tRecipientAmount",
+            })
+            {
+                Type type = Type.GetType(typeName + ", AIWarExternalCode");
+                MethodInfo method = type == null ? null : AccessTools.Method(type, "GetTextToShowFromVolatile");
+                if (method == null)
+                {
+                    Log.LogInfo("金属按钮方法未找到: " + typeName);
+                    continue;
+                }
+                _harmony.Patch(method, transpiler: new HarmonyMethod(
+                    AccessTools.Method(typeof(OptionDisplayPlugin), nameof(MetalButtonTranspiler))));
+                Log.LogInfo("金属按钮补丁已挂载: " + typeName);
+            }
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, string> ScienceGroupMap =
+            new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "Weapons", "武器" },
+                { "Hulls", "舰体" },
+                { "Economy", "经济" },
+                { "Defense", "防御" },
+                { "Logistics", "后勤" },
+                { "Science", "科学" },
+                { "Production", "生产" },
+                { "Support", "支援" },
+                { "Command", "指挥" },
+                { "Other", "其他" },
+                { "Ships", "舰船" },
+                { "Structures", "建筑" },
+                { "Tech", "科技" },
+            };
+
+        private static void ScienceGroupPostfix(object __instance, string Label)
+        {
+            if (__instance == null || string.IsNullOrEmpty(Label))
+                return;
+            if (!ScienceGroupMap.TryGetValue(Label, out string zh))
+                return;
+            FieldInfo field = __instance.GetType().GetField("GroupHeaderLabel", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (field != null)
+                field.SetValue(__instance, zh);
+        }
+
+        private void PatchScienceGroupHeader()
+        {
+            Type type = Type.GetType("Arcen.AIW2.External.Window_InGameSidebarScience+btnScienceTech, AIWarExternalCode");
+            MethodInfo method = type == null ? null : AccessTools.Method(type, "AssignAsGroupHeader");
+            if (method == null)
+            {
+                Log.LogInfo("科技分组标题方法未找到");
+                return;
+            }
+            _harmony.Patch(method, postfix: new HarmonyMethod(
+                AccessTools.Method(typeof(OptionDisplayPlugin), nameof(ScienceGroupPostfix))));
+            Log.LogInfo("科技分组标题补丁已挂载");
+        }
+
+        private static IEnumerable<CodeInstruction> PlanetResourceTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            foreach (CodeInstruction instruction in instructions)
+            {
+                if (instruction.opcode != OpCodes.Ldstr)
+                {
+                    yield return instruction;
+                    continue;
+                }
+
+                switch ((string)instruction.operand)
+                {
+                    case "Metal": instruction.operand = "金属"; break;
+                    case "Science": instruction.operand = "科学"; break;
+                    case "Hacking": instruction.operand = "黑客"; break;
+                    case "Energy": instruction.operand = "能量"; break;
+                    case "Argon Fuel": instruction.operand = "氩燃料"; break;
+                    case "Radon Fuel": instruction.operand = "氡燃料"; break;
+                    case "Xenon Fuel": instruction.operand = "氙燃料"; break;
+                }
+                yield return instruction;
+            }
+        }
+
+        private void PatchPlanetResourceLabels()
+        {
+            Type type = Type.GetType("Arcen.AIW2.External.Window_InGameHoverPlanetInfo+bPanel, AIWarExternalCode");
+            MethodInfo method = type == null ? null : AccessTools.Method(type, "GetTextToRender");
+            if (method == null)
+            {
+                Log.LogInfo("星球资源标签方法未找到");
+                return;
+            }
+            _harmony.Patch(method, transpiler: new HarmonyMethod(
+                AccessTools.Method(typeof(OptionDisplayPlugin), nameof(PlanetResourceTranspiler))));
+            Log.LogInfo("星球资源标签补丁已挂载");
         }
         private static void EnergyTabPostfix(ref string __result)
         {
