@@ -94,22 +94,27 @@ def main():
             print(f'  !! 缺少字典 {os.path.relpath(dct, PROJECT)}，先跑 harvest_cs_tm.py --write')
             return 1
         # 合并人工译文覆盖层（重抽字典不会冲掉这些）
-        manual = os.path.join(DICT_DIR, 'manual_zh.tsv')
-        if os.path.exists(manual):
+        # manual_zh.tsv = 全局覆盖层；manual_zh.<asm>.tsv = 该程序集专属覆盖层
+        # （分给不同 worker 并行补充时各写各的，避免同文件并发写冲突）
+        manual_files = [os.path.join(DICT_DIR, 'manual_zh.tsv'),
+                        os.path.join(DICT_DIR, f'manual_zh.{asm}.tsv')]
+        manual_files = [p for p in manual_files if os.path.exists(p)]
+        if manual_files:
             try:
                 d = json.load(open(dct, encoding='utf-8'))
                 n = 0
-                for line in open(manual, encoding='utf-8'):
-                    line = line.rstrip('\n')
-                    if not line or line.startswith('#') or '\t' not in line:
-                        continue
-                    en, zh = line.split('\t', 1)
-                    # 人工译文文件里换行/制表符用 \n \t 表示，这里还原
-                    en = en.replace('\\n', '\n').replace('\\t', '\t')
-                    zh = zh.replace('\\n', '\n').replace('\\t', '\t')
-                    if en and zh and d.get(en) != zh:
-                        d[en] = zh
-                        n += 1
+                for manual in manual_files:
+                    for line in open(manual, encoding='utf-8'):
+                        line = line.rstrip('\n')
+                        if not line or line.startswith('#') or '\t' not in line:
+                            continue
+                        en, zh = line.split('\t', 1)
+                        # 人工译文文件里换行/制表符用 \n \t 表示，这里还原
+                        en = en.replace('\\n', '\n').replace('\\t', '\t')
+                        zh = zh.replace('\\n', '\n').replace('\\t', '\t')
+                        if en and zh and d.get(en) != zh:
+                            d[en] = zh
+                            n += 1
                 if n:
                     dct = os.path.join(DICT_DIR, f'_{asm}.merged.tmp.json')
                     json.dump(d, open(dct, 'w', encoding='utf-8', newline='\n'),

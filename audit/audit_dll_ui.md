@@ -1,0 +1,563 @@
+# AI War 2 汉化 · DLL 隐藏英文字段审计清单
+
+审计对象：`D:\\Steam\\steamapps\\common\\AI War 2\\AIWar2_ChineseTranslation`（基线 commit `28bd798`）。
+口径：只处理**会长到玩家眼前**的 IL 字面量与 BepInEx 显示补丁文本；XML 键、序列化键、控制绑定、调试日志、名称查表键一律不碰。
+方法：每帧一条 `ldstr` 上下文（`tools\\dump_literals_ctx.ps1`，dnlib 导出 asm/类型::方法/IL偏移/字面量）→ 按方法名与字面量形状分桶（`tools\\audit_dll_literals.py`：UI / MAYBE / DEBUG / IDENT / SKIP）→ 六路并行人工判定 → `tools\\verify_audit_entries.py` 四道机检（原文在 DLL ldstr 池、未命中安全闸、占位符数量一致、跨文件译法不冲突）。
+
+## 一、汇总
+
+| DLL | 判定条数 | 本次新增/改写译文 | 源码已译·回查核对 | 确认不翻 | 存疑未定 |
+|---|---:|---:|---:|---:|---:|
+| ArcenAIW2Core | 6,239 | 10 | — | 6,194 | 35 |
+| ArcenUniversal | 3,184 | 3 | — | 3,177 | 4 |
+| ArcenAIW2Visualization | 527 | 0 | — | 527 | 0 |
+| AIWarExternalCode | 13,582 | 317 | — | 10,245 | 3,020 |
+| AIWarExternalDeepProcessingCode | 7,382 | 98 | — | 6,855 | 429 |
+| AIWarExternalVisualizationCode | 756 | 11 | — | 739 | 6 |
+| OptionDisplayPatch | 211 | 0 | 148 | 63 | 0 |
+| AITypeDisplayPatch | 17 | 0 | — | 17 | 0 |
+| GalaxySettingDisplayPatch | 4 | 0 | — | 4 | 0 |
+| WorldTMPFontPatch | 94 | 0 | — | 94 | 0 |
+| ArcenUIAssetRedirect | 7 | 0 | — | 7 | 0 |
+| **合计** | **32,003** | **439** | **148** | **27,922** | **3,494** |
+
+`本次新增/改写译文` 全部已落进对应 DLL（`verify_audit_entries.py` 错误 0、警告 0、占位符不一致 0、译法冲突 0）。
+
+## 二、分桶口径与骨架扩容
+
+- **UI 桶**：方法名命中 `Display|Tooltip|GetText|GetName|DisplayName|Title|Label|Button|Header|Sidebar|Popup|Window|Menu|Options|Description|GetDetails|AppendStateForInterface|StateForDisplay|Notification|ChatLog|HUD|Refresh|SetText|Legend` —— 直接进玩家视野的候选。
+- **MAYBE 桶**：中性方法名里但"像人话"的字面量，需逐条看方法体确认是否写入 TMP.text / tooltip / 聊天缓冲。
+- **DEBUG / IDENT / SKIP 桶**：调试与追踪、驼峰标识与查找键、上下文不足；默认不翻，只在能证明写入路径时改判。
+- **安全闸**：`tools\ilpatch\dll_key_strings.txt`（含本轮补入的 `NO`/`YES`/`yes`）、`xml_key_strings.txt`（2,530 条 XML 键）、`never_translate.txt` —— 命中即强制保留英文。
+- **骨架扩容（本轮关键修复）**：旧 `ilpatch extract` 带 `LooksTranslatable` 过滤（Trim 后短于 3 字符、或无空格无标点即剔除），导致 ` Cmd`、` Fleet`、` Drones`、` Hacking`、` Move`、` Attack`、` Unnamed` 这类"像代码、其实是舰队称号/订单标签"的碎片永远进不了骨架，2026-07-16 已译过的 ` Cmd→ 中枢` 因此被静默清空。本轮用 `dump-ldstr` 生成 `<asm>.full.json`（Core 7,043 / Universal 3,341 / Visualization 540 条全量字面量），把骨架改为 `extract ∪ full`，并在注入分片时从上一版 `merged.json` 承接已有译文，安全闸与回归检查保留。
+
+## 三、已修明细（逐条）
+
+下表每行即一次字面量替换：`原文` 是未替换前的 ldstr，`译文` 是打进 DLL 的新 ldstr，`类型::方法` 与 `IL 偏移` 是该字面量在程序集中的位置（同一原文出现在多处时取第一处）。
+
+
+### 核心逻辑 ArcenAIW2Core（PatchedAssemblies）
+
+本次新增/改写译文 **10** 条（来源：merged.json 与 before_audit 差异）。
+
+| # | 原文 | 译文 | 类型::方法 | IL 偏移 |
+|---|---|---|---|---|
+| 1 | \nCost:  | \n花费：  | Arcen.AIW2.Core.OutguardGroupData::WriteTooltipInfo | 0136 |
+| 2 | \n<color=#880000>Can't pay the cost.</color>   | \n<color=#880000>无法支付花费。</color>   | Arcen.AIW2.Core.OutguardGroupData::WriteTooltipPostfixBasedOnSidebarSp… | 0005 |
+| 3 | Move | 移动 | Arcen.AIW2.Core.EntityOrder::GetStringFor | 003E |
+| 4 | Attack | 攻击 | Arcen.AIW2.Core.EntityOrder::GetStringFor | 0044 |
+| 5 | Assist | 协助 | Arcen.AIW2.Core.EntityOrder::GetStringFor | 0050 |
+| 6 | Decollide | 散开 | Arcen.AIW2.Core.EntityOrder::GetStringFor | 005C |
+| 7 | Unlocked  | 已解锁  | Arcen.AIW2.Core.Faction::UnlockTech | 028E |
+| 8 |  earned  |  获得了  | Arcen.AIW2.Core.Faction::GetAllFlowsData | 03C7 |
+| 9 |  Cmd |  中枢 | Arcen.AIW2.Core.Fleet::GetName | 0125 |
+| 10 | Unnamed | 未命名 | Arcen.AIW2.Core.Fleet::GetName | 016B |
+
+### 通用层 ArcenUniversal（PatchedAssemblies）
+
+本次新增/改写译文 **3** 条（来源：merged.json 与 before_audit 差异）。
+
+| # | 原文 | 译文 | 类型::方法 | IL 偏移 |
+|---|---|---|---|---|
+| 1 | Enable | 启用 | Arcen.Universal.ContentLoadWarning::GetWarningText | 016C |
+| 2 | Disable | 禁用 | Arcen.Universal.ContentLoadWarning::GetWarningText | 01C9 |
+| 3 | No | 否 | Arcen.Universal.ContentLoadWarning::HandleMe | 00B2 |
+
+### 渲染层 ArcenAIW2Visualization（PatchedAssemblies）
+
+本次新增/改写译文 **0** 条（来源：merged.json 与 before_audit 差异）。
+
+| # | 原文 | 译文 | 类型::方法 | IL 偏移 |
+|---|---|---|---|---|
+
+### 外部代码 AIWarExternalCode（DLLBin + IL 补丁）
+
+本次新增/改写译文 **317** 条（来源：manual_zh.AIWarExternalCode.tsv）。
+
+| # | 原文 | 译文 | 类型::方法 | IL 偏移 |
+|---|---|---|---|---|
+| 1 | \tNeeds:  | \t需求：  | Arcen.AIW2.External.DarkZenithDescriptionAppender::AddNextConversionTo… | 008E |
+| 2 | \tTotal:   | \t总计：   | Arcen.AIW2.External.Window_ResourceBar/tFactionResource3::AppendPilgri… | 018A |
+| 3 | \n\n<b><color=#ffc87a>Random Galaxy Type</color></b>\nPick a random galaxy type. | \n\n<b><color=#ffc87a>随机星系类型</color></b>\n随机选择一种星系类型。 | Arcen.AIW2.External.Window_SetupMapTabLeft/dMapType::HandleItemMouseov… | 0024 |
+| 4 | \n\nApplies to one Epistyle, then goes back to Auto. Existing Epistyles keep their role. If you have no Infrastructure Epistyle yet, the request waits… | \n\n作用于一个额枋，随后回到自动。已有额枋保留其角色。若你还没有基础设施额枋，该请求将顺延到下一个额枋。再次点击取消。 | Arcen.AIW2.External.Window_DZEconomySidebarPopout/bNextRole::HandleMou… | 004F |
+| 5 | \n\nBuilding structures like an Eanna at a Temen can grant resources.\n\n | \n\n在特门建造埃安纳之类的建筑可产出资源。\n\n | Arcen.AIW2.External.ApkalluResourceIncome::TooltipHandler | 00EF |
+| 6 | \n\nClaimed Temen increase Pilgrim rewards as they travel.\n\n | \n\n已认领的特门会在朝圣者旅行时提升其奖励。\n\n | Arcen.AIW2.External.ApkalluResourceIncome::TooltipHandler | 00B9 |
+| 7 | \n\nClick to see all of your allies that you could rescue. | \n\n点击查看所有可营救的盟友。 | Arcen.AIW2.External.RallyScatteredFleet::TooltipHandler | 0019 |
+| 8 | \n\nDiving through a Malware Fissure can allow you to claim resources.\n\n | \n\n潜入恶意软件裂隙可让你获取资源。\n\n | Arcen.AIW2.External.ApkalluResourceIncome::TooltipHandler | 0083 |
+| 9 | \n\nEach Ziggurat you reclaim will unlock a larger Pilgrim that can generate better resources:\n | \n\n每夺回一座金字形神塔，都会解锁体型更大、能产出更好资源的朝圣者：\n | Arcen.AIW2.External.ApkalluResourceIncome::TooltipHandler | 01B3 |
+| 10 | \n\nIn the early game, your army will be mostly basic units, and you'll have many of them. Investing science in them early is a very science-efficient… | \n\n游戏前期你的军队将以基础单位为主，数量众多。早期把科技投入它们，是强化舰队性价比很高的方式。\n\n | Arcen.AIW2.External.EarlyUpgrades::TooltipHandler | 00F3 |
+| 11 | \n\nOff for All fleets here. | \n\n对此处所有舰队关闭。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bBattle::HandleMouseover | 01B1 |
+| 12 | \n\nOff for all fleets here. | \n\n对此处所有舰队关闭。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bLens::HandleMouseover | 0061 |
+| 13 | \n\nOff on the Enemies tab.  Share and Raw work here. | \n\n在敌方标签页关闭。此处显示占比与原始值。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bLens::HandleMouseover | 008F |
+| 14 | \n\nPilgrims gather resources by visiting unique Temen, and deposit them at a Ziggurat. On each trip, a Pilgrim:\n | \n\n朝圣者通过造访独特特门收集资源，并存放到金字形神塔。每趟行程中，朝圣者：\n | Arcen.AIW2.External.ApkalluResourceIncome::TooltipHandler | 0127 |
+| 15 | \n\nThe Dark Zenith economy manages itself on autopilot, but you can provide manual input if desired through the Fleets menu.\n\n | \n\n暗黑天顶经济会自动运转，但你也可以通过舰队菜单手动干预。\n\n | Arcen.AIW2.External.DZEconomy::TooltipHandler | 0156 |
+| 16 | \n\nThe lens changes the amount columns only. | \n\n该筛选器仅改变数值列。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bLens::HandleMouseover | 00DC |
+| 17 | \n\nThe lens doesn't change this column. | \n\n该筛选器不改变此列。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bColumnHeader::HandleMou… | 0094 |
+| 18 | \n\nThe lens is off on Roles. | \n\n角色视图下筛选器关闭。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bLens::HandleMouseover | 0033 |
+| 19 | \n\nThe lens is off while Score terms is showing. | \n\n显示得分项时筛选器关闭。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bLens::HandleMouseover | 002C |
+| 20 | \n\nUsing Minor Drills to extract Orichalcum will weaken a Chrysalis, reducing the strength of enemies that will spawn at hatch time. | \n\n用小型钻机开采奥利哈钢会削弱茧，降低孵化时生成敌人的强度。 | Arcen.AIW2.External.PublicReaperChrysalisNotifier::MouseoverHandler | 01D0 |
+| 21 | \n  Guaranteed:  | \n  保底：  | Arcen.AIW2.External.ApkalluDescriptionAppender::AppendPilgrimPayoutPre… | 013F |
+| 22 | \n  Plus one of: | \n  另加以下之一： | Arcen.AIW2.External.ApkalluDescriptionAppender::AppendPilgrimPayoutPre… | 0165 |
+| 23 | \n  Total:   | \n  总计：   | Arcen.AIW2.External.Window_InGameSidebarOutguard::GetExpectedSummonStr… | 0445 |
+| 24 | \n<b>AIP above the Floor:  | \n<b>超出下限的 AI 进度：  | Arcen.AIW2.External.Window_ResourceBar/tAIP::HandleMouseover | 07AA |
+| 25 | \n<b>Unused AIP Reduction:  | \n<b>未使用的 AI 进度削减：  | Arcen.AIW2.External.Window_ResourceBar/tAIP::HandleMouseover | 0773 |
+| 26 | \n<color=#d18444>Right Click</color> to see the unit details. | \n<color=#d18444>右键</color>查看单位详情。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bLineName::HandleMouseov… | 004B |
+| 27 | \nClick to cycle the view through them. | \n点击可在它们之间切换查看。 | Arcen.AIW2.External.MalwareFissureNotifier::MouseoverHandler | 0280 |
+| 28 | \nExperience:  | \n经验：  | Arcen.AIW2.External.Window_ScourgeCommandPopout/bGoToStructure::Handle… | 00FB |
+| 29 | \nIf it finishes growing it will become a Cordomite Crystal and can be destroyed to grant Cordomite.\n | \n若生长完成，它将成为科博米特水晶，摧毁后可获得科博米特。\n | Arcen.AIW2.External.ScourgeFlowerNotifier::MouseoverHandler | 00BF |
+| 30 | \nIf it reached a Ziggurat now: | \n若现在抵达金字形神塔： | Arcen.AIW2.External.ApkalluDescriptionAppender::AppendPilgrimPayoutPre… | 011F |
+| 31 | \nIf you can drill out all the Orichalcum, it will collapse. | \n若采空所有奥利哈钢，它就会崩塌。 | Arcen.AIW2.External.PublicReaperChrysalisNotifier::MouseoverHandler | 01E0 |
+| 32 | \nJourney quality:  | \n行程品质：  | Arcen.AIW2.External.ApkalluDescriptionAppender::AppendPilgrimPayoutPre… | 00BD |
+| 33 | \nOff for All fleets here. | \n对此处所有舰队关闭。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bTab::HandleMouseover | 0028 |
+| 34 | \nRangers:  | \n游侠：  | Arcen.AIW2.External.Window_ResourceBar::GetApkalluOverview | 0215 |
+| 35 | \nSorts by how many kinds the line applied. | \n按该舰船线施加的种类数量排序。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bColumnHeader::HandleMou… | 00AE |
+| 36 | \nSorts by the score. | \n按得分排序。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bColumnHeader::HandleMou… | 00CF |
+| 37 | \nTemen visited:  | \n造访特门数：  | Arcen.AIW2.External.ApkalluDescriptionAppender::AppendPilgrimPayoutPre… | 0076 |
+| 38 | \nThe scourge will then want to interact with those planets. Low is the least important, Override the most.\n | \n随后天灾会试图与这些行星互动。低为最不重要，覆盖为最重要。\n | Arcen.AIW2.External.ScourgeUpgradableStructureNotifier::MouseoverHandl… | 026F |
+| 39 | \nThis is how many wave leaders will be spawned:  | \n将生成的波次首领数量：  | Arcen.AIW2.External.TemplarFactionBaseInfo::AppendHackResponseTooltipT… | 0039 |
+| 40 | \nThis line wasn't on the battle planet during combat, so it has no per-ship figure. | \n此战中该舰船线不在战斗行星上，因此没有单舰数据。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::AddAmountTooltip | 00C3 |
+| 41 | \nThis line wasn't on the battle planet during combat, so it has no per-strength figure. | \n此战中该舰船线不在战斗行星上，因此没有按强度统计的数据。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::AddAmountTooltip | 0138 |
+| 42 | \nYou can give your scourge vassals some instructions:\n | \n你可以给天灾附庸下达一些指令：\n | Arcen.AIW2.External.ScourgeUpgradableStructureNotifier::MouseoverHandl… | 01DB |
+| 43 | \n• <indent=1em>Importance:  | \n• <indent=1em>重要性：  | Arcen.AIW2.External.Window_InGameSidebarObjectives/btnObjective::Handl… | 0182 |
+| 44 |          Techs:  |          科技：  | Arcen.AIW2.External.HackShipGranter::TooltipHandler | 0325 |
+| 45 |     Dire Rangers:  |     精英游侠：  | Arcen.AIW2.External.Window_ResourceBar::GetApkalluOverview | 0234 |
+| 46 |   Damage from an attacker whose type wasn't known isn't in this table, so the total can be below the fleet's damage taken. |   类型未知的攻击者造成的伤害未计入本表，因此总数可能低于舰队承受的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tEnemyCell::HandleMouseo… | 00EA |
+| 47 |   If the AI has no warp gates adjacent to your planets, it can save its Wave Budget until it has a target (leading to one very large wave).\n\n |   若 AI 的跃迁门不与你的行星相邻，它会把波次预算攒到有目标为止（可能导致一波大规模进攻）。\n\n | Arcen.AIW2.External.GateRaiding::TooltipHandler | 00B8 |
+| 48 |   Metal lost:  |   损失金属：  | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::AddAmountTooltip | 0078 |
+| 49 |   • Stops enemy ship production.\n |   • 停止敌方舰船生产。\n | Arcen.AIW2.External.DZNadir::TooltipHandler | 006A |
+| 50 |  The AI Overlord is allowed to flee from your forces, you may need to hunt it down. |  AI 霸主可从你的部队面前逃走，你可能需要将其追猎到底。 | Arcen.AIW2.External.AIOverlordDescriptionAppender::AddToDescriptionBuf… | 002D |
+| 51 |  The other structures of both are destroyed, so you must rebuild them. |  双方的其余建筑都会被摧毁，必须重建。 | Arcen.AIW2.External.Window_HackChoicesSidebarPopout/bChooseASpecificAp… | 00E7 |
+| 52 |  Upgrade costs can increase this total. |  升级成本可能使该总数上升。 | Arcen.AIW2.External.Hacking_RiftHack::GetDynamicDescription | 0020 |
+| 53 | <color=#d18444>Left Click</color> to hide this line's details. | <color=#d18444>左键</color>隐藏该舰船线详情。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bLineName::HandleMouseov… | 0046 |
+| 54 | <color=#d18444>Left Click</color> to hide which lines damaged this enemy type. | <color=#d18444>左键</color>隐藏是哪些舰船线造成了该敌方类型的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bEnemyName::HandleMouseo… | 0037 |
+| 55 | <color=#d18444>Left Click</color> to see the line's full Fleet Metrics block below the table. | <color=#d18444>左键</color>在表格下方查看该舰船线的完整舰队指标区块。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bLineName::HandleMouseov… | 0038 |
+| 56 | <color=#d18444>Left Click</color> to show the enemy types this line damaged, and its full Fleet Metrics block, below the table. | <color=#d18444>左键</color>在表格下方显示该舰船线伤害的敌方类型及其完整舰队指标区块。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bLineName::HandleMouseov… | 003F |
+| 57 | <color=#d18444>Left Click</color> to show which of the fleet's lines damaged this enemy type, below the table. | <color=#d18444>左键</color>在表格下方显示舰队中哪些舰船线伤害了该敌方类型。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bEnemyName::HandleMouseo… | 0030 |
+| 58 | A base warrior can evolve into that Armory's race, becoming a much stronger Evolved Warrior. An Evolved Warrior from another race can also hybridize, … | 基础勇士可在军械库进化为该军械库种族的进化勇士，实力大幅增强。其他种族的进化勇士也可混合，获得两个种族的优势。\n\n | Arcen.AIW2.External.ScourgeArmories::TooltipHandler | 0028 |
+| 59 | A base Warrior. It can evolve if it visits an Armory, and both the Armory and Warrior are at a high enough level. | 基础勇士。造访军械库后，若军械库与勇士等级都足够高，即可进化。 | Arcen.AIW2.External.Window_ScourgeCommandPopout/tWarrior::HandleMouseo… | 00B1 |
+| 60 | A hybrid: an evolved Warrior can hybridize if it visits the Armory of another race.\n\n | 混合体：进化勇士造访其他种族的军械库后即可混合。\n\n | Arcen.AIW2.External.Window_ScourgeCommandPopout/tWarrior::HandleMouseo… | 00FA |
+| 61 | A Malware Nexus is active.\n | 恶意软件枢纽已激活。\n | Arcen.AIW2.External.MalwareNexusNotifier::MouseoverHandler | 012E |
+| 62 | A Malware ship is emerging imminently!\n | 一艘恶意软件舰船即将出现！\n | Arcen.AIW2.External.MalwareFissureNotifier::MouseoverHandler | 01C1 |
+| 63 | A planet can have a Spawner, Armory or Bestiary. Spawners also cannot be on adjacent planets.\n\n | 一颗行星上可拥有一个生成器、军械库或兽栏；生成器也不能建在相邻行星上。\n\n | Arcen.AIW2.External.ScourgeSpawners::TooltipHandler | 0034 |
+| 64 | A planet can only have one of a Spawner, an Armory, or a Bestiary, and only one Fortress.\n\n | 一颗行星只能拥有生成器、军械库、兽栏中的各一个，外加一座要塞。\n\n | Arcen.AIW2.External.ScourgeArmories::TooltipHandler | 0076 |
+| 65 | A player hasn't finished joining; the game is on hold until they do. | 有玩家尚未加入；游戏将暂停等待其加入。 | Arcen.AIW2.External.Window_HostWaitingOnJoiners/tHeaderText::GetTextTo… | 001C |
+| 66 | A second Ziggurat is controlled by the Malware. Reclaiming it for the Apkallu may reveal more about the Malware's agenda.\n\n | 第二座金字形神塔已被恶意软件控制。为阿普卡鲁夺回它，或许能揭露恶意软件更多的图谋。\n\n | Arcen.AIW2.External.ReclaimDepths::TooltipHandler | 0001 |
+| 67 | A table with the battle summary. Click on a specific ship line to see a detailed breakdown below the table | 战斗汇总表。点击某条舰船线，可在表格下方查看详细分项。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetTabDescription | 0028 |
+| 68 | AI Command Station | AI 指挥站 | Arcen.AIW2.External.Extensions::AddTypeGrantingInvul | 0041 |
+| 69 | All fleets here:  | 此处所有舰队：  | Arcen.AIW2.External.Window_FleetMetricsPopout/tSummary::HandleMouseove… | 0016 |
+| 70 | Allows you to see per-ship line enemy matchups; who they fought, and the damage done. In this view, click on any ship line to see the fields below the… | 查看各舰船线的对手战况：交战对象与造成的伤害。在此视图中点击任意舰船线，可查看表格下方的字段。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetTabDescription | 004C |
+| 71 | Already at its lowest mark. | 已处于最低等级。 | Arcen.AIW2.External.MalwareDescriptionAppender::AddToDescriptionBuffer | 0424 |
+| 72 | An Epistyle is a production center for the Dark Zenith; there are 4 types:\n | 额枋是暗黑天顶的生产中心，共 4 种：\n | Arcen.AIW2.External.Window_DZEconomySidebarPopout/bConversionChoice::H… | 0178 |
+| 73 | At mark 3 engineers gain cloaking making them much less vulnerable. | 等级 3 工程师获得隐身，脆弱性大幅降低。 | Arcen.AIW2.External.BuildEngineers::TooltipHandler | 0041 |
+| 74 | Back to Scourge Command. | 返回天灾指挥界面。 | Arcen.AIW2.External.Window_ScourgeThresholdsPopout/bBackToCommand::Han… | 000B |
+| 75 | Battle Recent:  | 最近战斗：  | Arcen.AIW2.External.Window_FleetMetricsPopout/tSummary::HandleMouseove… | 005A |
+| 76 | Biggest fleet:   | 最大舰队：   | Arcen.AIW2.External.ArcenExternalUIUtilities::GetEnergyTooltip | 0120 |
+| 77 | Biggest planet:  | 最大行星：  | Arcen.AIW2.External.ArcenExternalUIUtilities::GetEnergyTooltip | 019B |
+| 78 | Breaching Malware Fissures is a key source of resources. You can also rescue pilgrims, who will travel between unique player-owned Temen and deposit t… | 突破恶意软件裂隙是主要资源来源。你也可以营救朝圣者，他们会在你拥有的独特特门之间旅行，并把取得的资源存放到金字形神塔。 | Arcen.AIW2.External.ResourcesOfDeep::TooltipHandler | 000D |
+| 79 | Bringing the Dyson Sphere Tech to Mark 7 will cause your spheres to produce more powerful golems, at the cost of very significant AI response. | 将戴森球科技提升至7级会让你的球体产出更强力的魔像，但 AI 的反击也会显著增强。 | Arcen.AIW2.External.DysonSphere::TooltipHandler | 0037 |
+| 80 | Build a Minor Drill here to extract its Orichalcum and send it to your Dyson Sphere. | 在此建造小型钻机，开采其奥利哈钢并送往你的戴森球。 | Arcen.AIW2.External.CuendillarAsteroid::TooltipHandler | 0091 |
+| 81 | Build a Minor Drill on the planet to extract its Orichalcum over time. | 在行星上建造小型钻机，随时间开采其奥利哈钢。 | Arcen.AIW2.External.CuendillarPlanetoid::TooltipHandler | 0091 |
+| 82 | Building the Nebular Disruptor will trigger an alternate win condition with a climactic battle. Prepare accordingly.\n\n | 建造星云干扰器将触发一条附带决战的另类胜利条件。请做好相应准备。\n\n | Arcen.AIW2.External.BuildDestabilizer::TooltipHandler | 001C |
+| 83 | Campaigns are grouped quickstarts with thematic or story connections. | 战役是带有主题或剧情关联的分组快速开局。 | Arcen.AIW2.External.Window_MainMenu/bCampaigns::HandleMouseover | 0019 |
+| 84 | Can appear at a Nexus. | 可能出现在枢纽。 | Arcen.AIW2.External.Window_ApkalluRosterPopout/tEntryDetail::GetTextTo… | 0086 |
+| 85 | Can appear in a Fissure. | 可能出现在裂隙。 | Arcen.AIW2.External.Window_ApkalluRosterPopout/tEntryDetail::GetTextTo… | 008D |
+| 86 | Cannot transform right now! | 现在无法变形！ | Arcen.AIW2.External.Window_ScienceFlagshipUpgradesPopout::TryTransform | 00CD |
+| 87 | Check the Tyderian section of the Resource Bar for a breakdown of your current mining income. | 查看资源栏的泰德部分，了解当前采矿收入的明细。 | Arcen.AIW2.External.ArmadaMining::TooltipHandler | 0061 |
+| 88 | Civil War (Defensive).  | 内战（防御）。  | Arcen.AIW2.External.ArchitraveIncomeModifier::ToString | 002B |
+| 89 | Civil War (Offensive Only).  | 内战（仅进攻）。  | Arcen.AIW2.External.ArchitraveIncomeModifier::ToString | 003F |
+| 90 | Click a line to see the enemy types it damaged. | 点击一条舰船线，查看其伤害的敌方类型。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tPanelHeader::GetTextToS… | 009C |
+| 91 | Click an enemy type to see which of the fleet's lines damaged it. | 点击一个敌方类型，查看舰队中哪些舰船线伤害了它。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tPanelHeader::GetTextToS… | 0013 |
+| 92 | Click to open the Scourge Command window to spend Cordomite to upgrade your structures. | 点击打开天灾指挥窗口，消耗科博米特升级建筑。 | Arcen.AIW2.External.ScourgeCorbomite::TooltipHandler | 0077 |
+| 93 | Click to open the Scourge Command window to upgrade your structures. | 点击打开天灾指挥窗口升级建筑。 | Arcen.AIW2.External.ScourgeSpawners::TooltipHandler | 0047 |
+| 94 | Click to see a readout of the balance thresholds for your Vassals:\n\n | 点击查看你附庸的平衡阈值明细：\n\n | Arcen.AIW2.External.ScourgeThresholds::TooltipHandler | 0008 |
+| 95 | Click to show each line's score terms in place of the Overview columns. | 点击以各舰船线的得分项替换概览列显示。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bScoreTerms::HandleMouse… | 0012 |
+| 96 | Click to show the Overview columns again. | 点击重新显示概览列。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bScoreTerms::HandleMouse… | 0019 |
+| 97 | Command Stations | 指挥站 | Arcen.AIW2.External.Window_InGameSidebarScience::.cctor | 00B7 |
+| 98 | Cordomite is used for building Scourge structures and upgrading them.\n\nClick to manage the Scourge infrastructure. | 科博米特用于建造和升级天灾建筑。\n\n点击管理天灾基础设施。 | Arcen.AIW2.External.Window_ResourceBar/tNecromancerEsssence::HandleMou… | 0048 |
+| 99 | Cordomite is used for building Scourge structures and upgrading them.\n\nYou upgrade your structures with hacking. | 科博米特用于建造和升级天灾建筑。\n\n你通过入侵来升级建筑。 | Arcen.AIW2.External.Window_ResourceBar/tNecromancerEsssence::HandleMou… | 0041 |
+| 100 | Cost:  | 成本：  | Arcen.AIW2.External.Window_DZEconomySidebarPopout/bConversionChoice::H… | 0068 |
+| 101 | Current race:  | 当前种族：  | Arcen.AIW2.External.Window_ScourgeCommandPopout/bTransform::HandleMous… | 004D |
+| 102 | Damage dealt as a % of the line's listed DPS. | 造成的伤害，以该舰船列示秒伤的百分比计。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00CF |
+| 103 | Damage not dealt by this line due to its targets' incoming-damage modifiers. | 因目标受到伤害修正而未由该舰船线打出的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00DB |
+| 104 | Damage the fleet dealt to this enemy type that isn't in the rows above. | 舰队对该敌方类型造成、但未列入上方各行的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tPanelCell::HandleMouseo… | 0050 |
+| 105 | Damage the fleet dealt to this enemy type. | 舰队对该敌方类型造成的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetEnemyColumnDescripti… | 0024 |
+| 106 | Damage the line dealt (including any ships it spawned). | 该舰船造成的伤害（含其生成的单位）。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00AB |
+| 107 | Damage the line dealt that other lines' acid, tractors, attack auras or supercharge made possible. | 该舰船线借助其他舰船线的酸液、牵引、攻击光环或超荷才得以造成的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00E7 |
+| 108 | Damage the line took (both hull and shields). | 该舰船承受的伤害（船体与护盾合计）。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00B1 |
+| 109 | Damage the line's killing hits had left over after the target died. | 目标死亡后，该舰船线击杀攻击溢出的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00E1 |
+| 110 | Damage this enemy type dealt to the fleet, to hull and shields. | 该敌方类型对舰队船体与护盾造成的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetEnemyColumnDescripti… | 001E |
+| 111 | Damage this fleet dealt to enemies this line was holding in place through its crowd control. | 舰队对被该舰船线控场牵制住的敌人造成的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0111 |
+| 112 | Damage this line dealt that isn't in the rows above. | 该舰船线造成、但未列入上方各行的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tPanelCell::HandleMouseo… | 0065 |
+| 113 | Damage this line took from its shot attraction (that would have been dealt to allies otherwise). | 该舰船线因吸引火力而承受的伤害（否则本会打在盟友身上）。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00F9 |
+| 114 | Defends its planet and produces defensive units that patrol nearby planets. | 守卫所属行星，并产出在附近行星巡逻的防御单位。 | Arcen.AIW2.External.Window_ScourgeCommandPopout/bGoToStructure::Handle… | 0295 |
+| 115 | Destroy it to cut off the flow of Malware ships here. | 摧毁它即可切断此处恶意软件舰船的来源。 | Arcen.AIW2.External.DestroyMalwareNexus::TooltipHandler | 0059 |
+| 116 | Destroy this Chrysalis before it hatches to eliminate the threat and recover its Orichalcum. | 在茧孵化前摧毁它，即可消除威胁并回收其奥利哈钢。 | Arcen.AIW2.External.ReaperChrsyalis::TooltipHandler | 00DF |
+| 117 | Detailed information about healing, zombification and other supportive mechanics for each ship line | 各舰船线的治疗、尸变及其他辅助机制详情。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetTabDescription | 0040 |
+| 118 | Detailed information about the Crowd Control for each ship line | 各舰船线的群体控制详情。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetTabDescription | 003A |
+| 119 | Detailed information on the damage dealt by each ship line | 各舰船线造成伤害的详情。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetTabDescription | 002E |
+| 120 | Detailed information on the damage taken by each ship line | 各舰船线承受伤害的详情。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetTabDescription | 0034 |
+| 121 | Diving back into the Apsu through a Malware Nexus or Fissure can allow you to rescue your allies. | 通过恶意软件枢纽或裂隙潜回阿普苏，即可营救你的盟友。 | Arcen.AIW2.External.RallyScatteredFleet::TooltipHandler | 000D |
+| 122 | Each amount as a % of that column's total over every enemy type. | 每项数值为该列在所有敌方类型上总计的百分比。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetLensDescription | 0026 |
+| 123 | Each amount as a % of the fleet's total for that column. | 每项数值为舰队该列总计的百分比。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetLensDescription | 0020 |
+| 124 | Each amount as recorded. | 各项数值按记录原值显示。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetLensDescription | 0038 |
+| 125 | Each amount divided by the line's average number of ships on the battle planet. | 每项数值除以该舰船线在战斗行星上的平均舰船数。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetLensDescription | 002C |
+| 126 | Each amount per 1 str of the line, using its average strength on the battle planet. | 按该舰船线在战斗行星上的平均强度，每项数值折算为每 1 强度。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetLensDescription | 0032 |
+| 127 | Each Spawner generates Scourge Warriors, and the rate increases with the Mark Level. Building Spawners is a key way to strengthen your Scourge fleet.\… | 每个生成器都会产出天灾勇士，产出速度随等级提升。建造生成器是强化天灾舰队的关键途径。\n\n | Arcen.AIW2.External.ScourgeSpawners::TooltipHandler | 001C |
+| 128 | Enemy damage aimed at other fleets' ships that this line's crowd control stopped (estimated). | 本会打向其他舰队舰船、但被该舰船线控场拦截的敌方伤害（估算值）。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 010B |
+| 129 | Enemy ships killed by this ship line. | 此舰船线击杀的敌方舰船。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00BD |
+| 130 | Enemy ships the line converted (zombified, necromanced or nanocausted), counted as their max hull plus shields. | 该舰船线转化的敌方舰船（亡灵化、死灵化或纳米化），按其最大船体加护盾计。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0147 |
+| 131 | Epistyles can also be upgraded to produce permanent passive resource income. | 额枋也可升级，以提供永久的被动资源收入。 | Arcen.AIW2.External.DZTechTree::TooltipHandler | 0141 |
+| 132 | Essence is used for flagship and necropolis related upgrades.  Essence is primarily obtained from fighting Elderlings, but you can also get some from … | 精华用于旗舰与亡者之城相关升级。精华主要通过击杀长者获得，也可从裂隙入侵中取得。 | Arcen.AIW2.External.Window_ResourceBar/tNecromancerEsssence::HandleMou… | 0098 |
+| 133 | Experimental | 实验性调试 | Arcen.AIW2.External.UseTooltipWriter_DropdownFiller::GetListOfDropdown… | 002A |
+| 134 | Extra damage added by this line's damage modifiers. | 该舰船线伤害加成额外增加的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00D5 |
+| 135 | Extra damage other fleets dealt because of this line's acid, tractors, attack auras or supercharge. | 因该舰船线的酸液、牵引、攻击光环或超荷，其他舰队额外造成的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0129 |
+| 136 | Extra damage other lines in this fleet dealt because of this line's acid, tractors, attack auras or supercharge. | 因该舰船线的酸液、牵引、攻击光环或超荷，本舰队其他舰船线额外造成的伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0123 |
+| 137 | Flagship Form | 旗舰形态 | Arcen.AIW2.External.MalwareNexusText::GetLabelForBreachUnlockType | 003A |
+| 138 | Fleet is Under Player Control (default). It will respond to your orders as normal.\n\nClick the button to cycle to the next behavior: Warden Mode, the… | 舰队由玩家控制（默认）。它将按常规响应你的指令。\n\n点击按钮循环切换到下一行为：守卫模式，然后是猎手模式。 | Arcen.AIW2.External.Window_FleetManagementSidebarPopout/tFleetBehavior… | 0042 |
+| 139 | From the Fleets sidebar you can:\n | 在舰队侧边栏中你可以：\n | Arcen.AIW2.External.DZFleetMenu::TooltipHandler | 003C |
+| 140 | Galaxy is currently {0}% Infected.\n\n | 银河目前已被感染 {0}%。\n\n | Arcen.AIW2.External.WildHivesNotifier::MouseoverHandler | 0045 |
+| 141 | Gate Raiding | 虫洞突袭 | Arcen.AIW2.External.GateRaiding::TooltipHandler | 0001 |
+| 142 | Gives an overview of your Fleet's performance in recent battles | 概览你的舰队在近期战斗中的表现。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bRecent::HandleMouseover | 0040 |
+| 143 | Good targets:\n | 优质目标：\n | Arcen.AIW2.External.EarlyExpansion::TooltipHandler | 0071 |
+| 144 | Higher mark Spawners generate warriors more quickly, higher mark Armories allow warriors to reach higher mark levels and to hybridize, and higher mark… | 更高等级的生成器产出勇士更快；更高等级的军械库可让勇士达到更高等级并进行混合；更高等级的兽栏则强化其征服者。\n\n | Arcen.AIW2.External.ScourgeUpgradeInfrastructure::TooltipHandler | 003F |
+| 145 | Hull and shield HP the line repaired on allies. | 该舰船为盟友修复的船体与护盾值。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 012F |
+| 146 | Human Empire | 人类帝国 | Arcen.AIW2.External.Window_LoadQuickStartMenu/bQuickStart::GetShowsPla… | 001F |
+| 147 | Hurts Malware | 伤害恶意软件 | Arcen.AIW2.External.MalwareNexusText::GetLabelForBreachUnlockType | 0034 |
+| 148 | Hybrid | 混合体 | Arcen.AIW2.External.Window_ResourceBar::AppendScourgeVassalOverview | 04B0 |
+| 149 | Ichor is used for building structures and upgrades.\n\nClick here to see your pilgrim state and history. | 伊科尔用于建造建筑与升级。\n\n点击此处查看朝圣者状态与历史。 | Arcen.AIW2.External.Window_ResourceBar/tFactionResource3::HandleMouseo… | 000B |
+| 150 | If we can claim the third and final Ziggurat, the Apkallu may find a way to stop the Malware. | 若能夺回第三座也是最后一座金字形神塔，阿普卡鲁或许能找到阻止恶意软件的方法。 | Arcen.AIW2.External.UncoverInvasion::TooltipHandler | 000D |
+| 151 | If you capture a planet next to an AI warp gate, expect a large wave. | 若在 AI 跃迁门旁占领行星，需提防大规模波次进攻。 | Arcen.AIW2.External.WaveStockpile::TooltipHandler | 0073 |
+| 152 | Increasing the mark of a station also increases its energy production. | 提升站点等级也会提高其能量产出。 | Arcen.AIW2.External.NeedEnergy::TooltipHandler | 0096 |
+| 153 | Insufficient hacking points to transform! | 入侵点不足，无法变形！ | Arcen.AIW2.External.Window_ScienceFlagshipUpgradesPopout::TryTransform | 011E |
+| 154 | It is important to spend some science early for the Necromancer. It's a good idea to have at least 2 upgrades in the following:\n | 早期为死灵师投入一些科技很重要。建议至少在以下项目中完成 2 次升级：\n | Arcen.AIW2.External.EarlyUpgrades::TooltipHandler | 0001 |
+| 155 | Killing these will grant a significant bounty of science and hacking points.\n\nThese are critical targets; destroying Constructors will limit the Tem… | 击杀这些单位可获得大量科技与入侵点奖励。\n\n它们是关键目标；摧毁建造者将限制圣殿骑士的扩张能力。\n | Arcen.AIW2.External.TemplarAppender::AddToDescriptionBuffer | 02D2 |
+| 156 | Lapis is used for building structures and upgrades.\n\nClick here to see an overview of your structures. | 拉庇斯用于建造建筑与升级。\n\n点击此处查看建筑概览。 | Arcen.AIW2.External.Window_ResourceBar/tNecromancerEsssence::HandleMou… | 0082 |
+| 157 | Lens:  | 筛选器：  | Arcen.AIW2.External.Window_FleetMetricsPopout/bLens::HandleMouseover | 0019 |
+| 158 | Let the Dark Zenith choose the role of each new Epistyle, keeping a balanced mix. This is the default. | 让暗黑天顶为每座新额枋选择角色，保持均衡搭配。此为默认。 | Arcen.AIW2.External.Window_DZEconomySidebarPopout/bNextRole::HandleMou… | 0045 |
+| 159 | Lifesteal; health stolen by doing damage to enemies. | 生命窃取：对敌人造成伤害时偷取的生命。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 013B |
+| 160 | Live ships not shown for all fleets here. | 此处未显示所有舰队的存活舰船。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::HandleMouseover | 00FC |
+| 161 | Live ships not shown for an earlier battle. | 较早一场战斗未显示存活舰船。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::HandleMouseover | 013F |
+| 162 | Live ships not shown for Recent. | 最近一场战斗未显示存活舰船。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::HandleMouseover | 011D |
+| 163 | Metal cost of the line's lost ships. | 该舰船损失舰船的金属成本。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00FF |
+| 164 | Metal gained when this line's ships died and were metabolized. | 该舰船线舰船阵亡并被代谢后获得的金属。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 014D |
+| 165 | Mining more planets will generate more income. Be careful; each Mine is vulnerable while it travels.\n\n | 开采更多行星将带来更多收入。注意：每座矿在运输途中都很脆弱。\n\n | Arcen.AIW2.External.ArmadaMining::TooltipHandler | 0055 |
+| 166 | Naphtha is used for building structures and upgrades.\n\nClick here to see the history of your breaches. | 纳夫塔用于建造建筑与升级。\n\n点击此处查看突破历史。 | Arcen.AIW2.External.Window_ResourceBar/tFactionResource2::HandleMouseo… | 000B |
+| 167 | Next fleet with Fleet Metrics data, in the Fleets sidebar's order. | 按舰队侧边栏顺序，下一个有舰队指标数据的舰队。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bNextFleet::HandleMouseo… | 000B |
+| 168 | No enemy types recorded in this battle yet. | 本场战斗尚未记录任何敌方类型。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tEnemyEmpty::GetTextToSh… | 0001 |
+| 169 | No fireteams yet. Scourge units fight in small groups called fireteams.\n | 暂无火力队。天灾单位以称为火力队的小编队作战。\n | Arcen.AIW2.External.Window_ResourceBar::AppendScourgeVassalOverview | 0229 |
+| 170 | No flagships currently have an available transform or mark-level upgrade. | 目前没有旗舰可进行变形或等级升级。 | Arcen.AIW2.External.Window_ScienceFlagshipUpgradesPopout/tNoUpgrades::… | 0001 |
+| 171 | No pilgrims are out right now.\n | 目前没有外出的朝圣者。\n | Arcen.AIW2.External.Window_ResourceBar/tFactionResource3::AppendPilgri… | 0156 |
+| 172 | No pilgrims have reached a Ziggurat yet.\n | 还没有朝圣者抵达金字形神塔。\n | Arcen.AIW2.External.Window_ResourceBar/tFactionResource3::AppendPilgri… | 002A |
+| 173 | No strongholds yet.\n | 暂无据点。\n | Arcen.AIW2.External.Window_ResourceBar::GetApkalluOverview | 017B |
+| 174 | No structures yet.\n | 暂无建筑。\n | Arcen.AIW2.External.Window_ResourceBar::AppendScourgeVassalOverview | 039A |
+| 175 | No Temen yet.\n | 暂无特门。\n | Arcen.AIW2.External.Window_ResourceBar::GetApkalluOverview | 0204 |
+| 176 | No Ziggurats yet.\n | 暂无金字形神塔。\n | Arcen.AIW2.External.Window_ResourceBar::GetApkalluOverview | 00F5 |
+| 177 | None visible. | 无可见目标。 | Arcen.AIW2.External.Window_ThreatPopout/tNoVisibleThreat::GetTextToSho… | 0001 |
+| 178 | Nothing actionable right now. | 当前没有可操作项。 | Arcen.AIW2.External.Window_ScienceFlagshipUpgradesPopout/tHeaderSummar… | 000D |
+| 179 | Nothing is ready to upgrade. | 没有可升级的就绪项。 | Arcen.AIW2.External.Window_ScourgeCommandPopout/bUpgradeAll::HandleMou… | 0044 |
+| 180 | Off for All fleets here. | 对此处所有舰队关闭。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::HandleMouseover | 021D |
+| 181 | Only this fleet's ships. | 仅本舰队舰船。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetScopeDescription | 0009 |
+| 182 | Opens the DZ Economy panel for controlling Epistyles and managing your construction and upgrades. | 打开暗黑天顶经济面板，用于调配额枋并管理建造与升级。 | Arcen.AIW2.External.FleetCategoryPurposeExtensionMethods::GetDescripti… | 006E |
+| 183 | Opens the DZ Logistics panel to let you view your Terminii and Transports. | 打开暗黑天顶物流面板，查看你的终端与运输船。 | Arcen.AIW2.External.FleetCategoryPurposeExtensionMethods::GetDescripti… | 0074 |
+| 184 | Opens the DZ Tech Tree, showing the upgrade options and letting you choose your next upgrades. | 打开暗黑天顶科技树，展示升级选项并供你选择后续升级。 | Arcen.AIW2.External.FleetCategoryPurposeExtensionMethods::GetDescripti… | 007A |
+| 185 | Opens the Flagship Upgrades panel: allows you to easily manage your flagship upgrades and form transformations. | 打开旗舰升级面板：方便管理旗舰升级与形态变形。 | Arcen.AIW2.External.FleetCategoryPurposeExtensionMethods::GetDescripti… | 0086 |
+| 186 | Orichalcum | 奥利哈钢 | Arcen.AIW2.External.DysonDrilling::TooltipHandler | 0001 |
+| 187 | Orichalcum available:  | 可用奥利哈钢：  | Arcen.AIW2.External.ReaperChrsyalis::TooltipHandler | 00B4 |
+| 188 | Orichalcum is used for flagship and stronghold related upgrades. Click here to see information about your current income. | 奥利哈钢用于旗舰与据点相关升级。点击此处查看当前收入信息。 | Arcen.AIW2.External.Window_ResourceBar/tNecromancerEsssence::HandleMou… | 001D |
+| 189 | Orichalcum remaining:  | 剩余奥利哈钢：  | Arcen.AIW2.External.CuendillarAsteroid::TooltipHandler | 0066 |
+| 190 | Pilgrims on the road now.\n\n | 朝圣者已在途中。\n\n | Arcen.AIW2.External.Window_ResourceBar/tFactionResource3::AppendPilgri… | 0001 |
+| 191 | Player territory is currently {0}% Infected.\n\n | 玩家领土目前已被感染 {0}%。\n\n | Arcen.AIW2.External.WildHivesNotifier::MouseoverHandler | 0024 |
+| 192 | Players haven't finished joining; the game is on hold until they do. | 玩家们尚未加入；游戏将暂停等待其加入。 | Arcen.AIW2.External.Window_HostWaitingOnJoiners/tHeaderText::GetTextTo… | 0015 |
+| 193 | Potential damage to the fleet prevented due to this line's crowd control, estimated from the enemies' listed DPS. | 因该舰船线控场而为舰队避免的潜在伤害，按敌人列示秒伤估算。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00B7 |
+| 194 | Previous fleet with Fleet Metrics data, in the Fleets sidebar's order. | 按舰队侧边栏顺序，上一个有舰队指标数据的舰队。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bPrevFleet::HandleMouseo… | 000B |
+| 195 | Produces a powerful Vanquisher that can defend planets up to 4 hops away from its Bestiary. | 产出强力征服者，可防护距其兽栏最多 4 跳的行星。 | Arcen.AIW2.External.Window_ScourgeCommandPopout/bGoToStructure::Handle… | 024E |
+| 196 | Reclaiming a Ziggurat will help anchor the Apkallu in our galaxy and unlock their strength. | 夺回金字形神塔有助于将阿普卡鲁锚定在我们的银河中，并解锁其力量。 | Arcen.AIW2.External.AnchorTheApkallu::TooltipHandler | 007A |
+| 197 | Reclaiming a Ziggurat will unlock higher-tier resources and better Breach options.\n\n | 夺回金字形神塔将解锁更高级资源与更好的突破选项。\n\n | Arcen.AIW2.External.ReclaimDepths::TooltipHandler | 000D |
+| 198 | Remember that killing the AI Command Station on a planet will make hacking the rifts cheaper in hacking points.\n\n | 记住：摧毁某行星上的 AI 指挥站后，入侵该行星裂隙所需的入侵点会降低。\n\n | Arcen.AIW2.External.HackRifts::TooltipHandler | 0026 |
+| 199 | Rifts | 裂隙 | Arcen.AIW2.External.HackRifts::TooltipHandler | 000B |
+| 200 | Scope:  | 范围：  | Arcen.AIW2.External.Window_FleetMetricsPopout/bScope::HandleMouseover | 0012 |
+| 201 | Scourge Warriors can evolve, hybridize or mark up when they visit. | 天灾勇士造访时可进化、混合或提升等级。 | Arcen.AIW2.External.Window_ScourgeCommandPopout/bGoToStructure::Handle… | 023C |
+| 202 | Seconds of crowd-control effect the line applied, added up across every enemy squad. | 该舰船线施加的控场效果时长，按每个敌方小队累加。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0117 |
+| 203 | Sent to other empires:  | 送往其他阵营：  | Arcen.AIW2.External.ArcenExternalUIUtilities::GetEnergyTooltip | 0233 |
+| 204 | Share of the damage this line took that its shields absorbed. | 该舰船线所受伤害中由护盾吸收的占比。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00F3 |
+| 205 | Share of this line's damage dealt that hit mobile ships. | 该舰船线造成的伤害中命中机动舰船的占比。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00ED |
+| 206 | Share of this line's time on the battle planet spent shooting. | 该舰船线在战斗行星上开火时间的占比。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00C9 |
+| 207 | Ships | 舰船 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnLabel | 0099 |
+| 208 | Ships alive now, and ships lost this battle. | 当前存活舰船数与本场战斗损失舰船数。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0099 |
+| 209 | Ships of this line that were destroyed and not revived. | 此舰船线被摧毁且未复活的舰船。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00C3 |
+| 210 | Ships of this line that were regenerated or revived after dying.  They aren't counted in Losses. | 该舰船线阵亡后再生或复活的舰船。不计入损失。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0105 |
+| 211 | Ships the line brought back after they died. | 该舰船在单位阵亡后将其复活的数量。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0141 |
+| 212 | Show a table for hostile ships fighting this fleet | 显示与本舰队交战的敌方舰船表格。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetTabDescription | 0046 |
+| 213 | Shows insights into your fleet's last few battles, trying to identify ship archetypes | 展示舰队最近几场战斗的分析，识别舰船原型。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetTabDescription | 0052 |
+| 214 | Spawners are built using Cordomite. If your Spawners are destroyed, you'll need to invest time and Cordomite into marking them up again.\n\n | 生成器用科博米特建造。若生成器被摧毁，你需要重新投入时间和科博米特为其提升等级。\n\n | Arcen.AIW2.External.ScourgeSpawners::TooltipHandler | 0028 |
+| 215 | Spawns Warriors; metal income increases at higher mark levels. Enough Mark 7 Spawners will allow you to produce Subjugators. | 产出勇士；等级越高金属收入越多。拥有足够的 7 级生成器后即可生产征服者。 | Arcen.AIW2.External.Window_ScourgeCommandPopout/bGoToStructure::Handle… | 022A |
+| 216 | Stabilizing...\n | 稳定中……\n | Arcen.AIW2.External.MalwareFissureNotifier::MouseoverHandler | 0167 |
+| 217 | Still warping in.\n | 仍在曲速入场中。\n | Arcen.AIW2.External.Window_ScourgeCommandPopout/bGoToStructure::Handle… | 0075 |
+| 218 | Support | 支援单位 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetTabLabel | 0040 |
+| 219 | Tab:  | 标签页：  | Arcen.AIW2.External.Window_FleetMetricsPopout/bTab::HandleMouseover | 001D |
+| 220 | Temen Structures: | 特门建筑： | Arcen.AIW2.External.ApkalluResourceIncome::TooltipHandler | 00E0 |
+| 221 | Test Chamber | 测试室 | Arcen.AIW2.External.Window_SaveGameMenu::OnOpen | 0022 |
+| 222 | The AI will destroy your Flowers if it can.\n\n | AI 会在力所能及的情况下摧毁你的花株。\n\n | Arcen.AIW2.External.ScourgeCorbomite::TooltipHandler | 0064 |
+| 223 | The Apkallu have a number of ways to get resources:\n\n | 阿普卡鲁有多种获取资源的途径：\n\n | Arcen.AIW2.External.ApkalluResourceIncome::TooltipHandler | 004D |
+| 224 | The Apkallu need resources to rebuild their strength in this galaxy.\n\n | 阿普卡鲁需要资源来在这片银河中重建实力。\n\n | Arcen.AIW2.External.ResourcesOfDeep::TooltipHandler | 0001 |
+| 225 | The Apkallu were travelling through the Apsu when the Malware ambushed them. Help them survive and recover their people.\n\n | 阿普卡鲁穿越阿普苏时遭到恶意软件伏击。帮助他们存活并夺回族人。\n\n | Arcen.AIW2.External.AnchorTheApkallu::TooltipHandler | 000B |
+| 226 | The available races are: Burlust, Evuck, Thoraxian, Peltian, Neinzul, Spire, Zenith. | 可选种族：布尔鲁斯特、伊武克、托拉克西安、佩尔蒂安、奈因祖尔、尖塔、天顶。 | Arcen.AIW2.External.ScourgeUnlockRaces::TooltipHandler | 00B3 |
+| 227 | The battle being recorded now. | 正在记录的本场战斗。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bBattle::HandleMouseover | 004F |
+| 228 | The Dark Zenith manage themselves on autopilot, but the Fleets sidebar can allow you to direct their priorities.\n\n | 暗黑天顶自动运转，但你可通过舰队侧边栏指引其优先级。\n\n | Arcen.AIW2.External.DZFleetMenu::TooltipHandler | 002B |
+| 229 | The Dyson coalition is made up of four races, each contributing different ships and resources.\n\n | 戴森联盟由四个种族组成，各自提供不同的舰船与资源。\n\n | Arcen.AIW2.External.DysonRaceSpecializations::TooltipHandler | 0001 |
+| 230 | The enemy ship type.  Enemy types aren't merged with their variants. | 敌方舰船类型。敌方类型不与其变体合并。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetEnemyColumnDescripti… | 0018 |
+| 231 | The first upgrade to a race unlocks Armories and Fortresses, and the second allows Hybrid forms.\n\n | 对某一种族的首次升级解锁军械库与要塞，第二次升级则解锁混合形态。\n\n | Arcen.AIW2.External.ScourgeUnlockRaces::TooltipHandler | 00A7 |
+| 232 | The fleet's previous battle. | 舰队上一场战斗。 | Arcen.AIW2.External.Window_FleetMetricsPopout/bBattle::HandleMouseover | 0065 |
+| 233 | The fleet's ships this enemy type destroyed.  Ships that were revived afterwards still count. | 该敌方类型摧毁的舰队舰船。事后复活的舰船仍计入。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetEnemyColumnDescripti… | 002A |
+| 234 | The Intel Menu and Galaxy Map will help you find good targets. | 情报菜单与星系地图可帮助你寻找优质目标。 | Arcen.AIW2.External.EarlyExpansion::TooltipHandler | 00CE |
+| 235 | The kinds of crowd control the line applied. | 该舰船线施加的控场种类。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 011D |
+| 236 | The line's effectiveness score: damage, durability, kills, crowd control and support, each as a weighted share of the fleet's total. | 该舰船线的效能得分：伤害、耐久、击杀、控场与支援，各自按加权占比计入舰队总计。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 00A5 |
+| 237 | The Malware ambush scattered the Apkallu fleet and seized their Ziggurats.\n\n | 恶意软件伏击冲散了阿普卡鲁舰队，并夺走了他们的金字形神塔。\n\n | Arcen.AIW2.External.RallyScatteredFleet::TooltipHandler | 0001 |
+| 238 | The Malware has infested this Guard Post, claiming it for itself. Malware Guard Posts will slowly produce Daemons. | 恶意软件已感染这座守卫哨站并将其占为己有。恶意软件守卫哨站会缓慢产出守护进程。 | Arcen.AIW2.External.MalwareDescriptionAppender::AppendForMalwareOwnedG… | 0023 |
+| 239 | The next new Epistyle will be an <color=#a1a1ff>Infrastructure Epistyle</color>: it builds Terminii, defenses and other economic structures, plus some… | 下一座新额枋将是<color=#a1a1ff>基础设施额枋</color>：建造终端、防御工事与其他经济建筑，外加部分实用建筑。 | Arcen.AIW2.External.Window_DZEconomySidebarPopout/bNextRole::HandleMou… | 0035 |
+| 240 | The next new Epistyle will be an <color=#a1ffa1>Upgrade Epistyle</color>: it researches ship variants, tiers and permanent income, plus some Utility s… | 下一座新额枋将是<color=#a1ffa1>升级额枋</color>：研究舰船变体、层级与永久收入，外加部分实用建筑。 | Arcen.AIW2.External.Window_DZEconomySidebarPopout/bNextRole::HandleMou… | 003D |
+| 241 | The next new Epistyle will be an <color=#ffa1a1>Offense Epistyle</color>: it builds warships, plus some Utility structures. | 下一座新额枋将是<color=#ffa1a1>攻击额枋</color>：建造战舰，外加部分实用建筑。 | Arcen.AIW2.External.Window_DZEconomySidebarPopout/bNextRole::HandleMou… | 002D |
+| 242 | The Nexus can be used by the Malware to invade from the Apsu, but the Apkallu can use it in turn to Dive back into the Apsu to aid their allies. | 恶意软件可借枢纽从阿普苏入侵；阿普卡鲁也可反过来借它潜回阿普苏援助盟友。 | Arcen.AIW2.External.MalwareNexusNotifier::MouseoverHandler | 040E |
+| 243 | The powerful Nanocaust has invaded the galaxy. Their weapons will flood their targets with Nanobots that will take over the targets. Find the hive and… | 强大的纳米虫群已入侵银河。其武器会用纳米机器人淹没目标并将其占领。找到蜂巢并摧毁它们！ | Arcen.AIW2.External.FightNanocaustInvasion::TooltipHandler | 0001 |
+| 244 | The Reapers are a deadly threat that can conquer the galaxy rapidly; do not let them get a foothold! | 收割者是致命威胁，能迅速席卷银河；绝不能让它们站稳脚跟！ | Arcen.AIW2.External.DysonReapers::TooltipHandler | 0037 |
+| 245 | The score's nonzero terms; they add up to the Score column. | 得分中非零的各项；它们合计即为得分列。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0153 |
+| 246 | The ship line: a ship type, with its variants and the units it spawns merged in. | 舰船线：一种舰船类型，含其变体及其生成的单位。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0093 |
+| 247 | The total Strength of enemies killed. | 击杀敌人的总强度。 | Arcen.AIW2.External.Window_FleetMetricsPopout::GetColumnDescription | 0135 |
+| 248 | The trade-offs:\n | 取舍：\n | Arcen.AIW2.External.GateRaiding::TooltipHandler | 008C |
+| 249 | There are Corrupted Apkallu Ziggurats in the galaxy, but none are visible.\n\n | 银河中存在被腐化的阿普卡鲁金字形神塔，但目前一座都不可见。\n\n | Arcen.AIW2.External.FindZiggurat::TooltipHandler | 0001 |
+| 250 | There are currently {0} Clanlings in our territory. | 目前我方领土内有 {0} 名氏族成员。 | Arcen.AIW2.External.MigrantFleetsNotifier::MouseoverHandler | 0368 |
+| 251 | There are ravagers on the map! They will ravage planets to deny you their orichalcum, and produce swarms of ships in the process.\n | 地图上出现了蹂躏者！它们会蹂躏行星以夺取奥利哈钢，并在过程中产出成群舰船。\n | Arcen.AIW2.External.PublicRavagerNotifier::MouseoverHandler | 001E |
+| 252 | There are some strange radiation readings, let's keep our eyes open. | 检测到一些奇怪的辐射读数，保持警惕。 | Arcen.AIW2.External.AnchorTheApkallu::TooltipHandler | 005C |
+| 253 | These are enormous structures out of phase with our reality. There is no way for you to interact with them right now. | 这些是与我们现实错位的巨型建筑。目前你无法与之互动。 | Arcen.AIW2.External.MysteriousZiggurats::TooltipHandler | 0001 |
+| 254 | They automatically engage threats without player direction.\n\n | 它们无需玩家指令即可自动迎击威胁。\n\n | Arcen.AIW2.External.ArmadaRangers::TooltipHandler | 001C |
+| 255 | This connection hasn't sent its name, expansions and mods yet. | 该连接尚未发送其名称、扩展与模组信息。 | Arcen.AIW2.External.Window_HostWaitingOnJoiners/bDropBase::HandleMouse… | 0024 |
+| 256 | This line dealt no damage. | 该舰船线未造成伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::HandleMouseover | 0341 |
+| 257 | This line had no listed DPS on the battle planet. | 该舰船线在战斗行星上没有列示秒伤。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::HandleMouseover | 02E8 |
+| 258 | This line took no damage. | 该舰船线未承受伤害。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::HandleMouseover | 0397 |
+| 259 | This line wasn't on the battle planet during combat. | 此战中该舰船线不在战斗行星上。 | Arcen.AIW2.External.Window_FleetMetricsPopout/tCell::HandleMouseover | 028F |
+| 260 | This ship is dispatched to attack the Templar's enemies.  | 该舰船被派去攻击圣殿骑士的敌人。  | Arcen.AIW2.External.TemplarAppender::AddToDescriptionBuffer | 0303 |
+| 261 | To fully conclude the current war we need to at the very least limit their influence in our galaxy to the core worlds they claim (and defend with unre… | 要彻底结束当前战争，至少需将他们在我们银河中的影响力压缩到其占据（并不懈防守）的核心世界。 | Arcen.AIW2.External.LiberatePlanets_ExcludeHomeTerritory::TooltipHandl… | 002C |
+| 262 | To fully conclude the current war we need to destroy absolutely all of them. Military and not. | 要彻底结束当前战争，必须将其全部摧毁，无论军事单位还是其他。 | Arcen.AIW2.External.ExterminateAll::TooltipHandler | 0033 |
+| 263 | To fully conclude the current war we need to destroy all their military, both their attack ships and planetary defenses. | 要彻底结束当前战争，需摧毁其全部军事力量，包括攻击舰船与行星防御。 | Arcen.AIW2.External.ExterminateCombattants::TooltipHandler | 0033 |
+| 264 | To fully conclude the current war we need to destroy all their mobile combattants so they can no longer threaten our worlds. | 要彻底结束当前战争，需摧毁其所有机动战斗单位，使其无法再威胁我们的世界。 | Arcen.AIW2.External.ExterminateMobileCombattants::TooltipHandler | 0033 |
+| 265 | To fully conclude the current war we need to destroy all their planetary controllers. | 要彻底结束当前战争，需摧毁其所有行星控制者。 | Arcen.AIW2.External.LiberatePlanets::TooltipHandler | 002C |
+| 266 | Top targets:  | 首要目标：  | Arcen.AIW2.External.Window_FleetMetricsPopout::AppendTopTargets | 0036 |
+| 267 | Transports inbound:  | 入站运输船：  | Arcen.AIW2.External.DarkZenithDescriptionAppender::AddInboundTransport… | 006C |
+| 268 | Turn unofficial player mods on or off. | 开启或关闭非官方玩家模组。 | Arcen.AIW2.External.Window_MainMenu/bOpenModsSettings::HandleMouseover | 000B |
+| 269 | Tyderian | 泰德 | Arcen.AIW2.External.ArmadaFightTyderian::TooltipHandler | 002B |
+| 270 | Tyderian is used for building structures and upgrades. Click here to see information about your Mines. | 泰德用于建造建筑与升级。点击此处查看你的矿场信息。 | Arcen.AIW2.External.Window_ResourceBar/tNecromancerEsssence::HandleMou… | 0065 |
+| 271 | Unlock variants with an Upgrade Epistyle. | 通过升级额枋解锁变体。 | Arcen.AIW2.External.DZShipVariants::TooltipHandler | 0109 |
+| 272 | Unlocking a race is done via the tech tree, and enables:\n | 通过科技树解锁一个种族，可开启：\n | Arcen.AIW2.External.ScourgeUnlockRaces::TooltipHandler | 0047 |
+| 273 | Upgrade every ready structure you can afford, in this order: Spawners, then Armories, Bestiaries and Fortresses, highest mark first in each.\n\n | 按此顺序升级所有负担得起且就绪的建筑：先生成器，再军械库、兽栏与要塞，每类内等级从高到低。\n\n | Arcen.AIW2.External.Window_ScourgeCommandPopout/bUpgradeAll::HandleMou… | 000F |
+| 274 | Upgrading a race in the tech window to mark 1 will unlock armories and fortresses for that race, and mark 2 allows hybridization.\n\n | 在科技窗口将某一种族升到 1 级会解锁该种族的军械库与要塞，升到 2 级则允许混合。\n\n | Arcen.AIW2.External.ScourgeArmories::TooltipHandler | 0034 |
+| 275 | Waiting for the last upgrade. | 等待最后一项升级。 | Arcen.AIW2.External.Window_ScourgeCommandPopout/bUpgradeAll::HandleMou… | 0026 |
+| 276 | Warp Gate | 跃迁门 | Arcen.AIW2.External.GateRaiding::TooltipHandler | 001A |
+| 277 | When a Warrior reaches an Armory, it can mark up if the Armory is at a higher mark level than the warrior.\n\n | 勇士抵达军械库时，若军械库等级高于勇士，即可提升等级。\n\n | Arcen.AIW2.External.ScourgeArmories::TooltipHandler | 001C |
+| 278 | Will you aid the Apkallu and fight back against the Malware? | 你是否愿意援助阿普卡鲁，反击恶意软件？ | Arcen.AIW2.External.BuildDestabilizer::TooltipHandler | 002D |
+| 279 | With two Ziggurats recovered, the Apkallu have gained some insight into the Malware. They are suppressing the AI's security subroutines, allowing them… | 夺回两座金字形神塔后，阿普卡鲁对恶意软件有了一定了解。它们正在压制 AI 的安全子程序，使其得以腐蚀并改造 AI。\n\n | Arcen.AIW2.External.UncoverInvasion::TooltipHandler | 0001 |
+| 280 | Without Full Territory.  | 无完整领土。  | Arcen.AIW2.External.ArchitraveIncomeModifier::ToString | 0053 |
+| 281 | You can also destroy a warp gate by Hacking it. | 你也可以通过入侵来摧毁跃迁门。 | Arcen.AIW2.External.GateRaiding::TooltipHandler | 00C4 |
+| 282 | You can also Hack a vein for a larger reward (but sometimes this will trigger a battle!):\n | 你也可以入侵矿脉获取更丰厚奖励（但有时会触发一场战斗！）：\n | Arcen.AIW2.External.ArmadaFightTyderian::TooltipHandler | 0046 |
+| 283 | You can change the form of this Flagship by spending Lapis. New forms can be unlocked from Malware Fissure Breaches. | 你可消耗拉庇斯改变这艘旗舰的形态。新形态可通过突破恶意软件裂隙解锁。 | Arcen.AIW2.External.ApkalluMobileFleetBaseInfo::Arcen.AIW2.External.IF… | 0001 |
+| 284 | You can dismantle Strongholds via the hacking menu to recover some resources and respec your composition. | 你可通过入侵菜单拆除据点，回收部分资源并重整配装。 | Arcen.AIW2.External.DysonRaceSpecializations::TooltipHandler | 00F6 |
+| 285 | You can look at the galaxy map or the Intel screen to find good targets. | 你可以查看星系地图或情报界面来寻找优质目标。 | Arcen.AIW2.External.NeedFlagships::TooltipHandler | 0026 |
+| 286 | You can upgrade your Apkallu flagships with Lapis to make them more powerful. | 你可用拉庇斯升级阿普卡鲁旗舰，使其更强大。 | Arcen.AIW2.External.UpgradeFlagship::TooltipHandler | 0001 |
+| 287 | You have reached the cap of epistyles per-planet for this planet. This may include constructors en route to the planet to build an epistyle. | 本行星已达到每行星额枋数量上限。这可能包括正在前往该行星建造额枋的建造者。 | Arcen.AIW2.External.Window_DZEconomySidebarPopout::ShowEpistylePlanetT… | 004F |
+| 288 | You must explore further to find them. | 你必须进一步探索才能找到它们。 | Arcen.AIW2.External.FindZiggurat::TooltipHandler | 000D |
+| 289 | You should find and reclaim it! | 你应当找到并夺回它！ | Arcen.AIW2.External.ReclaimDepths::TooltipHandler | 0019 |
+| 290 | You should make sure to heavily defend such planets since they are more likely to be attacked. | 这类行星更易遭到攻击，务必严加防守。 | Arcen.AIW2.External.DefendFromWaves::TooltipHandler | 003F |
+| 291 | You upgrade your structures with hacking. | 你通过入侵来升级建筑。 | Arcen.AIW2.External.ScourgeSpawners::TooltipHandler | 0059 |
+| 292 | \n\nThey are out there somewhere, but you don't know where or even how many there are.  | \n\n它们就在某处，但你不知道具体位置，甚至不知道有多少。  | Arcen.AIW2.External.KingObjectivesGenerator::AppendFindOverlordText | 0026 |
+| 293 | \nShips lost to enemy type:\n | \n按敌方类型统计损失舰船：\n | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendEnemyMetricsCompact | 03EB |
+| 294 | <color=#66ff66>Firing:</color> how much of the battle it spent shooting.\n | <color=#66ff66>开火：</color>它在战斗中开火的时长占比。\n | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendNoMetricsYetExplanatio… | 0019 |
+| 295 | <color=#aa88ff>Pinned:</color> share of the fleet's damage that landed on enemies this line was holding in place.\n | <color=#aa88ff>牵制：</color>舰队伤害中命中被该舰船线牵制住的敌人的占比。\n | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendNoMetricsYetExplanatio… | 0049 |
+| 296 | <color=#cc99ff>CC impact:</color> damage the fleet avoided because this line shut down enemy weapons. Estimated from the enemies' listed DPS.\n | <color=#cc99ff>控场效果：</color>因该舰船线瘫痪敌方武器而为舰队避免的伤害。按敌人列示秒伤估算。\n | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendNoMetricsYetExplanatio… | 003D |
+| 297 | <size=80%>How to read a line:\n | <size=80%>如何解读一条舰船线：\n | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendNoMetricsYetExplanatio… | 000D |
+| 298 | A Lamassu takes its shape from a Body structure in its Ziggurat's sockets. | 拉玛苏从其金字形神塔插槽中的躯体结构取得形态。 | Arcen.AIW2.External.ApkalluMobileFleetBaseInfo::Arcen.AIW2.External.IF… | 0008 |
+| 299 | CC impact: | 控场效果： | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 07BE |
+| 300 | Dmg enabled: | 伤害生效： | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 098D |
+| 301 | Essence by Destruction  | 通过摧毁获取精华  | Arcen.AIW2.External.ResourceObjectivesGenerator::GenerateAcquireEssenc… | 008F |
+| 302 | HaP by Destruction  | 通过摧毁获取入侵点数  | Arcen.AIW2.External.ResourceObjectivesGenerator::GenerateAcquireHackin… | 007F |
+| 303 | Healing done:  | 治疗量：  | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 0AAC |
+| 304 | Hold fire: | 停火： | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendCombatPresenceLine | 009C |
+| 305 | Hunter Fleet | 猎手舰队 | Arcen.AIW2.External.InstigatorEffectData::GetHoverText | 00DB |
+| 306 | Lifesteal:  | 生命窃取：  | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 0BB4 |
+| 307 | Losses:  | 损失：  | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 0F1F |
+| 308 | Nanocausted:  | 纳米化：  | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 0CB7 |
+| 309 | Necromanced:  | 死灵化：  | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 0C7C |
+| 310 | No enemy engagement data for this battle yet.\n | 本场战斗尚无敌方交战数据。\n | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendEnemyMetricsCompact | 0587 |
+| 311 | No flagship forms available. Breach Malware Fissures to unlock forms. | 无可用旗舰形态。突破恶意软件裂隙以解锁形态。 | Arcen.AIW2.External.ApkalluMobileFleetBaseInfo::Arcen.AIW2.External.IF… | 000E |
+| 312 | Science by Destruction  | 通过摧毁获取科技  | Arcen.AIW2.External.ResourceObjectivesGenerator::GenerateAcquireScienc… | 007F |
+| 313 | Shield Bypass:  | 穿盾：  | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 0641 |
+| 314 | Spawned lost:  | 生成后损失：  | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 101A |
+| 315 | Templar Rift | 圣殿骑士裂隙 | Arcen.AIW2.External.EntityText::ShowContents | 00B1 |
+| 316 | Warden Fleet | 守卫舰队 | Arcen.AIW2.External.InstigatorEffectData::GetHoverText | 00ED |
+| 317 | Zombified:  | 亡灵化：  | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 0C41 |
+
+### 深处理 AIWarExternalDeepProcessingCode（DLLBin + IL 补丁）
+
+本次新增/改写译文 **98** 条（来源：manual_zh.AIWarExternalDeepProcessingCode.tsv）。
+
+| # | 原文 | 译文 | 类型::方法 | IL 偏移 |
+|---|---|---|---|---|
+| 1 |  spawning on   |  在   | Arcen.AIW2.External.AstroTrainsFactionDeepInfo::SpawnNewUnitFromDepot | 00C3 |
+| 2 | . In  | 。再过  | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::SpawnProbe | 02A1 |
+| 3 |  and traveling to a depot on <color=#dd44dd> | ，正前往位于 <color=#dd44dd> | Arcen.AIW2.External.AstroTrainsFactionDeepInfo::SpawnNewTrain | 014B |
+| 4 |  and traveling to a depot somewhere in the galaxy | ，正前往银河系某处的站点 | Arcen.AIW2.External.AstroTrainsFactionDeepInfo::SpawnNewTrain | 01B7 |
+| 5 |  and will travel between  | ，将往返于  | Arcen.AIW2.External.SpireSidekickFactionDeepInfo::CreateSpireRelicTrai… | 0155 |
+| 6 |  from the galactic warp network, making it Nomadic. |  脱离星系跃迁网络，变为游牧状态。 | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::DoMinerEffects | 0383 |
+| 7 |  has built the following to complete a Mission:  |  已建造以下单位以完成任务：  | Arcen.AIW2.External.ScourgeFactionDeepInfo::HandleBuilderActions_OnMai… | 013E |
+| 8 |  has dealt with  |  已处置  | Arcen.AIW2.External.FireteamUtility::SortTargets | 01ED |
+| 9 |  has spawned on  |  已生成于  | Arcen.AIW2.External.SpireSidekickFactionDeepInfo::CreateSpireRelicTrai… | 0122 |
+| 10 |  has succumbed to the Fimbulwinter. |  已屈服于芬布尔之冬。 | Arcen.AIW2.External.DarkZenithFactionDeepInfoRoot::HandleFimbulwinter | 026A |
+| 11 |  seconds a Miner will appear on the planet |  秒后，一座天顶矿工将在此星球出现 | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::SpawnProbe | 023F |
+| 12 |  seconds the Miner eat the planet |  秒后，天顶矿工将吞噬此星球 | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::SpawnMinersIfNecessar… | 0249 |
+| 13 |  seconds the Miner will eat the planet |  秒后，天顶矿工将吞噬此星球 | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::SpawnMinersIfNecessar… | 02C0 |
+| 14 |  spawning somewhere in the galaxy and travelling to a depot on  |  在银河系某处生成，正前往位于  | Arcen.AIW2.External.AstroTrainsFactionDeepInfo::SpawnNewTrain | 01FD |
+| 15 |  spawning somewhere in the galaxy and travelling to a depot somewhere in the galaxy |  在银河系某处生成，正前往银河系某处的站点 | Arcen.AIW2.External.AstroTrainsFactionDeepInfo::SpawnNewTrain | 0228 |
+| 16 |  various destinations until going to the AI Homeworld. |  等多个目的地，直至抵达 AI 母星。 | Arcen.AIW2.External.SpireSidekickFactionDeepInfo::CreateSpireRelicTrai… | 0170 |
+| 17 | , destroying most of the available resources. | ，摧毁了此处大部分可用资源。 | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::DoMinerEffects | 0224 |
+| 18 | </color> forces on  | </color> 势力，位于  | Arcen.AIW2.External.ElderlingsFactionDeepInfo::JoinAlliesIfNecessary | 0239 |
+| 19 | </color> invasion on  | </color> 入侵，位于  | Arcen.AIW2.External.RenegadeSpireFactionDeepInfo::JoinFriendlyPlanet | 007A |
+| 20 | >Astro Train Depot</color> spawning on   | >星际列车站点</color> 在生成 | Arcen.AIW2.External.AstroTrainsFactionDeepInfo::SpawnNewTrainDepot | 0053 |
+| 21 | >Astro Train Depot</color> spawning somewhere in the galaxy | >星际列车站点</color> 在银河系某处生成 | Arcen.AIW2.External.AstroTrainsFactionDeepInfo::SpawnNewTrainDepot | 008C |
+| 22 | A new city can't be built on  | 无法在  | Arcen.AIW2.External.SpireSidekickFactionDeepInfo::ConvertRelicIntoCity | 009F |
+| 23 | Allied Scourge</color> Nemesis is spawning in the galaxy! | 盟友天灾</color> 复仇女神正在银河系中生成！ | Arcen.AIW2.External.ScourgeVassalFactionDeepInfo::HandleNemesisSpawnin… | 018A |
+| 24 | Allied Scourge</color> Subjugator has spawned in the galaxy! | 盟友天灾</color> 征服者已在银河系中出现！ | Arcen.AIW2.External.ScourgeVassalFactionDeepInfo::HandleSubjugatorSpaw… | 02F0 |
+| 25 | Architrave</color> has conquered  | 拱心石</color> 已占领  | Arcen.AIW2.External.ZenithArchitraveFactionDeepInfo::ProduceSpawners | 0343 |
+| 26 | CPA Bunker</color> spawning on  | CPA 地堡</color> 在生成 | Arcen.AIW2.External.AISentinelsFactionDeepInfo::SpawnCPABunkersIfNeces… | 00F1 |
+| 27 | CPA Bunker</color> spawning somewhere in the galaxy | CPA 地堡</color> 在银河系某处生成 | Arcen.AIW2.External.AISentinelsFactionDeepInfo::SpawnCPABunkersIfNeces… | 0120 |
+| 28 | Chromatic Horror</color> on  | 多彩恐惧</color> 位于  | Arcen.AIW2.External.ChromaticHorrorFactionDeepInfo::DoOnFirstSightingO… | 0034 |
+| 29 | Commander, we've sighted a  | 指挥官，我们发现了一处  | Arcen.AIW2.External.ChromaticHorrorFactionDeepInfo::DoOnFirstSightingO… | 0029 |
+| 30 | Commander, we've spotted the Nanocaust | 指挥官，我们已发现纳米浩劫 | Arcen.AIW2.External.NanocaustFactionDeepInfo::DoOnFirstSightingOfFacti… | 0033 |
+| 31 | Dark Spire Locus</color> spawning on  | 黑暗尖塔位点</color> 在生成 | Arcen.AIW2.External.DarkSpireFactionDeepInfo::TryToSpawnNewLocus | 04A6 |
+| 32 | Dark Spire Locus</color> spawning somewhere in the galaxy | 黑暗尖塔位点</color> 在银河系某处生成 | Arcen.AIW2.External.DarkSpireFactionDeepInfo::TryToSpawnNewLocus | 04D6 |
+| 33 | Dark Zenith</color> have joined the  | 黑暗泽尼斯</color> 已加入  | Arcen.AIW2.External.DarkZenithFactionDeepInfoRoot::JoinAlliesIfNecessa… | 011D |
+| 34 | Dyson Antagonizer spawning on   | 戴森激怒者在生成 | Arcen.AIW2.External.SphereFactionDeepInfo::SpawnAntagonizer | 0109 |
+| 35 | Dyson Antagonizer spawning somewhere in the galaxy | 戴森激怒者在银河系某处生成 | Arcen.AIW2.External.SphereFactionDeepInfo::SpawnAntagonizer | 012D |
+| 36 | Elderlings</color> have appeared on  | 长者</color> 已出现在  | Arcen.AIW2.External.ElderlingsFactionDeepInfo::JoinAlliesIfNecessary | 0268 |
+| 37 | Elderlings</color> have joined the  | 长者</color> 已加入  | Arcen.AIW2.External.ElderlingsFactionDeepInfo::JoinAlliesIfNecessary | 021D |
+| 38 | Instigator Base scanning is increasing AIP by  | 教唆者基地扫描使 AIP 增加  | Arcen.AIW2.External.InstigatorFactionDeepInfo::DoInstigatorEffect_AsPa… | 0333 |
+| 39 | Instigator Base</color> spawning on  | 教唆者基地</color> 在生成 | Arcen.AIW2.External.InstigatorFactionDeepInfo::SpawnInstigatorBase_Ret… | 00C9 |
+| 40 | Instigator Base</color> spawning somewhere in the galaxy | 教唆者基地</color> 在银河系某处生成 | Arcen.AIW2.External.InstigatorFactionDeepInfo::SpawnInstigatorBase_Ret… | 00F8 |
+| 41 | Macrophage</color> Telium spawned on  | 巨噬细胞</color> 泰利姆已在生成 | Arcen.AIW2.External.MacrophageFactionDeepInfoBase::SpawnTeliumOnPlanet | 00C3 |
+| 42 | My leige, your vassal  | 我的君主，你的附庸  | Arcen.AIW2.External.FireteamUtility::RemoveCompletedMissions | 0286 |
+| 43 | Sappers</color> have joined the  | 工兵</color> 已加入  | Arcen.AIW2.External.SappersFactionDeepInfo::JoinAlliesIfNecessary | 0207 |
+| 44 | Scourge</color> Nemesis is spawning in the galaxy! | 天灾</color> 复仇女神正在银河系中生成！ | Arcen.AIW2.External.ScourgeVassalFactionDeepInfo::HandleNemesisSpawnin… | 01AE |
+| 45 | Scourge</color> Subjugator has spawned in the galaxy! | 天灾</color> 征服者已在银河系中出现！ | Arcen.AIW2.External.ScourgeVassalFactionDeepInfo::HandleSubjugatorSpaw… | 0323 |
+| 46 | Templar</color> are launching a hacking response wave with <color=#ff0000> | 圣殿骑士</color> 正发动黑客反击波，派遣 <color=#ff0000> | Arcen.AIW2.External.TemplarFactionDeepInfo::ReactToHackingStep_AsPartO… | 01A0 |
+| 47 | Templar</color> are now defending a newly opened rift on  | 圣殿骑士</color> 正在防守一处新开启的裂隙，位于  | Arcen.AIW2.External.TemplarFactionDeepInfo::SpawnRift | 0203 |
+| 48 | The AI and Reapers are allying against you | AI 与收割者正结盟对抗你 | Arcen.AIW2.External.DysonSidekickFactionDeepInfo::HandleSpheres | 0256 |
+| 49 | Wormhole Invasion detected on  | 侦测到虫洞入侵，位于  | Arcen.AIW2.External.AISentinelsFactionDeepInfo::TryToSpendBudget_Wormh… | 022A |
+| 50 | Zenith Architrave</color> has conquered  | 天顶拱心石</color> 已占领  | Arcen.AIW2.External.ZenithArchitraveFactionDeepInfo::ProduceSpawners | 069B |
+| 51 | Zenith Architrave</color> has resumed its truce with you. | 天顶拱心石</color> 已恢复与你的休战。 | Arcen.AIW2.External.ZenithArchitraveFactionDeepInfo::HandleJournalEntr… | 0242 |
+| 52 | Zenith Miner</color> Golem has appeared on  | 天顶矿工</color> 魔像已出现在  | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::SpawnMinersIfNecessar… | 0298 |
+| 53 | Zenith Miner</color> Golem has appeared somewhere in the galaxy. In  | 天顶矿工</color> 魔像已在银河系某处出现。再过  | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::SpawnMinersIfNecessar… | 0232 |
+| 54 | Zenith Miner</color> has eaten  | 天顶矿工</color> 已吞噬  | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::DoMinerEffects | 00E7 |
+| 55 | Zenith Miner</color> has permanently slowed all ships on   | 天顶矿工</color> 已永久减速星球上的所有舰船 | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::DoMinerEffects | 018F |
+| 56 | Zenith Miner</color> has permanently sped up all ships on   | 天顶矿工</color> 已永久加速星球上的所有舰船 | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::DoMinerEffects | 02F1 |
+| 57 | Zenith Miner</color> has ravaged   | 天顶矿工</color> 蹂躏了  | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::DoMinerEffects | 0213 |
+| 58 | Zenith Miner</color> has unmoored  | 天顶矿工</color> 已使脱离 | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::DoMinerEffects | 0372 |
+| 59 | Zenith Miner</color> probe has appeared on  | 天顶矿工</color> 探测器已出现在  | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::SpawnProbe | 028F |
+| 60 | Zenith Miner</color> probe has appeared somewhere in the galaxy. In  | 天顶矿工</color> 探测器已在银河系某处出现。再过  | Arcen.AIW2.External.ZenithMinersFactionDeepInfo::SpawnProbe | 0228 |
+| 61 | a nearby planet | 一颗附近的星球 | Arcen.AIW2.External.SpireSidekickFactionDeepInfo::CreateSpireRelicTrai… | 0148 |
+| 62 | Lesser Pilgrim:  | 次级朝圣者：  | Arcen.AIW2.External.ApkalluFactionDeepInfo::HandlePilgrimsSim | 02D9 |
+| 63 |  are attacking friendly planet  |  正在攻击友方星球  | Arcen.AIW2.External.MarauderFactionDeepInfo::GenerateLogMessageForPlay… | 0130 |
+| 64 |  attacking  |  正在攻击  | Arcen.AIW2.External.MarauderFactionDeepInfo::GenerateLogMessageForPlay… | 01CC |
+| 65 |  attacking neutral planet  |  正在攻击中立星球  | Arcen.AIW2.External.MarauderFactionDeepInfo::GenerateLogMessageForPlay… | 0283 |
+| 66 | Dark Zenith Empire Overview | 暗天顶帝国概览 | Arcen.AIW2.External.DarkZenithFactionDeepInfoRoot::ShowEmpireOverviewP… | 0041 |
+| 67 | Commander, we've made first contact with a giant  | 指挥官，我们首次接触到一只巨型  | Arcen.AIW2.External.DevourerFactionDeepInfo::DoOnFirstSightingOfFactio… | 0029 |
+| 68 | Devourer Golem</color> on  | 吞噬者魔像</color> 位于  | Arcen.AIW2.External.DevourerFactionDeepInfo::DoOnFirstSightingOfFactio… | 0034 |
+| 69 | Insufficient  | 缺少  | Arcen.AIW2.External.GameCommand_BuildStronghold::Execute | 019D |
+| 70 | ; you need  | ；你需要  | Arcen.AIW2.External.GameCommand_BuildStronghold::Execute | 01AF |
+| 71 | Insufficient Lapis; you need  | 拉庇斯不足；你需要 | Arcen.AIW2.External.GameCommand_TransformApkalluFlagship::Execute | 0276 |
+| 72 | Not enough Cordomite for  | 科博米特不足，无法进行  | Arcen.AIW2.External.GameCommand_TransformScourgeStructure::DoScourgeCo… | 01B7 |
+| 73 |  upgrade |  次升级 | Arcen.AIW2.External.GameCommand_TransformScourgeStructure::DoScourgeCo… | 01C9 |
+| 74 | The planet is controlled by an enemy -- you can't place the  | 该星球由敌人控制——你无法在此放置  | Arcen.AIW2.External.GameCommand_BuildDuru::Execute | 012C |
+| 75 |  here! |  ！ | Arcen.AIW2.External.GameCommand_BuildDuru::Execute | 0137 |
+| 76 | You are at the galaxy cap for  | 已达  | Arcen.AIW2.External.GameCommand_BuildNecropolis::Execute | 0247 |
+| 77 | You can't Drill a planet with a Stronghold or Sphere. | 你不能在拥有要塞或球体的星球上钻探。 | Arcen.AIW2.External.GameCommand_BuildDrill::Execute | 017B |
+| 78 | You cannot already have a fortress on  | 你在此处已经有一座要塞，位于  | Arcen.AIW2.External.GameCommand_BuildScourgeStructure::Execute | 0222 |
+| 79 | You cannot already have a spawner on  | 你在此处已经有一座繁殖场，位于  | Arcen.AIW2.External.GameCommand_BuildScourgeStructure::Execute | 059E |
+| 80 | You cannot already have an armory on  | 你在此处已经有一座军械库，位于  | Arcen.AIW2.External.GameCommand_BuildScourgeStructure::Execute | 05CC |
+| 81 | You cannot already have a bestiary on  | 你在此处已经有一座兽栏，位于  | Arcen.AIW2.External.GameCommand_BuildScourgeStructure::Execute | 05FB |
+| 82 | You do not have enough Cordomite. | 你的科博米特不足。 | Arcen.AIW2.External.GameCommand_BuildScourgeStructure::Execute | 0631 |
+| 83 | You must have a <color=#a1ffa1>Zenith Stronghold</color> to build a Planetary Drill. You also can't Drill a planet with a Stronghold or Sphere. | 你必须拥有一座<color=#a1ffa1>天顶要塞</color>才能建造行星钻机。你也不能在拥有要塞或球体的星球上钻探。 | Arcen.AIW2.External.GameCommand_BuildDrill::Execute | 0164 |
+| 84 | A Nadir Base has spawned in the galaxy | 一座天底基地已在银河系中生成。 | Arcen.AIW2.External.NadirManager::TickDarkZenithSidekickDirector | 0282 |
+| 85 | A new Orichalcum Planetoid is appearing on  | 一颗新的奥利哈钢小行星正在  | Arcen.AIW2.External.ReapersFactionDeepInfo::HandlePlanetoids | 00EA |
+| 86 | The AI is now drilling the Orichalcum Planetoid on  | AI 正在钻探  | Arcen.AIW2.External.ReapersFactionDeepInfo::SpawnAIPlanetoidDrills | 0127 |
+| 87 | The Anti-Dark Spire Coalition has succeeded in blowing up a Vengeance Generator on  | 反黑暗尖塔联盟已成功炸毁了位于  | Arcen.AIW2.External.SplinteringSpireFactionDeepInfo::DarkSpireInteract… | 021C |
+| 88 | . Derelict Dark Spire shards have broken off onto neighboring systems. The Dark Spire are responding harshly. | 。废弃的黑暗尖塔碎片已散落到邻近星系。黑暗尖塔正在做出严厉回应。 | Arcen.AIW2.External.SplinteringSpireFactionDeepInfo::DarkSpireInteract… | 022C |
+| 89 | The Chrysalis on  | 位于  | Arcen.AIW2.External.ReapersFactionDeepInfo::HandleChrysalises | 01E9 |
+| 90 |  has destabilized due to lack of orichalcum, and collapses. |  的茧因缺乏奥利哈钢而失稳，已崩溃。 | Arcen.AIW2.External.ReapersFactionDeepInfo::HandleChrysalises | 01FA |
+| 91 |  has hatched! |  的茧已孵化！ | Arcen.AIW2.External.ReapersFactionDeepInfo::HandleChrysalises | 0246 |
+| 92 | The general mark level of <color=# | <color=# | Arcen.AIW2.External.AISentinelsFactionDeepInfo::CheckForIncreasingGene… | 00F2 |
+| 93 | The Malware</color> are fighting back in the Apsu! They have sent reinforcements to resist your Dive on  | 恶意软件</color> 正在阿普苏反扑！它们已派遣增援，在  | Arcen.AIW2.External.MalwareFactionDeepInfo::HandleBreachWaves | 0121 |
+| 94 | The Renegade Spire</color> have invaded  | 叛军尖塔</color> 已入侵  | Arcen.AIW2.External.RenegadeSpireFactionDeepInfo::HandleInvasionInProg… | 009D |
+| 95 |  and raised a new Fracture there. | ，并在那里竖起一道新裂隙。 | Arcen.AIW2.External.RenegadeSpireFactionDeepInfo::HandleInvasionInProg… | 00A8 |
+| 96 | The Renegade Spire</color> have raised a Shard Reliquary on  | 叛军尖塔</color> 已在  | Arcen.AIW2.External.RenegadeSpireFactionDeepInfo::HandleReliquarySim | 017C |
+| 97 | . Fractures will produce ships more quickly while it lives. Human Empires can hack it to steal a Renegade ship line. |  竖起一座碎片圣物。在它存续期间，裂隙生产舰船的速度更快。人类帝国可入侵它以夺取一条叛军舰船线。 | Arcen.AIW2.External.RenegadeSpireFactionDeepInfo::HandleReliquarySim | 0187 |
+| 98 | The Templar</color> have established a foothold on  | 圣殿骑士</color> 已在  | Arcen.AIW2.External.TemplarFactionDeepInfo::JoinAlliesIfNecessary | 012A |
+
+### 外部可视化 AIWarExternalVisualizationCode（DLLBin + IL 补丁）
+
+本次新增/改写译文 **11** 条（来源：manual_zh.AIWarExternalVisualizationCode.tsv）。
+
+| # | 原文 | 译文 | 类型::方法 | IL 偏移 |
+|---|---|---|---|---|
+| 1 |  are immobile |  个单位无法移动 | Arcen.AIW2.ExternalVisualization.PlanetViewSelector::HandleMouseEvent_… | 08F7 |
+| 2 |  are station-keepers |  个驻防单位 | Arcen.AIW2.ExternalVisualization.PlanetViewSelector::HandleMouseEvent_… | 092E |
+| 3 |  are loading into a transport |  个正在登上运输舰 | Arcen.AIW2.ExternalVisualization.PlanetViewSelector::HandleMouseEvent_… | 0965 |
+| 4 | Builders present here cannot do the work because:  | 此处的建造单位无法执行建造，原因： | Arcen.AIW2.ExternalVisualization.PlanetViewSelector::HandleMouseEvent_… | 0280 |
+| 5 | No builders available here, or all of the builders are crippled or nonfunctional for some other reason! | 此处没有可用的建造单位，或所有建造单位均已瘫痪、因其他原因无法工作！ | Arcen.AIW2.ExternalVisualization.PlanetViewSelector::HandleMouseEvent_… | 0149 |
+| 6 | \nRemaining Orichalcum:  | \n剩余奥利哈钢： | Arcen.AIW2.ExternalVisualization.GalaxyMapDisplayMode_CuendillarAmount… | 000B |
+| 7 |  was settled out of desperation.  We now have an entire galaxy in which humans can grow and learn in peace.\n\n |  是出于绝望才定居的。如今人类已拥有一整个可以和平成长与求知的银河。\n\n | Arcen.AIW2.ExternalVisualization.BattlefieldVisualSingleton::RunUpdate | 068A |
+| 8 |  becomes a pilgrimage location for future Spire, Zenith, Templar and Neinzul to visit and remember the struggle that forged your coalition into iron.\… |  将成为未来尖塔族、赞尼西族、圣殿骑士与尼因祖尔族前来朝圣、铭记铸就你联盟之斗争的地方。\n\n你的  | Arcen.AIW2.ExternalVisualization.BattlefieldVisualSingleton::RunUpdate | 06D7 |
+| 9 |  is transformed into a vast essence harvesting facility, powering your empire.\n\nYour  |  被改造成一座巨型精华采集设施，为你的帝国供给能量。\n\n你的  | Arcen.AIW2.ExternalVisualization.BattlefieldVisualSingleton::RunUpdate | 0717 |
+| 10 |  is the new home of your flourishing people; Terran and Skarrith united in peace.\n\nYour  |  是你繁荣人民的新家园；人类与基尔拉提人和平团结在一起。\n\n你的  | Arcen.AIW2.ExternalVisualization.BattlefieldVisualSingleton::RunUpdate | 0757 |
+| 11 |  fleet was instrumental in your victory. |  舰队对你的胜利起到了关键作用。 | Arcen.AIW2.ExternalVisualization.BattlefieldVisualSingleton::RunUpdate | 07D6 |
+
+## 四、确认不翻（按类别）
+
+1. **编译期/运行时标识**：`Type.GetType` 的完全限定类型名与程序集片段、`AccessTools.Method` 目标、`nameof`、枚举与字段名（`albedo`、`armor`、`difficulty`……）、InternalName / XML 键 / 存档与元字段名、日志源名（`OptionDisplay`）。
+2. **调试与追踪通道**：`ArcenDebugLog`、`LOG.Err`、`tracingBuffer.Add`、`LogSingleLine`、网络序列化管道（SendMessage/Serialize/Write*/Read*）、`DumpWindowInfo`、正则与格式串（`{0}` 日志模板）。
+3. **拼接碎片的非文案部分**：纯连接词、单位/计数字面量、颜色码与富文本标签本身。
+4. **名称池与专名默认值**：`The Lamassu` 这类 `GetName() ?? 默认值` 兜底串、随机名池条目（已由 XML 侧专名表维护）。
+5. **安全闸强制保留**：`tools\ilpatch\dll_key_strings.txt` + `xml_key_strings.txt` 命中的比较键（本轮补入 `NO`/`YES`/`yes`——`Text::IsTag` 的 nullToMatch 比较键、Pluralize.NET 不规则词典键），以及 `OK`/`Ok`（可能被当作状态值比较，保留英文待证）。
+
+## 五、存疑未定（3,494 条，均未落译文）
+
+- **ArcenAIW2Core 35 条**：S2 类连接词/成分词 13 条（` and `、` from ` 之类，翻后语序会断）、S3 兜底资源名 2 条、其余为骨架曾缺失的短称号碎片（` Cmd`、` Drones`、` Hacking` 等，已在 `full.json` 骨架中恢复并确认无需新译）。
+- **ArcenUniversal 4 条**：`OK`/`Ok` 两个比较值位。
+- **AIWarExternalCode 3,020 条**：UI 桶 1,571（句子/碎片 1,375、无空格单词 180、失败异常串 16）、MAYBE 723、DEBUG 647、IDENT 19、SKIP 60。主因是依赖相邻 `ldstr` 的拼接碎片（缺整句骨架证据）、无空格单词无法证明是显示名还是查找键、以及无既定 TM 的阵营专名（Eanna / Kalu / Apostate / Alkahest 等）。
+- **AIWarExternalDeepProcessingCode 429 条**：规划/寻路/播种方法里的英文碎片与驼峰标识，源码分叉与当前 IL 都定位不到明确 sink。
+- **AIWarExternalVisualizationCode 6 条**：5 条结局旁白分支专名、1 条派遣提示语序。
+
+## 六、术语与口径统一
+
+- `OptionDisplayPatch` 源码值改为与主 TM 一致：`Hacks→入侵行动`、`Failed Hacks→失败的入侵行动`、`Science→科技`、`Hacking→入侵`、`Allies→盟友`、`Hacking points spent against this faction: →已对该派系投入的入侵点数：`。`Warden` 未动（TM 内并存"守卫舰队/守望者火力基地"，口径不唯一）。
+- Zenitih 派专名按音译落地并与 TM 对齐：`Scourge→天灾/天灾军团`、`Renegade→叛军`、`Allied Scourge→盟友天灾`、`Lapis→拉庇斯`、`Ichor→伊科尔`、`Naphtha→纳夫塔`、`Eanna→埃安纳`、`Temen→特门`、`Ziggurat→金字形神塔`、`Pilgrim→朝圣者`、`Apkallu→阿普卡鲁`、`depot→站点`。
+
+## 七、编译、部署与验证
+
+| 产物 | 规模 | SHA256 前 12 位 | 部署副本 |
+|---|---|---|---|
+| PatchedAssemblies\ArcenAIW2Core.dll | 1,961,984 B | A549D3886D04 | SAME |
+| PatchedAssemblies\ArcenUniversal.dll | 1,207,808 B | FDDC2A6C5134 | SAME |
+| PatchedAssemblies\ArcenAIW2Visualization.dll | 176,640 B | C33B8CEAB33B | SAME |
+| DLLBin\AIWarExternalCode.dll | 4,200,960 B | D8A5CDACEE4F | SAME |
+| DLLBin\AIWarExternalDeepProcessingCode.dll | 2,028,544 B | 5CCF0AE8E88E | SAME |
+| DLLBin\AIWarExternalVisualizationCode.dll | 310,272 B | EA61077C621F | SAME |
+| DLLBin\OptionDisplayPatch.dll | 29,696 B | 7EC4445E476C | SAME（两处部署目录一致） |
+
+- `verify_patch.py`：Core 794 applied / Universal 162 / Visualization 13，均 0 pending、0 missing。
+- IL 补丁 `dropped=0`（Core 原始 ldstr 11,914 / Universal 5,741 / Visualization 616 / ExternalCode 39,301 / DeepProcessing 13,493 / ExternalVisualization 1,251）。
+- 部署：`deploy.ps1 -Force -IncludeExternalDlls`，809 个 XML 校验失败 0；备份 `_backup\game_20261203_095529.zip`。
+- 修正的历史残留：`GameData\ModdableLogicDLLs\OptionDisplayPatch.dll` 原为 9,216 B 旧构建（5A8EE901F86B），现已与 `DLLBin` 一致（29,696 B / 7EC4445E476C）。
+
+## 八、遗留与后续
+
+1. **待启动游戏实测**：退出游戏后立刻执行 `python tools\check_run.py` 查 `PlayerData\ArcenDebugLog.txt`（每次启动截断，关键字 `Could not find 'X'`、`XmlException`、`Exception`）。
+2. **`GameData\ModdableLogicDLLs\ArcenAIW2Visualization.dll`**（165,376 B / 2026-07-18）是 `deploy.ps1` 一直在往里复制的旧版未汉化副本；当前游戏 `Managed` 为 177,664 B（1BCF51B44427），实际渲染走 `PatchedAssemblies` + AssemblyRedirector，故未见异常，属既有行为，本轮未改动。
+3. **3,494 条存疑**：需要的是"拼接骨架证据"而非猜译，建议按 DLL 单独开工单，配合运行时截图/日志定位 sink 后再补。
+4. 阵营专名（Eanna / Kalu / Apostate / Alkahest / Ichor 等）TM 未覆盖，本轮按音译先落地，若要官方口径需另行拍板。

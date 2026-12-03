@@ -16,6 +16,21 @@ XML_KEY_FILE = os.path.join(HERE, "tools/ilpatch", "xml_key_strings.txt")
 with open(SKELETON, "r", encoding="utf-8") as f:
     skeleton = json.load(f)
 
+# 骨架扩容：`ilpatch extract` 有 LooksTranslatable 过滤（Trim 后长度<3、无空格/标点的短串
+# 会被剔除），所以 " Cmd"、" City"、" Guard" 这类"看起来像代码、其实是舰队称号后缀"的
+# 碎片永远进不了骨架，也就永远注入不了译文（2026-07-16 的 " Cmd"→" 中枢" 就是这样丢的）。
+# 这里用 .full.json（dump-ldstr 从游戏原始 DLL 抽的全量字面量）做超集补齐。
+FULL_FILE = os.path.join(HERE, "tools/ilpatch", f"{DLL}.full.json")
+if os.path.exists(FULL_FILE):
+    with open(FULL_FILE, "r", encoding="utf-8") as f:
+        full = json.load(f)
+    added = 0
+    for k in (full if isinstance(full, list) else full.keys()):
+        if k not in skeleton:
+            skeleton[k] = ""
+            added += 1
+    print(f"[{DLL}] 骨架扩容：.full.json 补入 {added} 条 extract 过滤掉的短字面量")
+
 # Extract translations from all part files
 part_files = sorted(glob.glob(os.path.join(HERE, "tools/ilpatch", f"{DLL}.part*.json")))
 translations = {}
@@ -42,6 +57,19 @@ for key, val in translations.items():
         injected += 1
     else:
         print("Warning: key not found in skeleton: " + repr(key[:60]))
+
+# 承接上一版 merged.json 的译文：部分历史译文当年是直接写进 merged.json 的，
+# 分片里没有对应行；骨架扩容后如果只靠分片，这些译文会被清成空值。
+CARRY = 0
+if os.path.exists(OUTPUT):
+    with open(OUTPUT, "r", encoding="utf-8") as f:
+        prev = json.load(f)
+    for k, v in prev.items():
+        if k in skeleton and isinstance(v, str) and v.strip() and not str(skeleton[k]).strip():
+            skeleton[k] = v
+            CARRY += 1
+    if CARRY:
+        print(f"[{DLL}] 承接上一版译文 {CARRY} 条（防止骨架变化丢译）")
 
 # 安全闸：分片里有译文却一条都对不上骨架，说明骨架过期了。
 # 此时若继续写盘，merged.json 会被清成一堆空值（翻译全丢），必须中止。

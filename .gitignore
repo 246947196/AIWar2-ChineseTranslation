@@ -63,3 +63,7 @@ tools/ilpatch/_dump.json
 tools/batches/*.txt
 # 临时提交信息文件
 msg.txt
+
+# DLL 审计的中间 dump（可随时用 tools/dump_literals_ctx.ps1 重新生成）
+audit/_dump/
+audit/workers/*.tsv.proposed

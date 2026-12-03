@@ -944,3 +944,6 @@ zigrepick
 zmhere
 ~1 Hour
 ~30 Minutes
+NO
+YES
+yes

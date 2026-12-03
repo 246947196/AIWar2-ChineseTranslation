@@ -245,8 +245,8 @@ namespace OptionDisplayPatch
                 { "Starting", "起始" },
                 { "Kills", "击杀" },
                 { "Captures", "占领" },
-                { "Hacks", "黑客行动" },
-                { "Failed Hacks", "失败的黑客行动" },
+                { "Hacks", "入侵行动" },
+                { "Failed Hacks", "失败的入侵行动" },
                 { "Claims", "宣称" },
                 { "Drilling", "钻探" },
                 { "Risk Analyzers", "风险分析器" },
@@ -445,7 +445,7 @@ namespace OptionDisplayPatch
                 { "Economy", "经济" },
                 { "Defense", "防御" },
                 { "Logistics", "后勤" },
-                { "Science", "科学" },
+                { "Science", "科技" },
                 { "Production", "生产" },
                 { "Support", "支援" },
                 { "Command", "指挥" },
@@ -495,8 +495,8 @@ namespace OptionDisplayPatch
                 switch ((string)instruction.operand)
                 {
                     case "Metal": instruction.operand = "金属"; break;
-                    case "Science": instruction.operand = "科学"; break;
-                    case "Hacking": instruction.operand = "黑客"; break;
+                    case "Science": instruction.operand = "科技"; break;
+                    case "Hacking": instruction.operand = "入侵"; break;
                     case "Energy": instruction.operand = "能量"; break;
                     case "Argon Fuel": instruction.operand = "氩燃料"; break;
                     case "Radon Fuel": instruction.operand = "氡燃料"; break;
@@ -537,7 +537,7 @@ namespace OptionDisplayPatch
                 { "Bonus", "加成" },
                 { "Reduced", "减免" },
                 { "Overkill", "过量伤害" },
-                { "Allies", "友军" },
+                { "Allies", "盟友" },
                 { "Vs ships", "对舰船" },
                 { "Shield %", "护盾 %" },
                 { "Drawn", "吸引" },
@@ -694,7 +694,7 @@ namespace OptionDisplayPatch
             if (string.IsNullOrEmpty(__result)) return;
             __result = __result
                 .Replace("AI response level for ", "AI 反应等级：")
-                .Replace("Hacking points spent against this faction: ", "已对该派系投入的黑客点数：");
+                .Replace("Hacking points spent against this faction: ", "已对该派系投入的入侵点数：");
         }
 
         private static void LoadNames()
