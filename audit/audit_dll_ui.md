@@ -741,3 +741,19 @@
 4. 无敌护盾句里 `protectorStringMax` 由数据提供，若其为英文单复数（如 `Guardian(s)`），仍会显英文——属 XML/数据层。
 5. `If the last N in the Galaxy` 句里的 `N` 由 `AddNumber` 输出，若数值带千分位或图标，读作"最后 1,024 个"仍通顺，但无法在拼句阶段验证。
 6. `1 of N ship lines` 仅在 `Squad.IsFakeEntity` 分支出现；`available`（numChoices==0）走另一条 `available` 字面量，未在本轮口径内。
+
+### 8. 能量提示补充（截图反馈，2026-12-03 20:56）
+
+用户提供能量面板 tooltip 截图，确认 `ArcenExternalUIUtilities::GetEnergyTooltip` 仍有 4 条英文；前三段与已有译文键存在换行数/上下文不匹配，未命中。
+
+| 原文 | 译文 | 说明 |
+|---|---|---|
+| `\n<b>Top consumers:</b>\n` | `\n<b>主要消耗者：</b>\n` | 保留 `<b>` 与换行 |
+| `\nGoing below ` | `\n能量低于 ` | 精确一行前缀；旧字典里是 `\n\nGoing below`，未命中 |
+| ` seconds to come back online.` | ` 秒后才能重新上线。` | 保留前导空格 |
+| `\n\n<size=80%><color=#999999>Left click: Show detailed breakdown\nRight click: Show text breakdown</color></size>` | `\n\n<size=80%><color=#999999>左键：显示详细分类\n右键：显示文字明细</color></size>` | 保留颜色/字号标签 |
+
+- `manual_zh.AIWarExternalCode.tsv` 374 → 378；`verify_audit_entries --asm AIWarExternalCode` 378 条 / 错误 0 / 警告 0 / 占位符 0 / 译法冲突 0。
+- `patch_external_dlls.py` 重打：`AIWarExternalCode` replaced 9,854 / skipped 29,447 / dropped 0，含中文 ldstr 5,632 / 18,840；`DLLBin` 与 `GameData\ModdableLogicDLLs` 两处均为 4,199,424 B / `B99988098B24`。
+- 已部署；游戏当时先运行导致 `winhttp.dll` 被锁，退出后重新部署成功；部署后游戏进程已关闭。
+

@@ -372,3 +372,7 @@ s when it strikes a target that uses less than 	秒；击中能量消耗低于 �
  From Adjacency To Player World)	 与玩家世界相邻加成)
 \nHumans Last Owned This Planet: 	\n人类最后占领此行星： 
  seconds)	 秒)
+\n<b>Top consumers:</b>\n	\n<b>主要消耗者：</b>\n
+\nGoing below 	\n能量低于 
+ seconds to come back online.	 秒后才能重新上线。
+\n\n<size=80%><color=#999999>Left click: Show detailed breakdown\nRight click: Show text breakdown</color></size>	\n\n<size=80%><color=#999999>左键：显示详细分类\n右键：显示文字明细</color></size>
