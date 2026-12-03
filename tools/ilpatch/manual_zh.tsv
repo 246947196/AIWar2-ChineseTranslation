@@ -361,3 +361,11 @@ x</color> extra damage to this ship	倍</color>额外伤害对本舰
 <size=60%>Expansion:</size> 	<size=60%>扩展包：</size> 
 Mod: 	模组：
 DLC Expansion: 	扩展包：
+\n\n<b><u>Current AIP</u></b>	\n\n<b><u>当前 AIP</u></b>
+\n<b>Total AIP earned: <color=#ff0000>	\n<b>已获得 AIP 总量：<color=#ff0000>
+\n<b>AIP Reduction: <color=#ffbca1>	\n<b>AIP 减少量：<color=#ffbca1>
+\n<b>AIP Floor: <color=#ff422e>	\n<b>AIP 下限：<color=#ff422e>
+\n<b>AIP Never Reduces Below: <color=#f97331>	\n<b>AIP 永不低于：<color=#f97331>
+\n\nNo matter the AIP Floor, no reduction will happen that would cause AIP to shrink below the <color=#f97331>AIP Never Reduces Below</color> amount above, or shrink while it is already below that amount.	\n\n无论 AIP 下限是多少，减少都不会让 AIP 低于上方的 <color=#f97331>AIP 永不低于</color> 数值，也不会在已经低于该数值时继续减少。
+\n\n<b><u>AI Mark Levels</u></b>	\n\n<b><u>AI 等级</u></b>
+\n\n<b>Current Mark Level For 	\n\n<b>当前等级：
