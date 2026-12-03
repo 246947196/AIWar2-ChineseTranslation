@@ -760,7 +760,7 @@
 
 **依据**：用户 7 张实机截图（舰队战史空态、侧栏热键 tooltip、防御升级 tooltip、科技升级 tooltip、舰队管理面板、趋势行、威胁面板整窗）。逐图核对当前 DLL 的实际字面量后确认，剩余英文分三类来源：整句/碎片字面量（补字典即可）、运行时拼接（只能方法级改写）、数据/属性提供的显示名（只能改显示层读取口）。
 
-**A. 字典新增（`manual_zh.AIWarExternalCode.tsv`，374 → 393 行，本批写入 14 条；另有 5 条目标此前已在字典中）**
+**A. 字典新增（`manual_zh.AIWarExternalCode.tsv`，374 → 394 行，本批写入 15 条；另有 5 条目标此前已在字典中）**
 
 | 方法 | 原文 → 译文 |
 |---|---|
@@ -784,6 +784,7 @@ Total strength decrease of all ` → `
 | `tSectionHeader::GetTextToShowFromVolatile` | `<b>Visible, by Planet</b>` → `<b>按星球查看可见威胁</b>`；`  <size=85%>(click a planet to go there)</size>` → `  <size=85%>（点击星球即可前往）</size>` |
 | `tRowLabel` / `tNoVisibleThreat` / `tIntelLore` | `<i>Not visible</i>` → `<i>不可见</i>`；`None visible.` → `没有可见威胁。`；情报说明长句 → 中文长句（保留 `<i>` 斜体标签） |
 | `ThreatUISnapshot::AddTrend`、`EnergyUISnapshot::AddTrend` | `● steady` → `● 稳定` |
+| `Window_ThreatPopout/tHeaderText::GetTextToShowFromVolatile` | `<b>Threat</b>` → `<b>威胁</b>`（威胁面板顶部标题） |
 
 **B. 显示层补丁（`OptionDisplayPatch`）**
 
@@ -796,15 +797,15 @@ Total strength decrease of all ` → `
 
 **C. 验证（静态，未开游戏）**
 
-- `patch_external_dlls.py`：Ext `replaced=9881 skipped=29420 dropped=0`，含中文 ldstr 5,646 / 18,839；安全闸 3 条比较键保留英文（`damage`/`Enabled`/`Disabled` 等）。
-- 打补丁后 DLL 抽查（`ilpatch inspect`）：`This fleet hasn't fought`、`How to read a line`、`CC impact`、`for fleet metrics`、`Threat in the galaxy`、`None visible`、`By tapping into AI`、`Total strength increase` 全部 0 命中；`本舰队尚未`、`怎样看一条舰船线`（该条此前已在字典）等中文命中。
+- `patch_external_dlls.py`：Ext `replaced=9882 skipped=29419 dropped=0`，含中文 ldstr 5,647 / 18,839；安全闸 3 条比较键保留英文（`damage`/`Enabled`/`Disabled` 等）。
+- 打补丁后 DLL 抽查（`ilpatch inspect`）：`This fleet hasn't fought`、`How to read a line`、`CC impact`、`for fleet metrics`、`Threat in the galaxy`、`None visible`、`By tapping into AI`、`<b>Threat</b>`、`Total strength increase` 全部 0 命中；`本舰队尚未`、`<b>威胁</b>` 等中文命中。
 - 插件字面量抽查：`，持续 `、`分钟`、`AIP 削减`、`● 稳定`、`无` 均在 `OptionDisplayPatch.dll` 内。
-- 产物：`AIWarExternalCode.dll` 4,199,424 B / **42383DCD46CC**（`DLLBin` 与 `GameData\ModdableLogicDLLs` 两处一致）；`OptionDisplayPatch.dll` **38,400 B / 04CC374B720B**（`DLLBin`、`GameData\ModdableLogicDLLs`、`BepInEx\plugins\ChineseTranslation` 三处一致）；Deep / Viz 未重打。
-- `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\game_20261203_211604.zip`。未启动游戏（按用户要求）。
+- 产物：`AIWarExternalCode.dll` 4,198,400 B / **EF76D92325C3**（`DLLBin` 与 `GameData\ModdableLogicDLLs` 两处一致）；`OptionDisplayPatch.dll` **38,400 B / 04CC374B720B**（`DLLBin`、`GameData\ModdableLogicDLLs`、`BepInEx\plugins\ChineseTranslation` 三处一致）；Deep / Viz 未重打。
+- `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\game_20261203_212407.zip`。未启动游戏（按用户要求）。
 
-**D. 仍存疑（本轮未解决或无法静态确证）**
+**D. 已解决补充与仍存疑**
 
-1. **威胁面板标题 `Threat`**：`Window_ThreatPopout.cs` 内没有任何标题字面量，标题来自窗口注册/数据侧，本轮未定位到唯一来源；可能随 `ColumnShortLabel` 一并变化（弹窗标题常复用按钮文本），需游戏内复验。
+1. **威胁面板顶部标题 `Threat`（已解决）**：实际就在 `Window_ThreatPopout/tHeaderText::GetTextToShowFromVolatile`，字面量为 `<b>Threat</b>`；已补 `<b>威胁</b>`。此前误判为窗口注册/数据侧。
 2. **跨碎片无法安全覆盖**：`Threat in the galaxy: <数值>`、`Not Threat: <数值>` 的数值段由 `AddNumber` 输出，前缀已改，但若某分支把数字带到单位后缀仍是英文（如 `0.94 Threat`）不在本轮口径；`X out of Y present`、`1 of N ship lines` 的数字位置已在上一轮处理，仍属"拼接可读但非整句"。
 3. **资源名不止 Science**：`ArcenExternalUIUtilities` 里还有 `Metal`/`Energy`/`Strength`/`Hacking`/`AIP`/`Threat`/`Argon` 等同构显示名，本轮只改 `Science` 与 `AIPReduction`（截图所见）；其余按同一机制可扩，但会牵动更多界面，未一次性放开。
 4. **舰队指标表其它英文未在截图范围**：`Ships lost to enemy type:`、`No enemy engagement data…`、`Open the fleet's management window…`、CC 种类 `paralysis`/`engine stun`/`reload slow`/`tractor`/`phase`/`knockback`/`weaken aura`、`Hold fire:`/`Firing:`/`%idle`/`%hold-fire`/`%disabled` 等仍是英文，需用户再截图确认优先级。
