@@ -1,4 +1,3 @@
-# AIWarExternalCode 人工译文（本次审计产出；主控合并到 manual_zh.tsv）
 \tNeeds: 	\t需求： 
 \tTotal:  	\t总计：  
 \n\n<b><color=#ffc87a>Random Galaxy Type</color></b>\nPick a random galaxy type.	\n\n<b><color=#ffc87a>随机星系类型</color></b>\n随机选择一种星系类型。
@@ -316,3 +315,60 @@ Spawned lost: 	生成后损失：
 Templar Rift	圣殿骑士裂隙
 Warden Fleet	守卫舰队
 Zombified: 	亡灵化： 
+Exo/Raid Engine: Spawns waves and exo strikes	星系外/突袭引擎：生成波次与星系外打击
+Exo-Raid Engine:	星系外-突袭引擎：
+Exo Engine:	星系外引擎：
+Raid Engine:	突袭引擎：
+Recon	侦察
+: Watches all planets within 	: 监视 
+ original speed.	 原始速度。
+Electrotoxic	电毒
+Hardened	硬化
+Attritioner	消耗器
+Harmonic	和谐
+If none remain in the 	若在 
+Galaxy 	银河 
+If the last 	若最后 
+are destroyed 	被摧毁时， 
+Hackable	可入侵
+1 of 	1/
+Phase-Warp	相位跃迁
+ after creation.	 生成之后。
+When controlled by a 	当由 
+Incoming Damage Expected: 	预计来袭伤害： 
+ (Death Is Expected)	 （预期死亡）
+Incoming Shots: 	来袭射击： 
+Apostate Bodyguard(s)	背教者护卫（多艘）
+: Deals 	: 造成 
+Cloaking	隐形
+ This is the centerpiece of 	 本舰为 
+Part of an Exostrike against 	隶属于星系外打击，进攻 
+ Lasts Until Dist:</color> 	 持续至距离：</color> 
+Construct Fleet	舰队建造
+Construction	协助建造
+Factory Construction	协助工厂建造
+Claim Neutrals	认领中立单位
+Rebuild Remains	重建残骸
+ for the first 5 seconds after going through a wormhole or spawning  	 在通过虫洞或生成后的最初 5 秒内  
+ hops.  	 跳。  
+ hop.  	 跳。  
+The number of turrets and other defensive options added by 	由 所增加的炮塔及其他防御设施数量 
+This ship will leave the threatfleet and join the Hunters after 	本舰将在 
+Decollision Detour To: 	去碰撞绕行目标： 
+Drags an enemy into the Apsu for 	将敌人拉入阿普苏，持续 
+s when it strikes the hull of a target with no personal shields left that uses less than 	秒；击中已无个人护盾、能量消耗低于 的目标船体时 
+s when it strikes a target that uses less than 	秒；击中能量消耗低于 的目标时 
+ out of 	 / 
+ required	 所需
+ present	 在场
+ AIP</color>.  	 AIP</color>。  
+ against 	 对抗 
+: players	: 玩家
+ away from this ship	 距离本舰
+: We will see current data unless the AI reconquers this planet. 	：除非 AI 重新占领这颗行星，否则我们将看到最新数据。 
+\nCapturing cost: 	\n占领成本： 
+ AIP</b>.	 AIP</b>。
+%.</size>	%。</size>
+ From Adjacency To Player World)	 与玩家世界相邻加成)
+\nHumans Last Owned This Planet: 	\n人类最后占领此行星： 
+ seconds)	 秒)

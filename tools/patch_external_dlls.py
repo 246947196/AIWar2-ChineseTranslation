@@ -132,6 +132,13 @@ def main():
                 line = line.rstrip('\n')
                 if line and not line.startswith('#'):
                     protected.add(line)
+        # 显示专用白名单：与 XML 属性值同名、但在 DLL 内只用于显示的字面量
+        allow_file = os.path.join(DICT_DIR, 'display_only_allow.txt')
+        if os.path.exists(allow_file):
+            for line in open(allow_file, encoding='utf-8'):
+                line = line.rstrip('\n')
+                if line and not line.startswith('#'):
+                    protected.discard(line)
         if protected:
             d = json.load(open(dct, encoding='utf-8'))
             removed = [k for k in protected if k in d and d[k].strip()]

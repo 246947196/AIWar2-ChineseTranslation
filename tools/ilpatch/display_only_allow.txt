@@ -1,0 +1,11 @@
+# 显示专用白名单：这些字面量虽然出现在 key_strings.txt（XML 属性值同名），
+# 但在外部代码 DLL 内逐处核查确认只用于显示（Ext 内无 ==/Equals/switch 比较；
+# 百科过滤器 switch 比较的是 XML 里的 FilterStyle.InternalName，与被补 DLL 无关）。
+# 打补丁时允许替换，不打回英文。
+Cloaking
+Recon
+Hackable
+Hardened
+Attritioner
+Harmonic
+Electrotoxic

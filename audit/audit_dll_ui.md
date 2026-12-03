@@ -1,6 +1,6 @@
 # AI War 2 汉化 · DLL 隐藏英文字段审计清单
 
-审计对象：`D:\Steam\steamapps\common\AI War 2\AIWar2_ChineseTranslation`（当前文档对应 commit `7551721`；审计基线 `28bd798`，增量已见第九节）。
+审计对象：`D:\Steam\steamapps\common\AI War 2\AIWar2_ChineseTranslation`（审计基线 `28bd798`；增量见第九节（`7551721`）与第十节（单位 tooltip 轮））。
 口径：只处理**会长到玩家眼前**的 IL 字面量与 BepInEx 显示补丁文本；XML 键、序列化键、控制绑定、调试日志、名称查表键一律不碰。
 方法：每帧一条 `ldstr` 上下文（`tools\dump_literals_ctx.ps1`，dnlib 导出 asm/类型::方法/IL偏移/字面量）→ 按方法名与字面量形状分桶（`tools\audit_dll_literals.py`：UI / MAYBE / DEBUG / IDENT / SKIP）→ 六路并行人工判定 → `tools\verify_audit_entries.py` 四道机检（原文在 DLL ldstr 池、未命中安全闸、占位符数量一致、跨文件译法不冲突）。
 
@@ -11,7 +11,7 @@
 | ArcenAIW2Core | 6,239 | 10 | — | 6,194 | 35 |
 | ArcenUniversal | 3,184 | 3 | — | 3,177 | 4 |
 | ArcenAIW2Visualization | 527 | 0 | — | 527 | 0 |
-| AIWarExternalCode | 13,582 | 317 | — | 10,245 | 3,020 |
+| AIWarExternalCode | 13,582 | 374 | — | 10,245 | 3,020 |
 | AIWarExternalDeepProcessingCode | 7,382 | 98 | — | 6,855 | 429 |
 | AIWarExternalVisualizationCode | 756 | 11 | — | 739 | 6 |
 | OptionDisplayPatch | 211 | 0（另有 1 处显示层补丁，见第九节） | 148 | 63 | 0 |
@@ -19,7 +19,7 @@
 | GalaxySettingDisplayPatch | 4 | 0 | — | 4 | 0 |
 | WorldTMPFontPatch | 94 | 0 | — | 94 | 0 |
 | ArcenUIAssetRedirect | 7 | 0 | — | 7 | 0 |
-| **合计** | **32,003** | **439** | **148** | **27,922** | **3,494** |
+| **合计** | **32,003** | **496** | **148** | **27,922** | **3,494** |
 
 `本次新增/改写译文` 全部已落进对应 DLL（`verify_audit_entries.py` 错误 0、警告 0、占位符不一致 0、译法冲突 0）。
 
@@ -72,7 +72,7 @@
 
 ### 外部代码 AIWarExternalCode（DLLBin + IL 补丁）
 
-本次新增/改写译文 **317** 条（来源：manual_zh.AIWarExternalCode.tsv）。
+本次新增/改写译文 **374** 条（来源：manual_zh.AIWarExternalCode.tsv）。
 
 | # | 原文 | 译文 | 类型::方法 | IL 偏移 |
 |---|---|---|---|---|
@@ -393,6 +393,63 @@
 | 315 | Templar Rift | 圣殿骑士裂隙 | Arcen.AIW2.External.EntityText::ShowContents | 00B1 |
 | 316 | Warden Fleet | 守卫舰队 | Arcen.AIW2.External.InstigatorEffectData::GetHoverText | 00ED |
 | 317 | Zombified:  | 亡灵化：  | Arcen.AIW2.External.FleetMetricsBaseInfo::AppendMetricsLine | 0C41 |
+| 318 | Exo/Raid Engine: Spawns waves and exo strikes | 星系外/突袭引擎：生成波次与星系外打击 | Arcen.AIW2.External.EntityAttrText::Write | 176F |
+| 319 | Exo-Raid Engine: | 星系外-突袭引擎： | Arcen.AIW2.External.EntityAttrText::Write | 1780 |
+| 320 | Exo Engine: | 星系外引擎： | Arcen.AIW2.External.EntityAttrText::Write | 17B1 |
+| 321 | Raid Engine: | 突袭引擎： | Arcen.AIW2.External.EntityAttrText::Write | 17D0 |
+| 322 | Recon | 侦察 | Arcen.AIW2.External.EntityAttrText::Write | 1B93 |
+| 323 | : Watches all planets within  | : 监视  | Arcen.AIW2.External.EntityAttrText::Write | 1B9F |
+| 324 |  original speed. |  原始速度。 | Arcen.AIW2.External.EntityAttrText::Write | 1E9A |
+| 325 | Electrotoxic | 电毒 | Arcen.AIW2.External.EntityAttrText::Write | 208C |
+| 326 | Hardened | 硬化 | Arcen.AIW2.External.EntityAttrText::Write | 2237 |
+| 327 | Attritioner | 消耗器 | Arcen.AIW2.External.EntityAttrText::Write | 2453 |
+| 328 | Harmonic | 和谐 | Arcen.AIW2.External.EntityAttrText::Write | 26C5 |
+| 329 | If none remain in the  | 若在  | Arcen.AIW2.External.EntityAttrText::Write | 3286 |
+| 330 | Galaxy  | 银河  | Arcen.AIW2.External.EntityAttrText::Write | 3290 |
+| 331 | If the last  | 若最后  | Arcen.AIW2.External.EntityAttrText::Write | 32DE |
+| 332 | are destroyed  | 被摧毁时，  | Arcen.AIW2.External.EntityAttrText::Write | 330A |
+| 333 | Hackable | 可入侵 | Arcen.AIW2.External.EntityAttrText::Write | 36DC |
+| 334 | 1 of  | 1/ | Arcen.AIW2.External.EntityAttrText::Write | 3818 |
+| 335 | Phase-Warp | 相位跃迁 | Arcen.AIW2.External.EntityAttrText::Write | 422D |
+| 336 |  after creation. |  生成之后。 | Arcen.AIW2.External.EntityAttrText::Write | 43D6 |
+| 337 | When controlled by a  | 当由  | Arcen.AIW2.External.EntityAttrText::Write | 4B37 |
+| 338 | Incoming Damage Expected:  | 预计来袭伤害：  | Arcen.AIW2.External.EntityAttrText::Write | 5BA8 |
+| 339 |  (Death Is Expected) |  （预期死亡） | Arcen.AIW2.External.EntityAttrText::Write | 5BC7 |
+| 340 | Incoming Shots:  | 来袭射击：  | Arcen.AIW2.External.EntityAttrText::Write | 5C11 |
+| 341 | Apostate Bodyguard(s) | 背教者护卫（多艘） | Arcen.AIW2.External.Extensions::AddTypeGrantingInvul | 005A |
+| 342 | : Deals  | : 造成  | Arcen.AIW2.External.SystemText::Write | 2AFB |
+| 343 | Cloaking | 隐形 | Arcen.AIW2.External.SystemText::Write | 306C |
+| 344 |  This is the centerpiece of  |  本舰为  | Arcen.AIW2.External.FleetText::Write | 06AF |
+| 345 | Part of an Exostrike against  | 隶属于星系外打击，进攻  | Arcen.AIW2.External.EntityTextWriter::Write | 2202 |
+| 346 |  Lasts Until Dist:</color>  |  持续至距离：</color>  | Arcen.AIW2.External.EntityTextWriter::Write | 2442 |
+| 347 | Construct Fleet | 舰队建造 | Arcen.AIW2.External.EntityTextWriter::WriteSupportMetalFlows | 00D5 |
+| 348 | Construction | 协助建造 | Arcen.AIW2.External.EntityTextWriter::WriteSupportMetalFlows | 017F |
+| 349 | Factory Construction | 协助工厂建造 | Arcen.AIW2.External.EntityTextWriter::WriteSupportMetalFlows | 0235 |
+| 350 | Claim Neutrals | 认领中立单位 | Arcen.AIW2.External.EntityTextWriter::WriteSupportMetalFlows | 02EA |
+| 351 | Rebuild Remains | 重建残骸 | Arcen.AIW2.External.EntityTextWriter::WriteSupportMetalFlows | 039F |
+| 352 |  for the first 5 seconds after going through a wormhole or spawning   |  在通过虫洞或生成后的最初 5 秒内   | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_GetTextForEntity | 5051 |
+| 353 |  hops.   |  跳。   | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_GetTextForEntity | 547E |
+| 354 |  hop.   |  跳。   | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_GetTextForEntity | 548C |
+| 355 | The number of turrets and other defensive options added by  | 由 所增加的炮塔及其他防御设施数量  | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_GetTextForEntity | 55D3 |
+| 356 | This ship will leave the threatfleet and join the Hunters after  | 本舰将在  | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_GetTextForEntity | 8509 |
+| 357 | Decollision Detour To:  | 去碰撞绕行目标：  | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_GetTextForEntity | A5B0 |
+| 358 | Drags an enemy into the Apsu for  | 将敌人拉入阿普苏，持续  | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_WriteSystemInfo | 073B |
+| 359 | s when it strikes the hull of a target with no personal shields left that uses less than  | 秒；击中已无个人护盾、能量消耗低于 的目标船体时  | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_WriteSystemInfo | 0751 |
+| 360 | s when it strikes a target that uses less than  | 秒；击中能量消耗低于 的目标时  | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_WriteSystemInfo | 0840 |
+| 361 |  out of  |  /  | Arcen.AIW2.External.FullscreenResolutionDropdownFiller::GetCurrentValu… | 0086 |
+| 362 |  required |  所需 | Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo::_GetTextFor… | 5CAD |
+| 363 |  present |  在场 | Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo::_GetTextFor… | 5CDC |
+| 364 |  AIP</color>.   |  AIP</color>。   | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_GetTextForEntity | 6DB8 |
+| 365 |  against  |  对抗  | Arcen.AIW2.External.AISubFactionCoreDataRoot::DoSingleBudgetLoopIterat… | 00E9 |
+| 366 | : players | : 玩家 | Arcen.AIW2.External.Window_InGameHoverEntityInfo::_GetTextForEntity | 8366 |
+| 367 |  away from this ship |  距离本舰 | Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo::WriteDamage… | 09B5 |
+| 368 | : We will see current data unless the AI reconquers this planet.  | ：除非 AI 重新占领这颗行星，否则我们将看到最新数据。  | Arcen.AIW2.External.Window_InGameHoverPlanetInfo/bPanel::GetTextToRend… | 060E |
+| 369 | \nCapturing cost:  | \n占领成本：  | Arcen.AIW2.External.Window_InGameHoverPlanetInfo/bPanel::GetTextToRend… | 07AC |
+| 370 |  AIP</b>. |  AIP</b>。 | Arcen.AIW2.External.Window_InGameHoverPlanetInfo/bPanel::GetTextToRend… | 07DB |
+| 371 | %.</size> | %。</size> | Arcen.AIW2.External.Window_InGameHoverPlanetInfo/bPanel::GetTextToRend… | 087A |
+| 372 |  From Adjacency To Player World) |  与玩家世界相邻加成) | Arcen.AIW2.External.Window_InGameHoverPlanetInfo/bPanel::GetTextToRend… | 1293 |
+| 373 | \nHumans Last Owned This Planet:  | \n人类最后占领此行星：  | Arcen.AIW2.External.Window_InGameHoverPlanetInfo/bPanel::GetTextToRend… | 1904 |
+| 374 |  seconds) |  秒) | Arcen.AIW2.External.EntitySimLogicImplementation_BaseInfo::ReevaluateU… | 09DB |
 
 ### 深处理 AIWarExternalDeepProcessingCode（DLLBin + IL 补丁）
 
@@ -529,7 +586,7 @@
 
 - **ArcenAIW2Core 35 条**：S2 类连接词/成分词 13 条（` and `、` from ` 之类，翻后语序会断）、S3 兜底资源名 2 条、其余为骨架曾缺失的短称号碎片（` Cmd`、` Drones`、` Hacking` 等，已在 `full.json` 骨架中恢复并确认无需新译）。
 - **ArcenUniversal 4 条**：`OK`/`Ok` 两个比较值位。
-- **AIWarExternalCode 3,020 条**：UI 桶 1,571（句子/碎片 1,375、无空格单词 180、失败异常串 16）、MAYBE 723、DEBUG 647、IDENT 19、SKIP 60。主因是依赖相邻 `ldstr` 的拼接碎片（缺整句骨架证据）、无空格单词无法证明是显示名还是查找键、以及无既定 TM 的阵营专名（Eanna / Kalu / Apostate / Alkahest 等）。
+- **AIWarExternalCode 3,020 条**：UI 桶 1,571（句子/碎片 1,375、无空格单词 180、失败异常串 16）、MAYBE 723、DEBUG 647、IDENT 19、SKIP 60。主因是依赖相邻 `ldstr` 的拼接碎片（缺整句骨架证据）、无空格单词无法证明是显示名还是查找键、以及无既定 TM 的阵营专名（Eanna / Kalu / Apostate / Alkahest 等）。**其中单位 tooltip 链路另有 57 条已在本轮修复（见第十节）。**
 - **AIWarExternalDeepProcessingCode 429 条**：规划/寻路/播种方法里的英文碎片与驼峰标识，源码分叉与当前 IL 都定位不到明确 sink。
 - **AIWarExternalVisualizationCode 6 条**：5 条结局旁白分支专名、1 条派遣提示语序。
 
@@ -545,14 +602,14 @@
 | PatchedAssemblies\ArcenAIW2Core.dll | 1,961,984 B | A549D3886D04 | SAME |
 | PatchedAssemblies\ArcenUniversal.dll | 1,207,808 B | FDDC2A6C5134 | SAME |
 | PatchedAssemblies\ArcenAIW2Visualization.dll | 176,640 B | C33B8CEAB33B | SAME |
-| DLLBin\AIWarExternalCode.dll | 4,200,960 B | D8A5CDACEE4F | SAME |
+| DLLBin\AIWarExternalCode.dll | 4,199,424 B | 4D7391FCFC0B | SAME |
 | DLLBin\AIWarExternalDeepProcessingCode.dll | 2,028,544 B | 5CCF0AE8E88E | SAME |
 | DLLBin\AIWarExternalVisualizationCode.dll | 310,272 B | EA61077C621F | SAME |
 | DLLBin\OptionDisplayPatch.dll | 31,232 B | E98D990C28DD | SAME（`ModdableLogicDLLs` 与 `BepInEx\plugins\ChineseTranslation` 两处均一致） |
 
 - `verify_patch.py`：Core 794 applied / Universal 162 / Visualization 13，均 0 pending、0 missing。
 - IL 补丁 `dropped=0`（Core 原始 ldstr 11,914 / Universal 5,741 / Visualization 616 / ExternalCode 39,301 / DeepProcessing 13,493 / ExternalVisualization 1,251）。
-- 部署：`deploy.ps1 -Force -IncludeExternalDlls`，809 个 XML 校验失败 0；备份 `_backup\game_20261203_104536.zip`。
+- 部署：`deploy.ps1 -Force -IncludeExternalDlls`，809 个 XML 校验失败 0；备份 `_backup\game_20261203_200009.zip`（单位 tooltip 轮）。
 - 历史残留清理：`GameData\ModdableLogicDLLs\OptionDisplayPatch.dll` 原为 9,216 B 旧构建（5A8EE901F86B），`e504826` 后为 29,696 B（7EC4445E476C），`7551721` 后又落回旧值；本轮已重新部署同步为 31,232 B / E98D990C28DD。
 
 ## 八、遗留与后续
@@ -600,3 +657,46 @@
 - 基础游戏里是真名：`Antimatter Jaws`、`Borrow Line`、`Dismantle Dyson Antagonizer`、`Alerted Raider Eye`、`Camera Navigate Forward`、`Asteroid Belt`、`Density Map`、`Core`/`Disrupt`/`Economic`/`Exotic`（科技分类）等，都是会进悬浮提示/侧栏的名字。
 - 根因：这些串不在 `zh_tm.tsv`（423 种里约 160 种虽有 TM 条目，但命中的是别的上下文，例：`Spacetime Lens` 的 TM 条目是 `system:display_name`，扩展里同名 `<system>` 未按文件级映射替换）。
 - 建议分三批补：基础游戏 111 种 → DLC 26 种 → 常用模组（Generator / DysonSidekick / Reclaimers / Poi 等），补齐后重跑 `python tools\localize_xml.py build` 再部署。本轮未动，以免半成品混进正式包。
+
+## 十、增量记录：单位悬浮提示（tooltip）拼接句，2026-12-03
+
+### 1. 现象与链路定位
+
+- **现象**：游戏内实看单位，悬浮提示里仍有英文（`This unit ...` 一类说明、`Recon`/`Hackable` 等属性小标题）。
+- **文案形态**：tooltip 由 `buffer.Add(前缀).Add(数值,"颜色").Add(后缀)` 流水线拼出，前缀/数字/后缀各是独立 `ldstr`，**整句在 IL 里根本不存在**，所以既不能靠扫 DLL 找整句，也不能只翻单词。
+- **链路归属**：单位说明集中在 `AIWarExternalCode`（`EntityText.Attr/Systems/Writer/Fleets/Extensions/Stats/ShipClass` + `Window_InGameHoverEntityInfo`）；`AIWarExternalDeepProcessingCode` 里只有 1 条 `This unit…`、1 条 `This ship…`，没有 tooltip 文案，故本轮未动其译文。
+- **注意**：`captured_en.tsv`（290 行运行时采集）只覆盖 `GalaxyMapPlanet.SetPlanetNameTextInternal`（星球名）和 `ArcenUIWrapperedTMProText.OnUpdate`（数值/力量条），**采不到单位 tooltip**，不能当单位清单使用。
+
+### 2. 流程
+
+`_tooltip_scan.py`（按方法名 `EntityText|HoverEntityInfo|HoverPlanetInfo|ShipClass` 从上下文转储抽链路 → 5,598 条 / 173 方法）→ `_tooltip_live_scan.py`（从现役源码 `CodeExternal` 按 `.Add("…")` 抽串，对照现役 DLL 判是否仍英文 → 2,912 条 / 243 条仍英文）→ `_tooltip_uniq.py`（去重 → 140 条）→ `_tooltip_split.py`（切 4 片并行判定）→ `_tooltip_merge.py`（合并 + 安全闸复核）。
+
+### 3. 已修（57 条，`manual_zh.AIWarExternalCode.tsv` 317 → 374）
+
+| 片 | 文件 | 已译 | 代表条目 |
+|---|---|---:|---|
+| P1 | EntityText.Attr / Systems / Extensions / Fleets / TextStyles | 30 | `Cloaking→隐形`、`Recon→侦察`、`Hackable→可入侵`、`Hardened→硬化`、`Attritioner→消耗器`、`Harmonic→和谐`、`Electrotoxic→电毒`、`Phase-Warp→相位跃迁`、`Hackable`、`1 of →1/`、` after creation.→生成之后。`、`: Watches all planets within →: 监视 `、`Incoming Damage Expected: →预计来袭伤害：` |
+| P2 | EntityText.Writer | 7 | `Construct Fleet→舰队建造`、`Construction→协助建造`、`Factory Construction→协助工厂建造`、`Claim Neutrals→认领中立单位`、`Rebuild Remains→重建残骸`、`Part of an Exostrike against →隶属于星系外打击，进攻 `、` Lasts Until Dist:</color> →持续至距离：</color> ` |
+| P3 | Window_InGameHoverEntityInfo | 11 | `hops.→跳。`、` hop.→跳。`、` for the first 5 seconds after going through a wormhole or spawning →在通过虫洞或生成后的最初 5 秒内`、`The number of turrets and other defensive options added by →由…所增加的炮塔及其他防御设施数量`、`This ship will leave the threatfleet and join the Hunters after →本舰将在…`、`Drags an enemy into the Apsu for →将敌人拉入阿普苏，持续 `、`s when it strikes …→秒；击中…` |
+| P4 | Prototype + Planet | 14 | ` out of → / `、` required→ 所需`、` present→ 在场`、` against → 对抗 `、`: players→: 玩家`、` away from this ship→ 距离本舰`、`Capturing cost: →占领成本：`、`Humans Last Owned This Planet: →人类最后占领此行星：`、` From Adjacency To Player World)→ 与玩家世界相邻加成)`、` seconds)→ 秒)`、`AIP` 行句点改中文句号 |
+
+### 4. 不翻与剔除
+
+- **分片判定不翻 105 条**（P1 16 / P2 19 / P3 51 / P4 29）：调试门控与诊断串（`[null flow]`、`FLEET-`、坐标/绕行距离、`UNHANDLED_REASON '`）、纯排版碎片（`x</color>.`、`gx`、`tX`）、内部标识（`foundProtectorButCouldNotHitDueToFiniteHitCountAOE`）、阵营/属性键（`Player`、`Neutral`、`armor`、`albedo`、`None`）。
+- **合并阶段再剔除 5 条**：`Regenerate`（`CentralSettingsGameCommands` 内 `case "Regenerate"` 是命令派发键，另有 `RelatedString = "Regenerate"`）、`Enabled` / `Disabled`（Ext 内分别有 1 处、17 处与数据值相等比较）、`damage`（`EntityText.Systems.cs:2212` `name.Equals("damage")` 与数据键同名）、` Lasts Until Dist:</color> `（tp2/tp3 重复，取 tp2 版本）。
+- **新增显示专用白名单** `tools\ilpatch\display_only_allow.txt`：`Cloaking`/`Recon`/`Hackable`/`Hardened`/`Attritioner`/`Harmonic`/`Electrotoxic` 与 XML 属性值同名而被 `key_strings.txt` 拦下，但逐处核查在 Ext 内只作显示（百科过滤器的 `switch` 比较对象是 XML 的 `FilterStyle.InternalName`，与被补 DLL 无关）。`patch_external_dlls.py` 与 `verify_audit_entries.py` 均已支持该白名单（并在日志里显式计数）。
+
+### 5. 存疑（未落译，下一轮处理）
+
+1. **同名数据键仍需显示层**：`Enabled`/`Disabled`/`Regenerate`/`damage` 四条英文仍会显示；全局替换会破坏比较/派发，需在 `EntityText.Attr`/`EntityText.Systems` 的 `buffer.Add` 处做方法级 transpiler。
+2. **跨碎片语序**：`If none remain in the Galaxy`、`the last N … are destroyed`、`1 of N ship lines`、`X out of Y present`、`The number of turrets … added by`、`N seconds` 等中文语序与英文相反或需数字挪位；现按片段对接可读（`由 … 所增加的炮塔及其他防御设施数量`、`3 / 5 在场`），但 `1 of N` 只能成 `1/ N`，若要更顺需显示层整句。
+3. **编译排除段**：`EntityText.Writer.cs` 2822–2987 位于 `#if false … #endif`，`Normal`/`Warden`/`Praetorian`/`Hunter`/`Wave`/`Wormhole Invasion` 等威胁列标签不在 DLL 内，本轮不译；威胁列标签由 `OptionDisplayPatch` 的 `ThreatUISnapshot::ColumnLabel` 覆盖。
+4. **译名统一**：`Hunters` 既有译法为「猎手」，本轮后缀避开派系名以免与已译后缀冲突；`Cloaking` 统一取「隐形」。
+
+### 6. 验证（静态，未开游戏）
+
+- `verify_audit_entries.py --asm AIWarExternalCode`：374 条 / 错误 0 / 警告 0 / 占位符不一致 0 / 译法冲突 0。
+- `patch_external_dlls.py`：Ext `replaced=9850 skipped=29451 dropped=0`，含中文 ldstr 5,628 / 18,840；安全闸 3 条比较键保留英文（对应上节 `damage`/`Enabled`/`Disabled`）。
+- `_tooltip_static_check.py`：57 / 57 条英文原文已从打补丁后的 DLL 中消失、中文均能命中。
+- `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；`DLLBin` 与 `GameData\ModdableLogicDLLs` 两处 `AIWarExternalCode.dll` 一致（4,199,424 B / 4D7391FCFC0B），Deep / Viz 未变动（5CCF0AE8E88E / EA61077C621F）。
+- 未启动游戏：按用户要求不自动开游戏，待用户实测截图后再补运行时确认。

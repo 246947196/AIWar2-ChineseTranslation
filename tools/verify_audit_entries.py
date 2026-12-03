@@ -43,6 +43,13 @@ def load_protected():
             s = line.rstrip('\n')
             if s and not s.startswith('#'):
                 prot.setdefault(s, []).append(os.path.basename(p))
+    # 显示专用白名单：与 XML 属性值同名、但在外部代码里只用于显示
+    allow = os.path.join(ILP, 'display_only_allow.txt')
+    if os.path.exists(allow):
+        for line in open(allow, encoding='utf-8'):
+            s = line.rstrip('\n')
+            if s and not s.startswith('#'):
+                prot.pop(s, None)
     return prot
 
 
