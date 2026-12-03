@@ -726,8 +726,13 @@
 **静态验证**：
 - `tools\_rule_sim.py` 用 ctx 的 IL 顺序 + 当前字典模拟规则：`EntityAttrText::Write` 命中 9 条、`Prototype::WriteSystemInfo` 6 条、`InGameHover::_WriteSystemInfo` 2 条、`_GetTextForEntity` 3 条、`SystemText::Write` 0 条（空操作），无一条打偏。
 - `OptionDisplayPatch.dll` 字面量抽查：`若银河中无一幸存，则 `、`若银河中最后 `、` 条舰船线中的 1 条`、`</color> 个目标各受 `、`，处于 `、`，不在 `、`再生` 均在。
-- `OptionDisplayPatch.dll` 35,840 B / A15318FBC240，`DLLBin`、`GameData\ModdableLogicDLLs`、`BepInEx\plugins\ChineseTranslation` 三处一致。
+- `OptionDisplayPatch.dll` 36,352 B / `4E24CD1E8995`，`DLLBin`、`GameData\ModdableLogicDLLs`、`BepInEx\plugins\ChineseTranslation` 三处一致。
 - 未启动游戏（按用户要求），本轮结论为静态 + 离线模拟，最终以游戏内截图为准。
+
+**运行时验证（2026-12-03 20:40）**：
+- 用户授权后实际启动游戏，首次启动即抓到启动期错误：`Window_InGameHoverEntityInfo::_WriteSystemInfo` 与 `Window_PrototypeInGameHoverEntityInfo::_GetTextForEntity` 均因 `AccessTools.Method(type, name)` 遇到同名重载，抛出 `System.Reflection.AmbiguousMatchException`，对应补丁未挂载；这正是静态模拟覆盖不到的运行时 bug。
+- 修复：`PatchTooltipMethod` 增加可选 `parameterCount`，按真实实现重载的参数数量选方法；`_WriteSystemInfo` 取 14 参重载、`WriteSystemInfo` 取 19 参重载、`_GetTextForEntity` 取 14 参重载，避免与转发重载混淆。
+- 二次启动验证：`单位属性提示`、`单位系统提示`、`游戏内悬浮系统信息`、`原型悬浮系统信息`、`原型悬浮单位说明` 五个补丁全部挂载；`Player.log` 无 `Exception` / `[Error` / `AmbiguousMatch`；游戏进程已关闭。实际单位 tooltip 的鼠标交互未完成（游戏窗口为独占全屏，当前桌面截图工具只能抓到主菜单），需用户下次实机 hover 截图做最终语义确认。
 
 **仍未覆盖（存疑，留待下一轮或运行时确认）**：
 1. `Window_ModalFleetMemberModularEditing/btnTextWithIcon::HandleMouseover` 里的 `Enabled`/`Disabled`（模块编辑按钮的**按钮文本**，不是 tooltip），未改。

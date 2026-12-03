@@ -833,17 +833,44 @@ namespace OptionDisplayPatch
             PatchTooltipMethod("Arcen.AIW2.External.SystemText", "Write",
                 nameof(SystemTextTranspiler), "单位系统提示");
             PatchTooltipMethod("Arcen.AIW2.External.Window_InGameHoverEntityInfo", "_WriteSystemInfo",
-                nameof(InGameHoverSystemInfoTranspiler), "游戏内悬浮系统信息");
+                nameof(InGameHoverSystemInfoTranspiler), "游戏内悬浮系统信息", 14);
             PatchTooltipMethod("Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo", "WriteSystemInfo",
-                nameof(PrototypeSystemInfoTranspiler), "原型悬浮系统信息");
+                nameof(PrototypeSystemInfoTranspiler), "原型悬浮系统信息", 19);
             PatchTooltipMethod("Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo", "_GetTextForEntity",
-                nameof(PrototypeEntityTextTranspiler), "原型悬浮单位说明");
+                nameof(PrototypeEntityTextTranspiler), "原型悬浮单位说明", 14);
         }
 
-        private void PatchTooltipMethod(string typeName, string methodName, string transpilerName, string label)
+        private void PatchTooltipMethod(string typeName, string methodName, string transpilerName, string label,
+            int parameterCount = 0)
         {
             Type type = Type.GetType(typeName + ", AIWarExternalCode");
-            MethodInfo method = type == null ? null : AccessTools.Method(type, methodName);
+            MethodInfo method = null;
+            if (type != null)
+            {
+                if (parameterCount > 0)
+                {
+                    // Some tooltip methods have two overloads (one forwarding wrapper and the
+                    // real implementation). AccessTools.Method(type, name) is ambiguous there,
+                    // so select the real implementation by its parameter count.
+                    foreach (MethodInfo candidate in type.GetMethods(
+                        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
+                    {
+                        if (candidate.Name != methodName ||
+                            candidate.GetParameters().Length != parameterCount)
+                            continue;
+                        if (method != null)
+                        {
+                            Log.LogError(label + "方法仍有多个同参数数量重载: " + typeName + "::" + methodName);
+                            return;
+                        }
+                        method = candidate;
+                    }
+                }
+                else
+                {
+                    method = AccessTools.Method(type, methodName);
+                }
+            }
             if (method == null)
             {
                 Log.LogInfo(label + "方法未找到: " + typeName + "::" + methodName);
