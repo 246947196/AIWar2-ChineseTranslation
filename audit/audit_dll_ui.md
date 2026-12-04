@@ -953,3 +953,32 @@ Total strength decrease of all ` → `
 **部署**：`deploy.ps1 -Force -IncludeExternalDlls`（23:15:18 落盘，809 XML 校验 0 失败），备份 `_backup\game_20261204_231549.zip`。核心 DLL 于 23:17 单独覆盖到游戏 `PatchedAssemblies`。未启动游戏。
 
 **遗留**：按 ctx 原文字面量直接比对（udit/_dump/AIWarExternalCode.ctx.tsv 新档 vs .prev6011 旧档，再排除字典已有译文），6.012 新增且未译的显示路径字符串约 **399 条**，集中在 TooltipHandler（80）、MouseoverHandler（72）、HandleMouseover（66）、ContentGetter（40）等，含少量单词标签（ABSORB、Dark Spire）。此前 642 / 348 两数均不可用：AIWarExternalCode.cand.tsv 是旧版残留，字面量带一层转义且与 6.012 池不一致。
+
+## 十五、6.012 新增显示串补译（2026-12-04 深夜 ~ 12-05 凌晨）
+
+**口径修正**：十四节末尾的「约 399 条」是粗估。本轮按 `audit\_dump\AIWarExternalCode.ctx.tsv` 与 `.prev6011` 的原文字面量逐条比对（排除既有译文、安全闸、含中文串），6.012 新增未译串 **705 条**（唯一字面量）；再按方法名筛出显示路径 **321 条**，调试/仿真/日志方法整体剔除 384 条。
+
+**流程**：`tools\_new_6012_list.py`（总表）→ `tools\_new_6012_split.py`（按主题切 5 片到 `audit\_dump\p6012\p1..p5.tsv`）→ 五路并行判定与翻译（规则见 `audit\_dump\p6012\README_TASK.md`）→ `tools\_p6012_fix.py`（复核后修正 8 处语序/术语）→ `tools\_p6012_check.py`（0 问题）→ `tools\_p6012_merge.py --apply` → `patch_external_dlls.py` → `tools\_p6012_verify.py`。
+
+| 片 | 主题 | 候选 | 已译 | 保留英文 |
+|---|---|---:|---:|---:|
+| P1 | Malware / Reaper / Chrysalis / Fissure | 19 | 16 | 3 |
+| P2 | Dark Zenith / Zenith Architrave / Epistyle / Fimbulwinter / Lamassu | 64 | 44 | 20 |
+| P3 | Spire / Scourge / Dyson / Templar / Armada / Apkallu / Necromancer | 90 | 85 | 5 |
+| P4 | Window_* 界面（舰队指标、悬浮、经济/生产、快捷开始、存档菜单） | 67 | 37 | 30 |
+| P5 | 通用显示路径（各派 TooltipHandler 前后缀、入侵选项、目标文本、存档失败提示） | 81 | 60 | 21 |
+| **合计** | | **321** | **242** | **79** |
+
+**保留 79 条分类**：富文本/排版标签壳 39（`</color>\n`、`<pos=20>`、`<size=55%><smallcaps>` 之类）、调试/异常/追踪日志 31、兜底占位与单位后缀 6（`UNKNOWN FACTION. Is bug`、`s`/`s.`、`Fire`、`Sphere`）。逐条理由见 `audit\_dump\p6012\keep_p1..p5.tsv`。
+
+**术语新增**（音译并与 TM 对齐）：Esangil 埃桑吉尔、Magur 马古尔、Conduit 导管、Chthonos 克托诺斯、Alkahest 阿尔卡赫斯特、Jormugandr 约尔蒙冈德、Nadir 纳迪尔、Zenith Architrave 天顶额枋。既有 Temen/特门、Ziggurat/金字形神塔、Epistyle/额枋、Malware/恶意软件、Breach/突破、Orichalcum/奥利哈钢 等继续沿用。
+
+**产物**：`AIWarExternalCode.dll` 4,182,528 B / **9F87DA6D91F0**（基线 `D2CBAAF29B5F…`，上一版 4DC188DB6D92）。`manual_zh.AIWarExternalCode.tsv` 407 → **649** 条。
+
+**验证**：
+- `patch_external_dlls.py`：`original=39301 replaced=10161 skipped=29140 dropped=0`；含中文 ldstr 5,900 / 18,842；安全闸 3 条比较键保留英文。
+- `verify_audit_entries.py --asm AIWarExternalCode`：649 条 / 错误 0 / 警告 0 / 占位符 0 / 冲突 0。
+- `tools\_p6012_verify.py`：242 / 242 条英文原文已从 `DLLBin` 与游戏侧 DLL 消失，译文全部命中。
+- `deploy.ps1 -Force -IncludeExternalDlls`（12-04 23:53 落盘），备份 `_backup\game_20261204_235316.zip`；`DLLBin` 与 `GameData\ModdableLogicDLLs` 九份 DLL 哈希全部 SAME。未启动游戏。
+
+**遗留**：Hunter / Warden / Marauder / Zenith Architrave 的 `Get*StateForDisplay` 状态面板仍夹有 6.011 存量英文（如 ` Marauder Fireteams for  <`），不属「6.012 新增」口径；若要收口，另开一轮按 `Get*StateForDisplay` 方法族整段处理。

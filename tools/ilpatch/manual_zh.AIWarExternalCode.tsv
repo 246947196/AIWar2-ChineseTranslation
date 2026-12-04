@@ -405,3 +405,245 @@ Metal income would go from 	金属收入将从
 Energy production would go from 	能量产出将从 
  per second.	 /秒。
 A fleet's battle lasts from when its flagship arrived on a new planet (or from its first combat after more than a minute without any combat or repairing).\n\nTaken is the damage the fleet absorbed.  Avoided is the damage its crowd control stopped, estimated from the enemies' listed DPS; the % is its share of taken plus avoided.	一场战斗从旗舰抵达新星球开始计算（或从它停火、停修超过一分钟后的首次交火开始）。\n\n承受指舰队实际吃下的伤害。规避指它的控制效果压制掉的伤害，按敌方标称 DPS 估算；百分比是它在「承受＋规避」中的占比。
+, it is funneling reinforcements into the galaxy from the Apsu.\n\n	，它正从阿普苏向银河输送增援。\n\n
+ are the primary faction-specific threat to the Dyson coalition.\n\n	 是戴森联盟最主要的阵营专属威胁。\n\n
+ are a key threat to watch; a Chrysalis that hatches will precipitate a full-scale Reaper Invasion. Destroying a Chrysalis will generate significant quantities of Orichalcum.\n\n	 是需要重点提防的威胁；茧一旦孵化，将引发全面的收割者入侵。摧毁茧可获得大量奥利哈钢。\n\n
+ is destabilizing. This may seal the gateway to the Apsu.\n\n	 正在失稳。这可能会封死通往阿普苏的大门。\n\n
+ Multi-Phasic Conduits.\n	 个多相导管。\n
+\nWe're detecting indications of a battle on the other side. Hacking 	\n我们探测到另一侧有战斗迹象。入侵 
+ may allow us to influence the outcome.\n\nHacking this will bring the Apkallu into the game.	 或许能让我们左右战局。\n\n入侵此目标将使阿普卡鲁加入对局。
+\nWe have chosen planet 	\n我们已选定星球 
+Fissure\n	裂隙\n
+ Apsu Fissures open.\n	 个阿普苏裂隙已开启。\n
+\nBreaches: 	\n突破： 
+This Nexus has no Protocol.\n	此枢纽没有协议。\n
+\n<size=110%>Breaches</size>	\n<size=110%>突破</size>
+\n<size=80%><color=#3f6c9e>Hold </color><color=#4486d1>	\n<size=80%><color=#3f6c9e>按住 </color><color=#4486d1>
+ orichalcum remaining\n	 剩余奥利哈钢\n
+\tThe AI is currently extracting Orichalcum from this Chrysalis\n\t\tThis Orichalcum will be turned into dreadful warships for the AI.	\tAI 正从这枚茧中开采奥利哈钢\n\t\t这些奥利哈钢将被打造为 AI 的可怕战舰。
+\tAdditive Increase: 	\t加法增量： 
+\tMultiplicative Increase: 	\t乘法增量： 
+\tMultiplier: 	\t倍率： 
+\tUnit: 	\t单位： 
+ carry resources between planets to keep Epistyles supplied. You will need to protect them from enemies.\n\n	 在行星之间运输资源，为额枋补给。你需要保护它们免受敌人攻击。\n\n
+ permanently alters planets to strengthen the Dark Zenith.\n\n	 永久改变行星，以强化暗黑天顶。\n\n
+ apply the Fimbulwinter transformation. Once complete:\n	 施加芬布尔之冬变形。完成后：\n
+ move faster on the planet.\n	 在该行星上移动更快。\n
+ entering the planet are slowed.\n\n	 进入该行星的单位会被减速。\n\n
+ is the primary control panel for the Dark Zenith Empire's economy.\n\n	 是暗黑天顶帝国经济的主要控制面板。\n\n
+: Epistyle assignments, Terminus resource stocks, Transport activity.\n	：额枋分配、终端资源储备、运输船活动。\n
+: Ships, Terminii, Structures, or Upgrades.\n	：舰船、终端、建筑或升级。\n
+: Offense, Infrastructure, or Upgrade.\n	：攻击、基础设施或升级。\n
+ activity and see where new buildings are being placed.\n\n	 活动，并查看新建筑的建造地点。\n\n
+ are built by the AI to counter the Dark Zenith. They spawn powerful ships.\n\n	 由 AI 建造，用于抗衡暗黑天顶。它们会产出强力舰船。\n\n
+ and other critical DZ resources.\n	 以及其他关键的暗黑天顶资源。\n
+  (Alkahest): cloaked and faster.\n	  （阿尔卡赫斯特）：隐形且速度更快。\n
+; special infused forms of each ship type.\n\n	；每种舰船类型的特殊灌注形态。\n\n
+ upgrade all your ships:\n	 可升级你的全部舰船：\n
+ entry in the Fleets sidebar. Each new variant type you unlock counts toward the gates above.\n\n	 舰队侧边栏入口。每解锁一种新变体，都会计入上述门槛。\n\n
+\tGrants Epistyles Permanent additional Income of 	\t授予额枋永久额外收入： 
+\tIncreases Epistyle per planet limit by 	\t每行星额枋上限增加 
+\tIncreases Terminus per planet limit by 	\t每行星终端上限增加 
+\tIncreases Utility per planet limit by 	\t每行星实用建筑上限增加 
+\tUnlock 	\t解锁 
+ Tier\n	 级\n
+\tUnlock Mark Level 	\t解锁等级 
+── Economy Summary ──────────────────\n	── 经济概览 ──────────────────\n
+All Epistyles have sufficient resources\n	所有额枋资源充足\n
+ Upgrades:\n	 升级：\n
+\nAIP: 	\nAI 进度： 
+ has a new Body waiting.\n\nIt will return to its Ziggurat to take its new shape when there are no active battles. Transforming takes 	 有一具新躯体正在等待。\n\n在没有交战时，它将返回金字形神塔取得新形态。重塑需要 
+\nEach Lamassu will return to its Ziggurat to take its new shape when there are no active battles. Transforming takes 	\n每头拉玛苏都会在没有交战时返回金字形神塔取得新形态。重塑需要 
+Fimbulwinter\n	芬布尔之冬\n
+\tAn unknown planet in the galaxy will succumb to the Fimbulwinter in 	\t银河中一颗未知星球将在……后进入芬布尔之冬 
+ -> produces combat ships\n	 -> 产出战舰\n
+ -> produces structures for the Dark Zenith\n	 -> 为暗黑天顶产出建筑\n
+ -> Upgrades the technology of the Dark Zenith\n	 -> 升级暗黑天顶的科技\n
+ -> Produces unique and powerful ships\n\n	 -> 产出独特而强力的舰船\n\n
+ seconds\n\n	 秒\n\n
+</color>\nFrom upgrades: <color=#a1ffa1>	</color>\n来自升级： <color=#a1ffa1>
+\tSwap to (	\t切换到（
+Ships\nlast 	舰船\n最近 
+Strength\nlast 	强度\n最近 
+\nBody: 	\n躯体： 
+\nTransforming into 	\n正在转化为 
+\nDormant: 	\n休眠： 
+\nPetrified: 	\n石化： 
+\nAnswering a call: 	\n响应召唤： 
+\nReturning 	\n返回 
+\nPatrolling up to 	\n巡逻至 
+\nA new Form awaits at its Ziggurat (	\n新形态在其金字形神塔(
+\nThis pilgrim has 	\n这名朝圣者拥有 
+\nWaiting for a safe path. 	\n正在等待安全路径。 
+ (or the center of the gravity well if you did not click a specific point), it will be broken down to found the Esangil, which you cannot undo or later move.\n\nThe Esangil can be placed on either a border or interior planet; it can build defenses, and you will be able to build more similar structures with Lapis.\n\nIf you lose the Magur, another Conduit will spawn.	 （若未点击具体位置，则为引力井中心），它将被拆解以建造埃桑吉尔，此操作无法撤销，之后也无法移动。\n\n埃桑吉尔可建在边境或内陆行星上；它能建造防御工事，你之后还能用拉庇斯建造更多同类建筑。\n\n若失去马古尔，将生成另一座导管。
+ to a random Temen you control that it hasn't visited yet (that it can reach safely)\n	 前往你控制的、尚未造访过(且能安全抵达)的随机特门\n
+ any powerful hostile forces\n	 任何强大的敌方力量\n
+\n\n<i>Each new Temen grants more resources, and the total distance travelled between Temen can improve the types of resources generated.</i>	\n\n<i>每座新特门都会提供更多资源，特门之间的总行程越远，可产出的资源种类越好。</i>
+\n\n<i>Minor Kalu primarily grant Metal, Hacking and Science (and a bit of Lapis).</i>	\n\n<i>小型 Kalu 主要产出金属、入侵与科技（外加少量拉庇斯）。</i>
+ has unused Garrison sockets.\n\nBuilding structures in your 	 尚有空置守备插槽。\n\n在你的 
+, which you can use for upgrades and building new Starbases.\n\n	，可用于升级和建造新的星际基地。\n\n
+ on hostile planets to extract resources. Each Mine automatically converts into a Transport when full and flies back to the nearest Starbase.\n\n	 在敌方行星上开采资源。每座矿场采满后会自动转为运输船，飞回最近的星际基地。\n\n
+ are Armada auto-defense units; each defends a region around its home Starbase.\n\n	 是舰队的自动防御单位；各自防守其母星际基地周边的区域。\n\n
+ produce regular rangers.\n	 产出普通游侠。\n
+ generate Locusts; expendable swarm units that overwhelm enemies through numbers. More swarm launchers will generate more locusts. Swarm Launchers are built at Starbases.\n\n	 产出蝗虫；这是一次性蜂群单位，靠数量压倒敌人。蜂群发射器越多，产出的蝗虫越多。蜂群发射器建造于星际基地。\n\n
+ attract locusts from all the launchers. When they arrive, the locusts provide a powerful striking force. Lures attrition once you are winning the battle.\n\n	 吸引所有发射器产出的蝗虫。蝗虫抵达后将提供强大的突击力量。一旦战局占优，诱饵便会消耗殆尽。\n\n
+ at any armada shipyard.\n	 在任意舰队船坞。\n
+Each Elderling has a territory they will patrol. If you can reduce the AI forces in regions of the galaxy with Elderlings, you can hunt them at your leisure.\n\nConsider clearing out AI Guard Posts and defenses, and leaving some Elderlings behind so they will mark up and lay more eggs, and you can hunt them down for Essence.	每头长者都有自己巡逻的领地。若你能在有长者的银河区域削弱 AI 兵力，便可从容猎杀它们。\n\n建议肃清 AI 守卫哨站与防御工事，并留下一些长者，让它们提升等级并产下更多卵，之后你再猎杀它们以获取精华。
+ provide a modest but steady income.\n\n	 提供中等但稳定的收入。\n\n
+ provides large volumes of Orichalcum; enough for a real power spike. Completely drilling a planet will Ravage it.\n\n	 提供大量奥利哈钢，足以带来一次显著的实力跃升。将一颗行星完全钻透会使其沦为蹂躏之地。\n\n
+ are critical defensive options for the Dyson coalition. They allow you to build powerful defenses.\n\n	 是戴森联盟的关键防御选择。借助它们你可以建造强力防御工事。\n\n
+ orichalcum remaining.\n	 剩余奥利哈钢。\n
+ at a Ravaged planet.\n\n	 在被蹂躏的行星上。\n\n
+ has unused building sockets.\n\nBuilding structures there will strengthen your Empire.	 尚有空置建筑插槽。\n\n在该处建造建筑将强化你的帝国。
+ at any dyson shipyard.\n	 在任意戴森船坞。\n
+\n<color=#c74639>Not Possible:</color> 	\n<color=#c74639>无法实现：</color> 
+. Essence is used to upgrade your Necropolises and Flagships.\n\n	。精华用于升级你的亡者之城与旗舰。\n\n
+Elderlings are also valuable because hacking stronger Elderlings can grant you the most powerful flagship variants. You can also hack an Elderling to track its location, or to attract elderlings you have tracked.\n\n	长者同样珍贵：入侵更强的长者可让你获得最强大的旗舰变体。你也可以入侵一头长者以追踪其位置，或吸引已追踪的长者。\n\n
+\nState of 	\n状态： 
+\nState of Nanocaust Fireteams for  <	\n纳米灾疫火力队，强度 <
+ at any necromancer shipyard.\n	 在任意死灵法师船坞。\n
+Imperial Spire\n	帝国尖塔\n
+ piece of spire debris in the galaxy.\n	 块尖塔残骸散布于银河中。\n
+ wave leaders in command of attacks against their foes.\n	 名波次首领，指挥进攻其敌人的波次。\n
+\nDefensive Metal: 	\n防御金属： 
+\nEn route to the 	\n前往 
+\nSiphoned: 	\n已抽取： 
+\nFracture income: 	\n裂隙收入： 
+ allow your Scourge Warriors to evolve and mark up.\n\n	 可让你的天灾勇士进化并提升等级。\n\n
+ produce defensive fleets for their surrounding planets.\n\n	 为周边行星产出防御舰队。\n\n
+ is used to upgrade and build Scourge structures.\n\n	 用于升级和建造天灾建筑。\n\n
+; flowers will blossom into Cordomite Crystals you can harvest.\n\n	；花朵将绽放为可供采集的科博米特水晶。\n\n
+Invasion details\n	入侵详情\n
+\tWill next check for scourge invasion in 	\t下一次天灾入侵检查将在 
+\tBudget: 	\t预算： 
+\tApprox strength: 	\t大致强度： 
+\tA 	\t一朵 
+\tIncome for your spawners, required mark levels for upgrades, warrior levelup rate, and so on.\n\n	\t生成器的收入、升级所需等级、勇士升级速度等等。\n\n
+ scourge races unlocked.\n\n	 种天灾种族已解锁。\n\n
+ allows Warriors to evolve into that race's variant, and to hybridize into that race.\n	 可让勇士进化为该种族的变体，并与该种族混合。\n
+ produces powerful defensive ships of that race.\n\n	 产出该种族的强力防御舰船。\n\n
+\tMk	\t级
+\t1. Open the 	\t1. 打开 
+ part of the galaxy menu.\n	 这一银河菜单项。\n
+\t2. Set the 	\t2. 将 
+ enough experience to be upgraded.\n\n	 经验充足，可进行升级。\n\n
+Scourge State:\n\nThe are no Scourge Fireteams. Fireteams are used as the Scourge Vassal controls its ships. Once there are fireteams, additional data will be shown.	天灾状态：\n\n暂无天灾火力队。天灾附庸通过火力队操控其舰船。出现火力队后，将显示更多数据。
+\nFound 	\n发现 
+\nState of Scourge Fireteams for intensity 	\n天灾火力队状态，强度 
+Has obtained spire debris\n	已取得尖塔残骸\n
+\nEvolved by mark level: 	\n按等级划分的进化勇士： 
+\nBase Warriors by mark level: 	\n按等级划分的基础勇士： 
+\nTotal number of Evolved warriors: 	\n进化勇士总数： 
+\tCan't rebuild on 	\t无法在 
+Derelicts\n	残骸\n
+Coalition\n	联盟\n
+Count: {0}\n	数量：{0}\n
+ leaders.\n	 名首领。\n
+\n<size=110%>Upgrades</size>	\n<size=110%>升级项</size>
+\n<b><color=#ffffff>Hold [</color>	\n<b><color=#ffffff>按住 [
+? The other structures of both will be lost.\n \n<color=#888888>To disable this prompt, go into Game Settings, under the Game tab, and toggle this to OFF.  Or just hold down 	？双方的其余建筑都将损毁。\n \n<color=#888888>要禁用此提示，请进入游戏设置，在游戏选项卡下将其关闭。或者按住 
+ (max)\n	 （满级）\n
+ race.\n\n	 种族。\n\n
+?\n \n<color=#888888>To disable this prompt, go into Game Settings, under the Game tab, and toggle this to OFF.  Or hold down 	？\n \n<color=#888888>要禁用此提示，请进入游戏设置，在游戏选项卡下将其关闭。或者按住 
+\nMark 7 Spawners: 	\n7 级生成器： 
+ is the strongest Scourge unit.\n\n	 是最强的天灾单位。\n\n
+\n\nA base Warrior of Mark 	\n\n基础勇士，等级 
+\n\nAn evolved Warrior of Mark 	\n\n进化勇士，等级 
+\n\nEach Spawner earns this much metal per second to make new ships. 	\n\n每座生成器每秒以此数量的金属制造新舰船。 
+Fleet is in Warden Mode. It will defend friendly planets, and participate in battles on adjacent planets. If given direct orders it will obey those, then resume defending.\n\nClick the button to cycle to the next behavior.	舰队处于守卫模式。它将防御友方星球，并参与相邻星球上的战斗。若接到直接命令，它将服从命令，随后恢复防御。\n\n点击按钮切换到下一行为。
+Fleet is in Hunter Mode. It will roam automatically: defending your planets and striking weak enemy forces.\n\nA Hunter Fleet can sometimes trigger counterattacks, so make sure you have turrets to resist.\n\nClick the button to cycle to the next behavior.	舰队处于猎手模式。它将自动巡航：防御你的星球并打击弱小的敌军。\n\n猎手舰队有时会引发反击，所以请确保拥有可进行抵抗的炮塔。\n\n点击按钮切换到下一行为。
+\n<pos=50><size=70%><color=#ff6d40>UNSPENT MODULE POINTS IN 	\n<pos=50><size=70%><color=#ff6d40>未使用的模块点数： 
+\n0 points.	\n0 分。
+All fleets on this planet present during this battle, planetary turrets and battlestations included. Ship types in multiple fleets are merged into a single line for reporting.\n\nThis is a coarser view; living ships and strength aren't shown, and a number of other fields are inactive.	本次战斗期间出现在本星球的所有舰队，包括行星炮塔与战列站。多个舰队中的同型舰船在报表中合并为一条线。\n\n此视图较为粗略；不显示存活舰船与实力，其他若干字段也处于停用状态。
+\n\nNo battle kept here yet.  A battle is kept when it ends if it had combat and at least 	\n\n此处尚未留存战斗记录。 一场战斗在结束时若发生过交战且至少 
+\n\nUp to 	\n\n最多 
+\n\nLens 	\n\n筛选器 
+\nKills 	\n击杀 
+ of yours whose battles on this planet overlapped this fleet's, merged into one.\n\n	 属于你，其在本星球的战斗与本舰队重叠，已合并为一条。\n\n
+\nUntil they do, the game is on hold for everyone.\n\nClick to go on without them: they're told why and disconnected, and can try joining again. A big world can take a while on a slow machine, so give them a moment first.	\n在他们完成之前，游戏对所有人保持暂停。\n\n点击可在缺少他们的情况下继续：系统会告知原因并断开其连接，他们之后可以重新加入。庞大世界在较慢的机器上可能需要一段时间加载，所以先给他们一点时间。
+\n\n<font="Riga Regular SDF">Each 	\n\n<font="Riga Regular SDF">每 
+\n\n<b>Strength if summoned now:</b>	\n\n<b>若现在召唤，战力为：</b>
+\n\n<b>This outguard can be strengthened by:</b>	\n\n<b>此外卫可通过以下方式强化：</b>
+\n  Techs:	\n  科技：
+\n      Higher mark: 	\n      更高等级： 
+\n  <color=#ff594c>Not enough Hacking.</color>	\n  <color=#ff594c>入侵点数不足。</color>
+) for these defensive units you have:</b></u></size>\n	) 适用于你拥有的这些防御单位：</b></u></size>\n
+) for these units you could capture:</b></u></size>\n	) 适用于你可缴获的这些单位：</b></u></size>\n
+\n\nRight click to reset this to the galaxy setting	\n\n右键点击可将其重置为银河设置
+Spire debris obtained.\n	已取得尖塔残骸。\n
+\nScourge Fleet\n	\n天灾舰队\n
+ not in a fireteam yet.\n	 尚未加入火力队。\n
+\nStructures\n	\n建筑\n
+\nWarriors\n	\n勇士\n
+Ziggurats\n	金字形神塔\n
+\nStrongholds\n	\n据点\n
+\nTemen\n	\n特门\n
+\n\nMalware State\n	\n\n恶意软件状态\n
+<b>To build a Dyson Sphere you need:</b>\n	<b>要建造戴森球，你需要：</b>\n
+\tA ravaged planet not held by a hostile faction\n	\t一颗未被敌对派系占据的被蹂躏星球\n
+\tNo Stronghold or Dyson Sphere on that planet\n	\t该星球上没有据点或戴森球\n
+\tNo Dyson Sphere on an adjacent planet\n\n	\t相邻星球上没有戴森球\n\n
+ journeys, by type.</color>\n\n	 趟旅程，按类型。</color>\n\n
+ Temen\n	 特门\n
+<b><size=120%>Metal</size></b>\n\nRequired to build things.  The Dyson gets metal income differently from the player. To get metal you need to build Metal Generators; these are primarily available at the Neinzul Stronghold, but the Zenith can build some as well.\n\n<b>Your metal income is <color=#ccccee>	<b><size=120%>金属</size></b>\n\n建造物品所需的资源。戴森随从获取金属收入的方式与玩家不同。要获取金属，你需要建造金属发电机；这类发电机主要可在奈因祖尔据点建造，但天顶也能建造一部分。\n\n<b>你的金属收入为 <color=#ccccee>
+\nTrim   	\n装饰   
+\nState of Hunter Fireteams for  <	\n猎手火力队状态 <
+\nState of Warden Fireteams for  <	\n守卫火力队状态 <
+The Apkallu believe the Nebular Disruptor will break the Malware's influence over the AI, and may also disrupt the Malware's largest path from the Apsu (the Nebular Splice). We will need to do the Nebular Destabilizer breach at a Malware Nexus in order to unlock the blueprints. We can then build it at an Esangil or Birtu.\n\n	阿普卡鲁认为，星云干扰器将打破恶意软件对 AI 的影响，还可能切断恶意软件来自阿普苏的最大通路（星云拼接）。我们需要在恶意软件枢纽处完成星云失稳器突破，以解锁蓝图。之后便可在埃桑吉尔或 Birtu 建造它。\n\n
+ are very important to building units quickly, and to repairing ships damaged in fights.\n\n	 对快速建造单位和修复战斗中受损舰船非常重要。\n\n
+ menu.\n\n	 菜单。\n\n
+\nReaching 	\n达到 
+<color=#ffc178><b>Ordering ships</b></color>.\n	<color=#ffc178><b>正在调度舰船</b></color>.\n
+<color=#999999>Click defend target.\n	<color=#999999>点击防御目标。\n
+ of AI ships that are launched through the warp gate against your planets.\n\n	，即经跃迁门向你星球发射的 AI 舰船。\n\n
+. 3-4 planets captured early is often a good number.\n\n	。早期攻占 3-4 颗星球通常是个不错的数量。\n\n
+: grant new ship lines and another flagship for maneuverability.\n	：提供新舰船线，以及另一艘旗舰以提升机动能力。\n
+: grant additional ship lines to the hacking fleet.\n	：为入侵舰队提供额外舰船线。\n
+: give you additional turrets to help defend.\n\n	：提供额外炮塔协助防御。\n\n
+The Nebular Disruptor broke the Malware's influence over the AI, but it also broke open the Nebular Splice. There's now a vast gateway in spacetime, and the Malware Fleet was waiting on the other side.\n\n	星云干扰器打破了恶意软件对 AI 的影响，但也撕裂了星云拼接。时空之中出现了一道巨大的传送门，恶意软件舰队正守候在另一侧。\n\n
+\n\nThe gateway to the Apsu is opening in 	\n\n通往阿普苏的传送门将在 
+\n<size=80%>This faction requires 	\n<size=80%>本阵营需要 
+ vassals.  Vassals are friendly factions that are subordinate to you: you can't control them directly, but you can give them targets and goals, and sometimes broad orders.\n\nCurrently Available Vassal Choices:	 名附庸。附庸是从属于你的友好阵营：你无法直接控制它们，但可以为它们指定目标与任务，有时也可下达笼统的指令。\n\n当前可选附庸：
+ Risk Analyzers in the galaxy that you have not found yet. Risk Analyers will increase AIP every hour if the AI controls them, decrease AIP every hour if you control them, and do nothing if they are on a neutral planet.\n	 座尚未发现的风险分析器。若由 AI 控制，风险分析器每小时都会提高 AI 进度；若由你控制，则每小时降低 AI 进度；位于中立星球上则不起作用。\n
+\t\t<size=70%><color=#999999>Present 	\t\t<size=70%><color=#999999>在场 
+% of battle</color></size>\n	% 的战斗参与度</color></size>\n
+\n<color=#d18444>Open the fleet's management window and click Open beside Fleet Metrics for the full breakdown.</color>	\n<color=#d18444>打开舰队管理窗口，在舰队指标旁点击「打开」即可查看完整明细。</color>
+ more cut off for space; hover this fleet in the Fleets sidebar for the full list.</i></color></size>\n	 项因空间不足未列出；将鼠标悬停在舰队侧边栏中的此舰队上可查看完整列表。</i></color></size>\n
+ more; hover this fleet in the Fleets sidebar for the full list.</i></color></size>\n	 项；将鼠标悬停在舰队侧边栏中的此舰队上可查看完整列表。</i></color></size>\n
+\t\t<size=70%><color=#999999>Score 	\t\t<size=70%><color=#999999>得分 
+ on an AI planet without destroying the Command Station.\n\n	 且不摧毁指挥站。\n\n
+, then fortify those locations in particular.\n\n	，然后重点加固这些位置。\n\n
+: destroying a warp gate increases AIP by a small amount.\n	：摧毁跃迁门会小幅增加 AI 进度。\n
+ is one of the most important ways to increase your power.\n\n	 是增强实力最重要的途径之一。\n\n
+ hops away for Malware-infused ships to disrupt.\n	 跳范围内可扰乱的恶意软件感染单位。\n
+s per Necropolis, which can be handy.\n</size>	，每座亡者之城可多建造一个，颇为实用。\n</size>
+ for this flagship.\n	 供此旗舰使用。\n
+\n\nTo defeat an Overlord, you must first defeat the 	\n\n要击败霸主，必须先击败 
+Wmhols: {0}\n	虫洞: {0}\n
+ with at least one Wormhole on them.\n	 上面至少有一座虫洞。\n
+ with at least one Migrant on them.\n	 上面至少有一位迁徙者。\n
+ (ARS) is one of the main ways to strengthen your fleets. It will grant the fleet that does the hack a new ship line.\n\n	 （ARS）是强化舰队的主要途径之一。完成入侵的舰队将获得一条新舰船线。\n\n
+. You may want to capture more planets to do so, or convert some Military Command Stations over.\n\n	。你可以攻占更多星球来实现，或将部分军事指挥站转换过来。\n\n
+ for a temporary boost in energy.\n\n	 以临时提升能量。\n\n
+. Capturing flagships is one of the major ways to get new ship lines.\n\n	。俘获旗舰是获取新舰船线的主要途径之一。\n\n
+ (ODSSes). These hacks will give all your planets, Battlestations, and citadels access to more turrets, minefields, or similar.\n\n	 （ODSS）。这些入侵将让你所有星球、战斗站和堡垒获得更多炮塔、地雷场或同类防御设施。\n\n
+\nGrants the 	\n授予 
+\n\nThey stay	\n\n它们保持
+\n\nDifferent command station types get more or fewer based on their 'Defensive Structure Cap Multiplier.'  Aka 	\n\n不同指挥站类型根据其「防御建筑容量倍数」获得或多或少的数量。即 
+\n\n<b>However, destroying them all will also increase the AI Progress by 	\n\n<b>不过，将它们全部摧毁也会使 AI 进度增加 
+ lurking that you need to deal with or avoid.\n	 潜伏其中，你需要应对或避开。\n
+ that you need to plan out a route to go get.\n	 ，你需要规划路线前去获取。\n
+ that turns out to be preferable.\n\n	 ，结果可能是更优选择。\n\n
+ can be important for defense.\n\n	 对防御可能很重要。\n\n
+: strengthens all forcefields; these can cover wormholes, or help protect your Home Command Station.\n	：强化所有力场；力场可覆盖虫洞，或协助保护你的主指挥站。\n
+: can make your production and repair go much faster.\n\n	：可大幅加快生产与维修速度。\n\n
+; this will be a significant economic boost and is highly recommended.\n\n	；这将带来显著的经济提升，强烈推荐。\n\n
+ in order to free them from the AI's control.\n\n	 ，以将它们从 AI 的控制下解放出来。\n\n
+ until the Antagonizer activates.\n\n	 ，直到挑衅者激活。\n\n
+ is currently Angry at you due to being hacked and will remain as such for {0} more seconds.\n\n	 因遭到入侵而对你愤怒，还将持续 {0} 秒。\n\n
+ is currently Angry at you, and will remain as such for {0} more seconds.\n\n	 目前对你愤怒，还将持续 {0} 秒。\n\n
+ strength on their Sphere world.\n\n	 战力，驻守于其 Sphere 星球。\n\n
+ strength near their military forces.\n\n	 战力，靠近其军事力量。\n\n
+ has unused building sockets.\n\nFilling sockets strengthens your defenses and unlocks capabilities.	 上有未使用的建筑插槽。\n\n填充插槽可增强你的防御并解锁能力。
+ for now.\n\n	，至少目前如此。\n\n
+Playr: {0}%\n	玩家: {0}%\n
