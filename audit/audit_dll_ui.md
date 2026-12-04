@@ -952,4 +952,4 @@ Total strength decrease of all ` → `
 
 **部署**：`deploy.ps1 -Force -IncludeExternalDlls`（23:15:18 落盘，809 XML 校验 0 失败），备份 `_backup\game_20261204_231549.zip`。核心 DLL 于 23:17 单独覆盖到游戏 `PatchedAssemblies`。未启动游戏。
 
-**遗留**：以「新 ctx 候选中不在旧 ctx 字面量池、且字典无译文」判定，6.012 新增未译 UI/MAYBE 串 **348 条**（初算 642 条是把 TSV 里的 `\t`/`\n` 转义当普通字符参与比对所致，已按真实字面量复核）；其中约 **262 条** 落在显示路径，其余为调试、异常与格式串。这批多为「彩色名词 + 英文后缀」的拼接片段，需按方法还原整句后再译。
+**遗留**：按 ctx 原文字面量直接比对（udit/_dump/AIWarExternalCode.ctx.tsv 新档 vs .prev6011 旧档，再排除字典已有译文），6.012 新增且未译的显示路径字符串约 **399 条**，集中在 TooltipHandler（80）、MouseoverHandler（72）、HandleMouseover（66）、ContentGetter（40）等，含少量单词标签（ABSORB、Dark Spire）。此前 642 / 348 两数均不可用：AIWarExternalCode.cand.tsv 是旧版残留，字面量带一层转义且与 6.012 池不一致。
