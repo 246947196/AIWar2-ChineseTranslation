@@ -932,3 +932,24 @@ Total strength decrease of all ` → `
 - `OptionDisplayPatch.dll` **43,008 B / C9B13D2799B0**（`DLLBin`、`GameData\ModdableLogicDLLs`、`BepInEx\plugins\ChineseTranslation` 三处一致）。
 - `dump-ldstr` 已含 `albedo`、`反照率`、`engine`、`引擎功率`、`mass`、`质量`、`。  `，说明规则已编译。
 - `deploy.ps1 -Force -IncludeExternalDlls`：809 XML 校验 0 失败；备份 `_backup\game_20261203_222505.zip`。未启动游戏。
+## 十四、6.012 Reaper Corruption 重打（2026-12-04）
+
+**背景**：Steam 于 12-03 20:01 标记更新（`27076104 → 27129303`，约 10.4 MB），12-04 22:02 落盘。三份 `GameData\ModdableLogicDLLs\AIWarExternal*.dll` 与全部 XML 被换回原版；`BepInEx\plugins\ChineseTranslation` 不在 depot 内，保留。新版本 `6012_ReaperCorruption`（December 3rd, 2026）。
+
+**XML**：`localize_xml.py build` 出 629 文件、替换 23,255 处。首轮 7 处未命中，均为 6.012 新增玩家类型前缀（`Spire Empire `、`Dyson Empire `、`Dyson Sidekick `、`Player Ark Sidekick `、`Scourge Empire `、`Uncontrolled Ark Sidekick `、`DZ Sidekick `，原文带尾随空格），补进 `zh_tm.tsv` 后缺口 0，`translation_gaps.tsv` 仅表头。
+
+**外部 DLL**：`patch_external_dlls.py --refresh-base` 取新基线后重打（`replaced=9897`），英文字面量池 18,843 → 19,074。
+- `AIWarExternalCode.dll` 4,199,424 B / **4DC188DB6D92**（基线 `D2CBAAF29B5F…`）
+- `AIWarExternalDeepProcessingCode.dll` 2,033,152 B / **B5FD4C5AC435**（基线 `F95969B77E6D…`）
+- `AIWarExternalVisualizationCode.dll` 310,272 B / **7A96DE5B46C9**（基线 `FBAA631BC47E…`）
+- `verify_audit_entries.py`：407 / 98 / 11 条，错误 0。
+- `DLLBin` 与游戏 `ModdableLogicDLLs` 三份哈希一致。
+
+**核心 DLL**：`ArcenAIW2Core`（1,996,288 B / `C2ECF999E2E8C833`）、`ArcenUniversal`（1,221,632 B / `2B4D7782E326A3C0`）、`ArcenAIW2Visualization`（177,664 B / `4C8D026B21595312`）虽被更新，但 `dump-ldstr` 字面量集合与 6.011 完全一致（7,043 / 3,341 / 540），只改代码未改串。按新原版重打：
+- `ArcenUniversal` 重抽 `full.json`/`extract.json` 并 `merge_all.py --force` 重建（162 条，无回归），另两份沿用原 `merged.json`；`ilpatch patch` 就地打补丁。
+- `verify_patch.py`：**794 / 162 / 13** applied，三份均 0 missing。
+- 产物：`ArcenAIW2Core.dll` 1,961,984 B / **F76C8DF2905E42FF**；`ArcenUniversal.dll` 1,207,808 B / **0F54DDF4B6115393**；`ArcenAIW2Visualization.dll` 176,640 B / **898E0F2D5F810608**。仓库 `PatchedAssemblies` 与游戏侧一致。
+
+**部署**：`deploy.ps1 -Force -IncludeExternalDlls`（23:15:18 落盘，809 XML 校验 0 失败），备份 `_backup\game_20261204_231549.zip`。核心 DLL 于 23:17 单独覆盖到游戏 `PatchedAssemblies`。未启动游戏。
+
+**遗留**：以「新 ctx 候选中不在旧 ctx 字面量池、且字典无译文」判定，6.012 新增未译 UI/MAYBE 串 **642 条**，集中在暗天顶后勤侧栏、收割者茧/月球入侵通知、戴森掠夺者、天顶拱门、灾祸阈值等新内容；其中大量是以 `\t` 起头的拼接片段，需按整句还原后再译。

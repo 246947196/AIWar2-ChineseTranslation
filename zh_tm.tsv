@@ -19758,3 +19758,10 @@ This upgrade will increase the mark level of Hybrid ships. (Hybrid ships require
 <color=#ffb37b>Upgrade:</color> Golem	<color=#ffb37b>升级：</color>魔像	item:display_name
 From the Ingame Main Menu Music mod. Which music plays on the main menu and in the game lobby.\\nTheme First: the Main Theme plays first, then tracks from the whole soundtrack in random order.\\nShuffle All: every track, the Main Theme among them, in random order.\\nTheme Only: the normal behaviour.\\nThe soundtrack is the same set of tracks you hear in game, so AI War Classic tracks only play here if they are turned on for in-game music too. A change takes effect at the next track.	来自游戏内主菜单音乐模组。主菜单和游戏大厅中播放哪首音乐。主题优先：先播放主主题曲，然后随机播放原声带中的曲目。全部随机：随机播放每首曲目，包括主主题曲。仅主题：只播放主主题曲（原有行为）。原声带与你在游戏中听到的是同一组曲目，因此只有在游戏内音乐也开启时，AI War Classic 曲目才会在此播放。更改会在下一首曲目时生效。	setting:description
 Music: Main Menu Music	音乐：主菜单音乐	setting:display_name
+Spire Empire 	尖塔帝国	player_type:uncontrolled_name
+Dyson Empire 	戴森帝国	player_type:lobby_prefix
+Dyson Sidekick 	戴森球伙伴	player_type:lobby_prefix
+Player Ark Sidekick 	玩家方舟伙伴	player_type:lobby_prefix
+Scourge Empire 	灾祸帝国	player_type:uncontrolled_name
+Uncontrolled Ark Sidekick 	失控方舟伙伴	player_type:uncontrolled_name
+DZ Sidekick 	黑暗天顶伙伴	player_type:lobby_prefix
