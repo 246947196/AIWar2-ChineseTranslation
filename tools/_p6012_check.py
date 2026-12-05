@@ -12,6 +12,7 @@ ILP = os.path.join(PROJECT, 'tools', 'ilpatch')
 ASM = 'AIWarExternalCode'
 PH = re.compile(r'\{(\d+)\}|%s|%d')
 CJK = re.compile(r'[\u4e00-\u9fff]')
+CJK_PUNCT = '：，。、；！？（）「」『』—…'
 
 
 def unescape(s):
@@ -98,14 +99,14 @@ def main():
             if sorted(PH.findall(e)) != sorted(PH.findall(z)):
                 problems.append('占位符不一致 %s -> %s' % (sorted(PH.findall(e)), sorted(PH.findall(z))))
             if e.startswith(' ') != z.startswith(' '):
-                # 译文用中文标点接续时允许省掉前导空格
-                if not (e.startswith(' ') and z[:1] in '，。；：、！？）」』'):
+                # 中文译文不需要前导空格；只有译文以 ASCII 词字符开头时才检查是否会粘连
+                if z[:1].isascii() and (z[:1].isalnum() or z[:1] in '&<(#_'):
                     problems.append('前导空格不一致')
             if e.endswith('\n') != z.endswith('\n'):
                 problems.append('结尾换行不一致')
             if e.startswith('\n') != z.startswith('\n'):
                 problems.append('开头换行不一致')
-            if not CJK.search(z):
+            if not CJK.search(z) and not any(c in CJK_PUNCT for c in z):
                 problems.append('译文无中文')
             if e in ex and ex[e].strip() and ex[e].strip() != z.strip():
                 problems.append('与既有译文不同: %r' % ex[e][:40])

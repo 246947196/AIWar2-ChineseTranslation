@@ -499,7 +499,7 @@ Each Elderling has a territory they will patrol. If you can reduce the AI forces
 \n<color=#c74639>Not Possible:</color> 	\n<color=#c74639>无法实现：</color> 
 . Essence is used to upgrade your Necropolises and Flagships.\n\n	。精华用于升级你的亡者之城与旗舰。\n\n
 Elderlings are also valuable because hacking stronger Elderlings can grant you the most powerful flagship variants. You can also hack an Elderling to track its location, or to attract elderlings you have tracked.\n\n	长者同样珍贵：入侵更强的长者可让你获得最强大的旗舰变体。你也可以入侵一头长者以追踪其位置，或吸引已追踪的长者。\n\n
-\nState of 	\n状态： 
+\nState of 	\n状态：
 \nState of Nanocaust Fireteams for  <	\n纳米灾疫火力队，强度 <
  at any necromancer shipyard.\n	 在任意死灵法师船坞。\n
 Imperial Spire\n	帝国尖塔\n
@@ -647,3 +647,44 @@ Wmhols: {0}\n	虫洞: {0}\n
  has unused building sockets.\n\nFilling sockets strengthens your defenses and unlocks capabilities.	 上有未使用的建筑插槽。\n\n填充插槽可增强你的防御并解锁能力。
  for now.\n\n	，至少目前如此。\n\n
 Playr: {0}%\n	玩家: {0}%\n
+ has 	拥有 
+ Marauder Fireteams for  <	 支掠夺者火力队，强度 <
+ seconds.\n	 秒后。\n
+Zenith Architrave</color> 	天顶额枋</color> 
+No fireteams\n	没有火力队\n
+Not in fireteam mode\n	未处于火力队模式\n
+Total Warden Strength: 	守卫总强度： 
+>:\n	>：\n
+ spawners ( 	 座生成器（
+ warping in) and 	 座跃迁中）以及 
+ pioneers. When it reaches 	 名先驱。当达到 
+ planets, it will trigger a civil war.\n	 颗行星时，将引发内战。\n
+Civil War Disabled For Me\n	内战对我已禁用\n
+Other Architraves will attack me in 	其他额枋将在 
+Pioneers will spawn in 	先驱将在 
+The Architrave will add to its territory in 	额枋将在 
+This ZA is friendly towards 	此额枋对 
+ player factions: 	 个玩家派系友好：
+ faction 	 派系 
+This Architrave is in 	此额枋处于 
+civil war	内战
+war	战争
+peace	和平
+ and is below max territory size (num spawners 	，且低于领地上限（生成器数 
+ (warping 	（跃迁中 
+) , territory size 	），领地规模 
+, max territory size 	，领地上限 
+ and is TOO DAMN BIG\n	，而且实在太大了\n
+ and is at or above max territory size.\n	，且已达到或超过领地上限。\n
+Pioneer spawning was interrupted 	先驱生成被打断 
+Time last civil war ended 	上次内战结束时间 
+Metal reserves: 	金属储备： 
+, golem reserves: 	，巨像储备： 
+, defensive metal reserves: 	，防御金属储备： 
+Income last second 	上一秒收入 
+\tTerritory: 	\t领地： 
+\nTotal Strength Allowed in peace 	\n和平期允许的总战力 
+ and in war: 	，战争期： 
+\nFireteams:\n	\n火力队：\n
+Total strength in fireteams: 	火力队总战力： 
+).\n	）。\n

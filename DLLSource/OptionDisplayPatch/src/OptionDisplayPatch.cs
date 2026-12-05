@@ -885,6 +885,50 @@ namespace OptionDisplayPatch
             });
         }
 
+        // ================== 派系状态面板（Get*StateForDisplay）显示层 ==================
+        // 这几段是「数值 + 单位后缀」拼出来的句子，后缀字面量与其它面板共用，
+        // 在字典里只能全局替换（如 " seconds.\n"）。这里按方法 + 前一个字面量
+        // 定向改写，把共用后缀补成完整动词，避免"5 秒后入侵"串到先驱生成等句子上。
+        private static IEnumerable<CodeInstruction> HunterStateTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                // Total Hunter Strength: N.
+                new LitRule(".\n", "。\n", 1),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> WardenStateTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                // Total Warden Strength: N.
+                new LitRule(".\n", "。\n", 1),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> MarauderStateTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                // The marauders will invade in N seconds.
+                new LitRule(" 秒后。\n", " 秒后入侵。\n", 0, "掠夺者将在 "),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> ZenithArchitraveStateTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                // Other Architraves will attack me in N seconds（无句号）
+                new LitRule(" 秒\n", " 秒后攻击我\n", 0, "其他额枋将在 "),
+                // Pioneers will spawn in N seconds.
+                new LitRule(" 秒后。\n", " 秒后生成。\n", 0, "先驱将在 "),
+                // The Architrave will add to its territory in N seconds.
+                new LitRule(" 秒后。\n", " 秒后扩张领地。\n", 0, "额枋将在 "),
+            });
+        }
+
         private void PatchEntityTooltipLiterals()
         {
             PatchTooltipMethod("Arcen.AIW2.External.EntityAttrText", "Write",
@@ -897,6 +941,14 @@ namespace OptionDisplayPatch
                 nameof(PrototypeSystemInfoTranspiler), "原型悬浮系统信息", 19);
             PatchTooltipMethod("Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo", "_GetTextForEntity",
                 nameof(PrototypeEntityTextTranspiler), "原型悬浮单位说明", 14);
+            PatchTooltipMethod("Arcen.AIW2.External.MarauderFactionBaseInfo", "GetMarauderStateForDisplay",
+                nameof(MarauderStateTranspiler), "掠夺者状态面板", 1);
+            PatchTooltipMethod("Arcen.AIW2.External.AIHunterFactionBaseInfo", "GetHunterFleetStateForDisplay",
+                nameof(HunterStateTranspiler), "猎手状态面板", 1);
+            PatchTooltipMethod("Arcen.AIW2.External.AIWardenFactionBaseInfo", "GetWardenFleetStateForDisplay",
+                nameof(WardenStateTranspiler), "守卫状态面板", 1);
+            PatchTooltipMethod("Arcen.AIW2.External.ZenithArchitraveFactionBaseInfo", "GetZenithArchitraveStateForDisplay",
+                nameof(ZenithArchitraveStateTranspiler), "天顶额枋状态面板", 1);
         }
 
         private void PatchTooltipMethod(string typeName, string methodName, string transpilerName, string label,

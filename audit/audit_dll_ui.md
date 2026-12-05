@@ -982,3 +982,22 @@ Total strength decrease of all ` → `
 - `deploy.ps1 -Force -IncludeExternalDlls`（12-04 23:53 落盘），备份 `_backup\game_20261204_235316.zip`；`DLLBin` 与 `GameData\ModdableLogicDLLs` 九份 DLL 哈希全部 SAME。未启动游戏。
 
 **遗留**：Hunter / Warden / Marauder / Zenith Architrave 的 `Get*StateForDisplay` 状态面板仍夹有 6.011 存量英文（如 ` Marauder Fireteams for  <`），不属「6.012 新增」口径；若要收口，另开一轮按 `Get*StateForDisplay` 方法族整段处理。
+
+## 十六、派系状态面板收口（Hunter / Warden / Marauder / 天顶额枋，2026-12-05）
+
+**范围**：`AIHunterFactionBaseInfo::GetHunterFleetStateForDisplay`、`AIWardenFactionBaseInfo::GetWardenFleetStateForDisplay`、`MarauderFactionBaseInfo::GetMarauderStateForDisplay`、`ZenithArchitraveFactionBaseInfo::GetZenithArchitraveStateForDisplay` 四个方法内的存量英文（第十五节遗留）。做法仍以 `dnlib` 按 IL 偏移还原整句（`tools\_dump_state.ps1`），不逐条硬翻。
+
+**两层处理**：
+1. **字典覆盖层**（`manual_zh.AIWarExternalCode.tsv`，42 条）：只收全局唯一、或全局语义一致的字面量。含 9 条**旧译修正**——` has ` 误作「列火车」、` Marauder Fireteams for  <` 误作「> 的 」、`Zenith Architrave` 误作「天顶拱顶石」、`No fireteams`「没有火队」、`Not in fireteam mode`「未处于火队模式」、Warden 总强度整句英文、`:>` 半角冒号、`\nState of ` 多余尾空格等。
+2. **方法级规则**（`OptionDisplayPatch`，4 个转写器 / 6 条 `LitRule`）：` seconds.\n` 是跨 13 个方法共用的后缀，字典旧值「 秒后入侵。」会串到先驱生成、领地扩张等句子；改为「 秒后。」后，在 Marauder / 天顶额枋方法内按「前一个字面量」定向补动词（入侵 / 生成 / 扩张领地），另把 ` seconds\n` 补成「秒后攻击我」、Hunter/Warden 结尾句号改中文句号。
+
+**结果**：四个面板除颜色值（`a1ffa1` 等）与内部键（`CivilWarEnabled`、`...-strengthPerPlanet`）外，全部为中文；`>:` 改全角、`).` 改「）。」。
+
+**验证**：
+- `tools\_p6012_check.py` / `tools\_p6012_verify.py`：42 / 42 条英文原文已从游戏侧 DLL 消失、译文命中；第十五节 242 条复检仍 0 问题。
+- `verify_audit_entries.py --asm AIWarExternalCode`：690 条 / 错误 0 / 警告 0 / 占位符 0 / 冲突 0。
+- `patch_external_dlls.py`：`replaced=10211 skipped=29090 dropped=0`；含中文 ldstr 5,933 / 18,842。
+
+**产物**：`AIWarExternalCode.dll` 4,181,504 B / **451BD69A822F**；`OptionDisplayPatch.dll` **E5D96B4294E7**（DLLBin、GameData\ModdableLogicDLLs、BepInEx\plugins\ChineseTranslation 三处一致）。
+
+**部署**：`deploy.ps1 -Force -IncludeExternalDlls`（17:43 落盘，9 份 DLL + 插件），备份 `_backup\game_20261205_174348.zip`。游戏未运行。

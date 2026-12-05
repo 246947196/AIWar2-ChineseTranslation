@@ -24,10 +24,10 @@ subprocess.run([EXE, 'dump-ldstr', DLL, TMP], check=True, capture_output=True)
 pool = set(json.load(open(TMP, encoding='utf-8')))
 os.remove(TMP)
 
+FILES = sys.argv[2:] or [os.path.join(PROJECT, 'audit', '_dump', 'p6012', 'zh_p%d.tsv' % i) for i in range(1, 6)]
 bad = 0
 n = 0
-for i in range(1, 6):
-    p = os.path.join(PROJECT, 'audit', '_dump', 'p6012', 'zh_p%d.tsv' % i)
+for p in FILES:
     for line in open(p, encoding='utf-8'):
         line = line.rstrip('\n')
         if not line.strip():
