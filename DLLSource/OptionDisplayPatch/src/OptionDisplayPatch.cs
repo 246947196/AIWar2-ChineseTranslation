@@ -929,6 +929,66 @@ namespace OptionDisplayPatch
             });
         }
 
+        // ================== 「总计 / Total」片段一族 ==================
+        // 能量面板列头、哨站召唤战力、朝圣者历史、死灵法师获取历史、威胁面板里的
+        // 半角括号/英文单位，字面量多为共用短串，只在具体显示方法上改写。
+        private static IEnumerable<CodeInstruction> EnergyColumnLabelTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                new LitRule("Unit", "单位"),
+                new LitRule("Units", "单位"),
+                new LitRule("Count", "数量"),
+                new LitRule("Each", "每个"),
+                new LitRule("Hidden", "隐藏"),
+                new LitRule("Own", "自有"),
+                new LitRule("From planet owner", "来自星球所有者"),
+                new LitRule("Share", "份额"),
+                new LitRule("Total", "总计"),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> OutguardSummonTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                // (Mark N) → （等级 N）
+                new LitRule(")", "）", 0, "（等级 "),
+                // 半角括号的 +AIP 提示
+                new LitRule("   <color=#888888>(+", "   <color=#888888>（+"),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> PilgrimHistoryTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                // N (Name Temen): → N（Name 特门）：
+                new LitRule(" (", "（"),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> NecromancerHistoryTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                // 总计 5: 3 → 总计 5：3
+                new LitRule(": ", "：", 0, "\n总计 "),
+            });
+        }
+
+        private static IEnumerable<CodeInstruction> ThreatWindowTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return ApplyLitRules(instructions, new LitRule[]
+            {
+                // (+N <1) → （+N <1）
+                new LitRule(" (+", "（+"),
+                new LitRule(")", "）", 0, "<1"),
+                // 句末半角句号
+                new LitRule(".\n", "。\n"),
+            });
+        }
+
         private void PatchEntityTooltipLiterals()
         {
             PatchTooltipMethod("Arcen.AIW2.External.EntityAttrText", "Write",
@@ -949,6 +1009,16 @@ namespace OptionDisplayPatch
                 nameof(WardenStateTranspiler), "守卫状态面板", 1);
             PatchTooltipMethod("Arcen.AIW2.External.ZenithArchitraveFactionBaseInfo", "GetZenithArchitraveStateForDisplay",
                 nameof(ZenithArchitraveStateTranspiler), "天顶额枋状态面板", 1);
+            PatchTooltipMethod("Arcen.AIW2.External.Window_EnergyPopout", "GetColumnLabel",
+                nameof(EnergyColumnLabelTranspiler), "能量面板列头");
+            PatchTooltipMethod("Arcen.AIW2.External.Window_InGameSidebarOutguard", "GetExpectedSummonStrength",
+                nameof(OutguardSummonTranspiler), "哨站召唤战力", 4);
+            PatchTooltipMethod("Arcen.AIW2.External.Window_ResourceBar+tFactionResource3", "AppendPilgrimHistory",
+                nameof(PilgrimHistoryTranspiler), "朝圣者历史", 3);
+            PatchTooltipMethod("Arcen.AIW2.External.Window_ResourceBar+tNecromancerEsssence", "GetNecromancerAcquisitionHistory",
+                nameof(NecromancerHistoryTranspiler), "死灵法师获取历史", 2);
+            PatchTooltipMethod("Arcen.AIW2.External.Window_ResourceBar+tThreat", "ThreatWindow_FillText",
+                nameof(ThreatWindowTranspiler), "威胁面板", 1);
         }
 
         private void PatchTooltipMethod(string typeName, string methodName, string transpilerName, string label,

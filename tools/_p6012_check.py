@@ -88,7 +88,7 @@ def main():
             total += 1
             e, z = unescape(en), unescape(zh)
             problems = []
-            if e not in pool:
+            if e not in pool and e not in ex:
                 problems.append('原文不在 ldstr 池')
             if e in prot:
                 problems.append('命中安全闸 ' + ','.join(prot[e]))
@@ -109,7 +109,7 @@ def main():
             if not CJK.search(z) and not any(c in CJK_PUNCT for c in z):
                 problems.append('译文无中文')
             if e in ex and ex[e].strip() and ex[e].strip() != z.strip():
-                problems.append('与既有译文不同: %r' % ex[e][:40])
+                print('~~ %s  覆盖既有译文 %r -> %r' % (os.path.basename(path), ex[e][:26], z[:26]))
             if '\n' in zh or '\r' in zh:
                 problems.append('译文含真实换行')
             if problems:

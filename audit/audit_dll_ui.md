@@ -1001,3 +1001,28 @@ Total strength decrease of all ` → `
 **产物**：`AIWarExternalCode.dll` 4,181,504 B / **451BD69A822F**；`OptionDisplayPatch.dll` **E5D96B4294E7**（DLLBin、GameData\ModdableLogicDLLs、BepInEx\plugins\ChineseTranslation 三处一致）。
 
 **部署**：`deploy.ps1 -Force -IncludeExternalDlls`（17:43 落盘，9 份 DLL + 插件），备份 `_backup\game_20261205_174348.zip`。游戏未运行。
+
+## 十七、「总计 / Total」片段一族收口（2026-12-05）
+
+**范围**：`Get*StateForDisplay` 之外、Hunter/Warden 那类「总计：N 目标星球 X」旧句里夹的半角括号与英文单位，并顺带把同类 `Total:` / `总计` 片段整体扫一遍。先按 IL 偏移还原整句（`tools\_scan_lits.ps1` 按 `Total|总计` 扫当前 DLL 命中 109 处，`tools\_dump_methods.ps1` 再逐方法转储），据此区分「字典可收」与「必须落在方法规则」。
+
+**真问题与落点**：
+1. **字典覆盖层 21 条**（`manual_zh.AIWarExternalCode.tsv`）：` Target Planet ` → 「，目标星球 」（Hunter/Warden 总计行语序为「总计：<强度> 目标星球 <名>」，补逗号）；`Null Target Planet\n\n` → 「无目标星球\n\n」；哨站 ` (Mark ` → 「（等级 」、`one of ` → 「共 」、` ship types, such as ` → 「 种舰船，例如 」、` AIP)</color>` → 「 AI 进度）</color>」；朝圣者 ` runs, `/` run, `/`average `/` Temen):  `/`returned empty`；天灾 `Total Scourge Strength in `、` fireteams: <color=#ff0000>`；暗黑天顶 `Total DZ Strength: <color=#ff0000>`；入侵 ` Total Estimate: `；`\nHere is how you got your Essence: \n` → 「\n以下是你获取精华的方式：\n」（顺手清掉句内残留 Essence）；以及 5 种 `</color>.` 句末半角句号变体（`. ` / `.\n` / `.\n ` / `.\n\n` / `.</b>`）。
+2. **方法级规则（`OptionDisplayPatch`，5 个转写器 + 6 个挂钩）**：`Window_EnergyPopout::GetColumnLabel`（列头 Unit/Units/Count/Each/Hidden/Own/From planet owner/Share/Total 九个共用短串，只在列头方法内替换）；`Window_InGameSidebarOutguard::GetExpectedSummonStrength`（`（等级 ` 后的 `)` 改全角、`   <color=#888888>(+` 改全角括号）；`tFactionResource3::AppendPilgrimHistory`（` (` → 「（」）；`tNecromancerEsssence::GetNecromancerAcquisitionHistory`（2 参重载，`\n总计 ` 后的 `: ` → 「：」）；`tThreat::ThreatWindow_FillText`（` (+` → 「（+」、`<1` 后的 `)` → 「）」、「.\n」→「。\n」）。Hunter 的句末句号沿用第十六节 `HunterStateTranspiler` 现有 `.\n` 规则，未重复挂钩。
+
+**两处判据纠偏**（写进流程，供后续复用）：
+- `\n以下是你获取 Essence 的方式：\n` 并不是 DLL 里的英文原文，而是早前字典把 `\nHere is how you got your Essence: \n` 译成的中文值；拿中文串当键永远打不上补丁。凡「改译已中文化串」必须先反查字典值定位英文键。
+- ` Target Planet ` 与 ` attack waves on planet ` 都指向「 目标星球 」；`ilpatch` 一次映射不链式，中文→中文的二次覆盖对原始 ldstr 无效，必须在英文键上直接写最终译文。同时删掉 tsv 中两条已失效的中文键行（` 目标星球 `、`\n以下是你获取 Essence 的方式：\n`）。
+
+**保留英文（正当项）**：颜色值（`a1ffa1`/`ff0000`/`ff0909`/`ffce78`）、内部键（`HumanMarauders`、`ZenithArchitrave`、`DarkZenithSvikari` 等派系键、`Debug_Tooltip`、`ForApkallu`）、调试串（`threat entity {0} on {1} …`）、数字格式 `#,##0`。
+
+**验证**：
+- `patch_external_dlls.py`（无 `--refresh-base`）：`original=39301 replaced=10251 skipped=29050 dropped=0`；含中文 ldstr 5,945 / 18,841。
+- `verify_audit_entries.py --asm AIWarExternalCode`：711 条 / 错误 0 / 警告 0 / 占位符 0 / 冲突 0。注：该脚本读 `audit\_dump\AIWarExternalCode.json`，本轮误用译文产物刷新导致 691 条假报「原文不在池」，已改用基线 `DLLBin\_base\AIWarExternalCode.dll` 重抽（19,074 条）。
+- `tools\_p6012_verify.py DLLBin\AIWarExternalCode.dll audit\_dump\p6012\zh_total.tsv`：21 / 21 条英文原文消失、译文命中，问题 0。
+- IL 复核：Hunter 总计行现为「总计：<强度>，目标星球 <名>」，`空目标星球` 已归零；哨站 `（等级 `、朝圣者 `（…特门）：` 均已成形。
+
+**产物**：`AIWarExternalCode.dll` 4,181,504 B / **29BB4276E1BD**；`OptionDisplayPatch.dll` **6A88D7C4F6F9**（DLLBin、GameData\ModdableLogicDLLs、BepInEx\plugins\ChineseTranslation 三处一致）。
+
+**部署**：`deploy.ps1 -Force -IncludeExternalDlls`（17:52 落盘），备份 `_backup\game_20261205_175317.zip`。游戏未运行（`Get-Process AIWar2` 无输出）。
+
