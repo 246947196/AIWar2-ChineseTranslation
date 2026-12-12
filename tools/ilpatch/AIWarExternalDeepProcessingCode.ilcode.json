@@ -1,6 +1,6 @@
 {
   "_comment": "ilpatch patch-code 规格：method-scoped 代码补丁。不要随意改动 expect 条数——条数不符说明游戏代码变了，必须先重新审。",
-  "_why": "原版用 AddConversionToListByName(list, \"Make Izumite\") 按 DisplayName 比较；汉化后 display_name 变中文，比较失败。改为按 InternalName 比较后，实参必须是 XML 的 name 属性（Make Red/Green/White/Black/Blue）。",
+  "_why": "原版用 AddConversionToListByName(list, \"Make Izumite\") 按 DisplayName 比较；汉化后 display_name 变中文，比较失败。改为按 InternalName 前缀比较后，实参必须是 XML 的 name 属性前缀（Make Red/Green/White/Black/Blue），变体表里的 \"Make Red (aiallied)\" 等也会命中。",
   "displayToInternal": [
     {
       "type": "DarkZenithFactionDeepInfoRoot",

@@ -1259,7 +1259,7 @@ spec（`tools/ilpatch/<asm>.ilcode.json`）两类动作，都按「类型+方法
 
 | 动作 | 含义 |
 |------|------|
-| `displayToInternal` | 把该方法体内所有 `ldfld ArcenDynamicTableRow::DisplayName` 换成 `::InternalName`；`expect` 核对替换条数，条数不符直接报错（游戏改代码时必须重新审） |
+| `displayToInternal` | 把该方法体内所有 `ldfld ArcenDynamicTableRow::DisplayName` 换成 `::InternalName`，**并把紧跟着的等值比较改写成前缀匹配**（`ldstr/ldarg …; call op_Equality` → `callvirt StartsWith`）；`expect` 核对条数，条数不符直接报错（游戏改代码时必须重新审）。`match:"equal"` 可只换字段、保留等值 |
 | `ldstr` | 把方法体内第 N 次出现的某个 ldstr 换成另一串；`occurrence` 从 1 数起，0=全部 |
 
 本次落地：
@@ -1275,6 +1275,47 @@ spec（`tools/ilpatch/<asm>.ilcode.json`）两类动作，都按「类型+方法
 | AIWarExternalDeepProcessingCode | `HandleTerminiiAndEpistyles` | 2 处 DisplayName→InternalName（`Build Transport`/`Build Epistyle` 的判断） |
 
 `patch_external_dlls.py` 在 ilpatch 之后自动跑 `patch-code`（spec 存在才跑），每次从基线重来，天然幂等。
+
+### 第二版：只换字段不够，必须同时改成前缀匹配（20:41 现场纠正）
+
+第一版只把 `ldfld DisplayName` 换成 `InternalName`，比较仍是 `==`。部署后 20:41 重开进图，
+`debugCode 900` 和 `code 310` 仍然成对刷。原因是转换表**按阵营分成 5 个文件**：
+
+| 文件 | 记录名 |
+|------|--------|
+| `DarkZenithResourceConversion.xml` | `Build Harvester` / `Make Red` / …（无后缀，全旗标 false） |
+| `..._AIAllied.xml` | `Build Harvester (aiallied)` / `Make Red (aiallied)` / … `ForAIAllied="true"` |
+| `..._HumanAllied.xml` | `… (human)` |
+| `..._MinorFactionAllied.xml` | `… (minorfaction)` |
+| `..._Player.xml` | `… (player)` |
+
+英文 `display_name` 五份**一模一样**（中文译文也一模一样：建造采矿船 / 制造伊祖米特 …），
+所以原版拿 `DisplayName` 做等值比较，能一次命中所有变体；换成 `InternalName ==` 后只命中
+无后缀的通用表，AIAllied / Player 等派系依旧 0 条 → 还是崩。
+
+正确等价改写是 **`InternalName.StartsWith(键)`**：
+`ldfld DisplayName; ldstr 键; call String::op_Equality` → `ldfld InternalName; ldstr 键; callvirt String::StartsWith`。
+`patch-code` 现在就是这么做的（`match` 默认 `prefix`；配对不上就整条失败，不半改）。
+
+### 数据侧验证（不依赖实机）
+
+把五份 XML 的 430 条记录连旗标一起解析，按 `AddMetalHarvesterBuildablesToList` /
+`AddConversionToListByName` 的过滤条件，对全部 5 种阵营旗标组合（无 / human / minorfaction /
+aiallied / player）各跑一遍前缀匹配：
+
+- 每种组合下 `Build Harvester`、`Build Epistyle`、`Build Transport`、`Build White Terminus`、
+  `Build Blue Terminus`、`Make Red/Green/White/Black/Blue` **各恰好命中 1 条**
+- 430 条记录里 344 条带旗标，旗标组合互斥，不会重复命中
+
+即任何阵营状态下 `ConversionList` 都不可能为空，这条崩溃链从数据层面被堵死。
+
+### 旧存档会不会自己好
+
+会。`InitializeResourceConversionsIfNecessary` 的提前返回条件是
+`ConversionList.Count != 0 || ConversionBag.InternalListSize != 0`；坏档里表是空的、`HasList` 是 true，
+所以下一次 tick 会重新跑初始化，用新逻辑填满，之后不再抛。
+20:41 那次报错发生在 `完整地图生成完成` 之后 3 秒，是**新开局地图生成**时新建的终端 #2157，
+与读档无关。
 
 ### 为什么不直接翻 display_name
 
@@ -1299,6 +1340,17 @@ spec（`tools/ilpatch/<asm>.ilcode.json`）两类动作，都按「类型+方法
 - `patch-code` 自带 `expect` 条数核对 + 写盘回读复核（改完重新 Load，数一遍还剩几条 DisplayName）
 - 部署后对游戏目录 DLL 反汇编抽查：三个方法 `DisplayName=0`，徽标指令为中文、比较指令仍英文
 - 部署脚本 XML 校验 809 个文件 0 失败
-- **未做实机验证**：DZ 终端要开局跑到黑暗天顶入侵才能复现，留给下一轮进游戏确认
-  （观察点：`ArcenDebugLog.txt` 里不应再出现 `Failed to initialize conversion list` / `doesn't have a list`）
+- 新开一局实机验证通过（20:52:30 完整地图生成，seed 15795116、22 阵营，与 20:41 那次报错局
+  同一套大厅设置和种子；30 秒内 `HandleTerminiiAndEpistyles` / `code 900` 一条都没刷）
+
+### 踩过的坑（写给自己）
+
+- 第一版只换字段不换比较（`InternalName ==`），部署后仍然每 tick 报——变体表带后缀，等值命中不了。
+- 20:46 那次重建因为 `DLLBin\AIWarExternalVisualizationCode.dll` 被临时占用，ilpatch 写了
+  `.new.dll` 而 python 搬移失败，脚本中断：结果外部 DLL 的哈希记录没更新，可视化层被打回
+  原版 `7AE8B17C`。已重新重建并确认三件套为 `03F8B840 / 62A2E7BE / B2395E6F`。
+  **教训：`patch_external_dlls.py` 用管道跑时，管道退出码不是 python 的退出码——
+  要单独看 `$LASTEXITCODE`，并检查 `DLLBin` 里有没有 `.new.dll` 残留。**
+- `GetConversionFromListByNameIfPossible` 本来就同时比 `DisplayName.Contains` 和
+  `InternalName.Contains`，天然吃前缀，不用改。
 

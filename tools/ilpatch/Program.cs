@@ -235,8 +235,15 @@ class Program
     // DisplayName（会被汉化的 display_name）做**逻辑比较**，汉化后比较必然失败
     // （典型：Dark Zenith 终端 ConversionList 为空 → 崩溃）。ldstr 补丁只能改字符串，
     // 改不了字段读取，所以这里按方法精确改指令：
-    //   displayToInternal  把方法体内所有 ldfld ...::DisplayName 换成 ...::InternalName
-    //                      （核对替换条数，条数不符即报错，防止游戏更新后静默错位）
+    //   displayToInternal  把方法体内所有 ldfld ...::DisplayName 换成 ...::InternalName，
+    //                      并把紧跟着的等值比较改写成前缀匹配（match=prefix，默认）：
+    //                        ldstr/ldarg "Build Harvester"; call String::op_Equality
+    //                     →  callvirt String::StartsWith
+    //                      为什么必须前缀：DZ 转换表按阵营分文件，同一件事在变体表里叫
+    //                      "Build Harvester (aiallied)" / "(human)" / "(player)" / "(minorfaction)"，
+    //                      而英文 display_name 五份完全一样 —— 原版靠 DisplayName 等值一次命中
+    //                      所有变体；换 InternalName 后必须用前缀才等价。
+    //                      match=equal 时只换字段、保留等值比较。
     //   ldstr              把方法体内第 N 次出现的某个 ldstr 换成另一串
     //                      （用于「同一个字面量既当比较键又当显示文本」的情况：
     //                        只改显示那一条指令，比较那条保持英文）
@@ -253,6 +260,7 @@ class Program
         public string Type { get; set; } = "";
         public string Method { get; set; } = "";
         public int Expect { get; set; }
+        public string Match { get; set; } = "prefix";   // prefix | equal
     }
 
     internal class LiteralSwap
@@ -291,6 +299,20 @@ class Program
         return new MemberRefUser(module, targetName, new FieldSig(orig.FieldSig.Type), declType);
     }
 
+    /// <summary>instance bool System.String::StartsWith(string)，用本模块自己的 corlib 引用拼出来。</summary>
+    static IMethod StartsWithRef(ModuleDef module)
+    {
+        foreach (var mr in module.GetMemberRefs())
+        {
+            if (mr.MethodSig != null && mr.Name == "StartsWith"
+                && mr.MethodSig.Params.Count == 1 && mr.MethodSig.HasThis)
+                return mr;
+        }
+        var strRef = module.CorLibTypes.String.ToTypeDefOrRef();
+        var sig = MethodSig.CreateInstance(module.CorLibTypes.Boolean, module.CorLibTypes.String);
+        return new MemberRefUser(module, "StartsWith", sig, strRef);
+    }
+
     static int PatchCode(string[] args)
     {
         if (args.Length < 3) { Console.WriteLine("need dll + spec.json"); return 1; }
@@ -317,22 +339,46 @@ class Program
         {
             foreach (var s in spec.DisplayToInternal)
             {
+                var prefix = !string.Equals(s.Match, "equal", StringComparison.OrdinalIgnoreCase);
                 int n = 0;
                 foreach (var m in FindMethods(module, s.Type, s.Method))
-                    foreach (var instr in m.Body.Instructions)
+                {
+                    var instrs = m.Body.Instructions;
+                    for (int i = 0; i < instrs.Count; i++)
                     {
+                        var instr = instrs[i];
                         if (instr.OpCode != OpCodes.Ldfld) continue;
                         if (instr.Operand is not IField f) continue;
                         if (f.Name != "DisplayName") continue;
+
+                        // 先找配对比较再改字段，配对不上就整条失败（不半改）
+                        int eq = -1;
+                        if (prefix)
+                        {
+                            for (int j = i + 1; j <= i + 2 && j < instrs.Count; j++)
+                            {
+                                if (instrs[j].OpCode != OpCodes.Call) continue;
+                                if (instrs[j].Operand is not IMethod im) continue;
+                                if (im.Name != "op_Equality") continue;
+                                if (im.MethodSig == null || im.MethodSig.Params.Count != 2) continue;
+                                eq = j;
+                                break;
+                            }
+                            if (eq < 0)
+                                throw new Exception($"{s.Type}::{s.Method}: DisplayName read at IL_{instr.Offset:X4} has no paired op_Equality — refuse to half-patch");
+                            instrs[eq].OpCode = OpCodes.Callvirt;
+                            instrs[eq].Operand = StartsWithRef(module);
+                        }
                         instr.Operand = FieldRefFor(module, f, "InternalName");
                         n++;
                     }
+                }
                 if (s.Expect > 0 && n != s.Expect)
                     throw new Exception($"{s.Type}::{s.Method}: expected {s.Expect} DisplayName reads, found {n} (game version changed? re-audit the spec)");
                 if (n == 0)
                     throw new Exception($"{s.Type}::{s.Method}: no DisplayName read found");
                 fields += n;
-                Console.Error.WriteLine($"[patch-code] {s.Type}::{s.Method}: {n} x DisplayName -> InternalName");
+                Console.Error.WriteLine($"[patch-code] {s.Type}::{s.Method}: {n} x DisplayName -> InternalName ({(prefix ? "prefix StartsWith" : "equal")})");
             }
         }
         if (spec.Ldstr != null)
@@ -377,9 +423,19 @@ class Program
             if (spec.DisplayToInternal != null)
                 foreach (var s in spec.DisplayToInternal)
                     foreach (var m in FindMethods(verify, s.Type, s.Method))
+                    {
+                        int startsWith = 0;
                         foreach (var instr in m.Body.Instructions)
+                        {
                             if (instr.OpCode == OpCodes.Ldfld && instr.Operand is IField f && f.Name == "DisplayName")
                                 stillDisplay++;
+                            if (instr.OpCode == OpCodes.Callvirt && instr.Operand is IMethod im && im.Name == "StartsWith")
+                                startsWith++;
+                        }
+                        if (!string.Equals(s.Match, "equal", StringComparison.OrdinalIgnoreCase)
+                            && s.Expect > 0 && startsWith != s.Expect)
+                            throw new Exception($"round-trip verify failed: {s.Type}::{s.Method} has {startsWith} StartsWith calls, expected {s.Expect}");
+                    }
             if (spec.Ldstr != null)
                 foreach (var s in spec.Ldstr)
                     foreach (var m in FindMethods(verify, s.Type, s.Method))

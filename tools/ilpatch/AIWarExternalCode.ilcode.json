@@ -1,6 +1,7 @@
 {
   "_comment": "ilpatch patch-code 规格：method-scoped 代码补丁。不要随意改动 expect 条数——条数不符说明游戏代码变了，必须先重新审。",
   "_why": "原版 DZ 转换表用 DisplayName（=XML display_name，已汉化）做逻辑比较，汉化后比较必然失败，金属终端 ConversionList 为空 → HandleTerminiiAndEpistyles 崩溃。name 属性（InternalName）保持英文，是唯一稳定键。",
+  "_prefix": "匹配方式必须是前缀：同一件事在变体表里叫 name=\"Build Harvester (aiallied)\"/\"(human)\"/\"(player)\"/\"(minorfaction)\"，而英文 display_name 五份完全相同——原版靠 DisplayName 等值一次命中全部变体，换成 InternalName 后只有前缀匹配才等价（等值会只命中通用表，AIAllied 派系照样空表）。patch-code 会把配对的 op_Equality 一起改成 StartsWith，匹配不上就整条报错。",
   "displayToInternal": [
     {
       "type": "DarkZenithResourceConversionTable",
