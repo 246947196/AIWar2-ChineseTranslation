@@ -1075,4 +1075,18 @@ Total strength decrease of all ` → `
 - 外部三份 DLL、`OptionDisplayPatch.dll`、`PatchedAssemblies` 三份核心 DLL 与仓库哈希全部 SAME（本轮未改 DLL）。
 - 未启动游戏：纯显示数据，`localize_xml.py` 已对全部输出做 XML 解析自检（0 失败）；主菜单实际渲染待下次进游戏顺带确认。
 
+## 二十、图标/数字粘连收口：原生拉丁字体 + CJK 回退（2026-12-12）
+
+**现象**：6.015（Unity 6）下工具提示里的英文/数字挤在一起（`1,0Ø` 两个 0 叠成一个、`ATTACK BONUS` 粘连），部分文本正常、部分异常。
+
+**根因**：汉化强制所有 TMP 文本使用 2021 版 Unity 烘的 `mi_sans SDF`。Unity 6 的 TMP 对旧版动态字体资产的拉丁 advance 解析偏窄，字形画得比占位宽；中文全角字形自带边距，所以只有拉丁/数字出问题。`TMP_FontAsset.CreateFontAsset` 在 Unity 6 下必然抛 `UnityException: Failed to create texture because of invalid parameters`（旧 TMP 用 Alpha8 建图集），运行时重建字体不可行。
+
+**最终做法**（`FontMetricsFix.dll` + `DLLSource\FontMetricsFix`）：
+1. 不再让正文走 `mi_sans`：拉丁字母/数字改用游戏原生 SDF 字体（`LiberationSans SDF`，缺则 `TitilliumWeb-Regular SDF`），中文缺字通过 `fallbackFontAssetTable` / `TMP_Settings.fallbackFontAssets` 回退到 `mi_sans SDF`。
+2. 把 `WorldTMPFontPatch.cachedTMPFont` 反射替换为原生字体，阻止其把文本强制改回 `mi_sans`。
+3. 每秒扫描所有活动 `TMP_Text`，仍挂在 `mi_sans` 上的（插件加载前已生成的）改回原生字体，持续 120 秒，覆盖晚创建的 UI。
+4. `AssetBundle.LoadFromFile` 按内容去重：复用 `GetAllLoadedAssetBundles()` 里已加载的 `mi_sans` 包，避免第二次加载返回 null。
+
+**验证**：用户实机运行、进图游玩确认全部显示正常，无粘连、无报错、中文正常。这是 6.015 下效果最好的一版。
+
 
