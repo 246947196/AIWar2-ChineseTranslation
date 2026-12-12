@@ -8,7 +8,10 @@
 做法：
   1. `DLLBin/_base/<asm>.dll` 保存**未打补丁**的当前版本 DLL（基线）
   2. 每次从基线复制 → ilpatch patch → 写回 `DLLBin/<asm>.dll`
-  3. 顺手校验中文条数，并记录基线哈希，供 deploy.ps1 判断是否过期
+  3. 若存在 `tools/ilpatch/<asm>.ilcode.json`，再跑 `ilpatch patch-code`：
+     按方法把 DisplayName 读取换成 InternalName、把某条 ldstr 换掉
+     （原版有代码拿 display_name 做逻辑比较，汉化后必然失败，见 6.015 DZ 终端崩溃）
+  4. 顺手校验中文条数，并记录基线哈希，供 deploy.ps1 判断是否过期
 
 用法：
     python tools/patch_external_dlls.py                # 打补丁
@@ -160,6 +163,20 @@ def main():
         if os.path.exists(new):
             shutil.move(new, out)
             print(f'    （侧旁写入，已覆盖目标）')
+        # 代码补丁（方法作用域）：DisplayName→InternalName / 单条 ldstr 替换
+        spec = os.path.join(DICT_DIR, f'{asm}.ilcode.json')
+        if os.path.exists(spec):
+            r = subprocess.run([ILPATCH, 'patch-code', out, spec], capture_output=True, text=True)
+            for l in r.stderr.splitlines():
+                if l.startswith('[patch-code]') or 'expected' in l or 'not found' in l:
+                    print('    ' + l)
+            if r.returncode != 0:
+                print(f'  !! 代码补丁失败: {r.stderr.strip()[:300]}')
+                return 1
+            new = out[:-4] + '.new.dll'
+            if os.path.exists(new):
+                shutil.move(new, out)
+                print(f'    （代码补丁侧旁写入，已覆盖目标）')
         zh, total = cjk_count(out)
         print(f'    含中文 ldstr {zh} / {total}')
         info[asm] = {'base_sha256': sha(base), 'dll_sha256': sha(out), 'cjk': zh}

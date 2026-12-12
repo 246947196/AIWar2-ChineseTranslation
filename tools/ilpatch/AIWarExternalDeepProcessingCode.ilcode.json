@@ -1,0 +1,49 @@
+{
+  "_comment": "ilpatch patch-code 规格：method-scoped 代码补丁。不要随意改动 expect 条数——条数不符说明游戏代码变了，必须先重新审。",
+  "_why": "原版用 AddConversionToListByName(list, \"Make Izumite\") 按 DisplayName 比较；汉化后 display_name 变中文，比较失败。改为按 InternalName 比较后，实参必须是 XML 的 name 属性（Make Red/Green/White/Black/Blue）。",
+  "displayToInternal": [
+    {
+      "type": "DarkZenithFactionDeepInfoRoot",
+      "method": "HandleTerminiiAndEpistyles",
+      "expect": 2,
+      "_comment": "NextConversion.DisplayName == \"Build Transport\" / \"Build Epistyle\"：不清空引导转换，属于逻辑判断，必须跟 InternalName 走"
+    }
+  ],
+  "ldstr": [
+    {
+      "type": "DarkZenithFactionDeepInfoRoot",
+      "method": "InitializeResourceConversionsIfNecessary",
+      "from": "Make Izumite",
+      "to": "Make Red",
+      "occurrence": 0
+    },
+    {
+      "type": "DarkZenithFactionDeepInfoRoot",
+      "method": "InitializeResourceConversionsIfNecessary",
+      "from": "Make Thaumite",
+      "to": "Make Green",
+      "occurrence": 0
+    },
+    {
+      "type": "DarkZenithFactionDeepInfoRoot",
+      "method": "InitializeResourceConversionsIfNecessary",
+      "from": "Make Alkahest",
+      "to": "Make White",
+      "occurrence": 0
+    },
+    {
+      "type": "DarkZenithFactionDeepInfoRoot",
+      "method": "InitializeResourceConversionsIfNecessary",
+      "from": "Make Skrith",
+      "to": "Make Black",
+      "occurrence": 0
+    },
+    {
+      "type": "DarkZenithFactionDeepInfoRoot",
+      "method": "InitializeResourceConversionsIfNecessary",
+      "from": "Make Chelonium",
+      "to": "Make Blue",
+      "occurrence": 0
+    }
+  ]
+}

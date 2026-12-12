@@ -1,0 +1,67 @@
+{
+  "_comment": "ilpatch patch-code 规格：method-scoped 代码补丁。不要随意改动 expect 条数——条数不符说明游戏代码变了，必须先重新审。",
+  "_why": "原版 DZ 转换表用 DisplayName（=XML display_name，已汉化）做逻辑比较，汉化后比较必然失败，金属终端 ConversionList 为空 → HandleTerminiiAndEpistyles 崩溃。name 属性（InternalName）保持英文，是唯一稳定键。",
+  "displayToInternal": [
+    {
+      "type": "DarkZenithResourceConversionTable",
+      "method": "AddConversionToListByName",
+      "expect": 1
+    },
+    {
+      "type": "DarkZenithResourceConversionTable",
+      "method": "AddBaseBuildablesToList",
+      "expect": 4
+    },
+    {
+      "type": "DarkZenithResourceConversionTable",
+      "method": "AddMetalHarvesterBuildablesToList",
+      "expect": 3
+    }
+  ],
+  "ldstr": [
+    {
+      "_comment": "阵营徽标：Friendly / Dark Alliance / Hostile 只改显示那一条指令；Dark Alliance 的第 1 次出现是比较键，必须保持英文。occurrence 从 1 数起。",
+      "type": "ExternalFactionBaseInfoRoot",
+      "method": "WriteFactionSlotStatus",
+      "from": "Friendly",
+      "to": "友方",
+      "occurrence": 1
+    },
+    {
+      "type": "ExternalFactionBaseInfoRoot",
+      "method": "WriteFactionSlotStatus",
+      "from": "Dark Alliance",
+      "to": "黑暗联盟",
+      "occurrence": 2
+    },
+    {
+      "type": "ExternalFactionBaseInfoRoot",
+      "method": "WriteFactionSlotStatus",
+      "from": "Hostile",
+      "to": "敌对",
+      "occurrence": 1
+    },
+    {
+      "type": "InterfaceHelper",
+      "method": "WriteFactionsToBuffer",
+      "from": "Friendly",
+      "to": "友方",
+      "occurrence": 1
+    },
+    {
+      "_comment": "银河派系列表同一套徽标：第 1 次出现是比较键，第 2 次是显示文本",
+      "type": "InterfaceHelper",
+      "method": "WriteFactionsToBuffer",
+      "from": "Dark Alliance",
+      "to": "黑暗联盟",
+      "occurrence": 2
+    },
+    {
+      "type": "InterfaceHelper",
+      "method": "WriteFactionsToBuffer",
+      "from": "Hostile To All",
+      "to": "敌对",
+      "occurrence": 2
+    }
+  ]
+}

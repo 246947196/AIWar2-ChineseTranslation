@@ -1225,3 +1225,80 @@ python tools\patch_external_dlls.py --refresh-base   # 重新取基线并重打
 1. 先读本节「事故」与「未解决」两条
 2. `git log --oneline -5` 确认落点
 3. 动插件之前先问一句：这处界面本来是好的吗？
+
+## 2026-12-12：6.015 外部 DLL 代码补丁（Dark Zenith 终端崩溃 + 阵营徽标）
+
+### 现象（游戏内 12-12 19:55）
+
+1. 开局进图即弹「遇到错误！」：
+   `Hit exception in InitializeResourceConversionsIfNecessary debugCode 900 —
+    Failed to initialize conversion list for 黑暗天顶八铁（金属）终端 #2157 on 天辐 Metal`，
+   紧接着 `HandleTerminiiAndEpistyles code 310 — … doesn't have a list. Resource Metal`。
+2. 派系列表徽标仍是英文：`Friendly`、`Dark Alliance`（同一行的 `强度`、`AI联盟`、`红队/蓝队/绿队` 都是中文）。
+
+### 根因
+
+- 7-18 那次的修复是**改源码**（`DLLSource/DarkZenithResourceConversionTable.cs` 把
+  `row.DisplayName` 比较换成 `InternalName`）。但 11-01 起外部 DLL 已改为
+  「当前版本原版 DLL + IL 字面量译文」，**源码补丁根本不在部署产物里**，7-18 的修复等于丢了。
+- 原版这三处用 `DisplayName`（= XML `display_name`，已汉化）做**逻辑比较**：
+  `AddConversionToListByName`、`AddBaseBuildablesToList`、`AddMetalHarvesterBuildablesToList`。
+  比较全部落空 → `ConversionList` 为空 → 上面那条崩溃。`InitializeResourceConversionsIfNecessary`
+  的异常是 `DoNotShow` 吞掉的，所以日志里先静默、后崩。
+- 金属终端走 `AddMetalHarvesterBuildablesToList`，这是最早炸的一条，所以 `debugCode=900`。
+
+### 修法：ilpatch 新增 `patch-code`（方法作用域代码补丁）
+
+ldstr 补丁只能换字符串，换不了「读哪个字段」。给 `tools/ilpatch` 加了一个模式：
+
+```
+ilpatch patch-code <dll> <spec.json> [--dry]
+```
+
+spec（`tools/ilpatch/<asm>.ilcode.json`）两类动作，都按「类型+方法」作用域：
+
+| 动作 | 含义 |
+|------|------|
+| `displayToInternal` | 把该方法体内所有 `ldfld ArcenDynamicTableRow::DisplayName` 换成 `::InternalName`；`expect` 核对替换条数，条数不符直接报错（游戏改代码时必须重新审） |
+| `ldstr` | 把方法体内第 N 次出现的某个 ldstr 换成另一串；`occurrence` 从 1 数起，0=全部 |
+
+本次落地：
+
+| 程序集 | 方法 | 改动 |
+|--------|------|------|
+| AIWarExternalCode | `AddConversionToListByName` | 1 处 DisplayName→InternalName |
+| AIWarExternalCode | `AddBaseBuildablesToList` | 4 处 |
+| AIWarExternalCode | `AddMetalHarvesterBuildablesToList` | 3 处 |
+| AIWarExternalCode | `ExternalFactionBaseInfoRoot.WriteFactionSlotStatus` | `Friendly`→`友方`、`Dark Alliance`(第 2 次)→`黑暗联盟`、`Hostile`→`敌对` |
+| AIWarExternalCode | `InterfaceHelper.WriteFactionsToBuffer` | 同一套徽标（`Friendly` 1 处、`Dark Alliance` 2 处、`Hostile To All` 2 处） |
+| AIWarExternalDeepProcessingCode | `InitializeResourceConversionsIfNecessary` | 实参 `Make Izumite/Thaumite/Alkahest/Skrith/Chelonium` → 记录名 `Make Red/Green/White/Black/Blue` |
+| AIWarExternalDeepProcessingCode | `HandleTerminiiAndEpistyles` | 2 处 DisplayName→InternalName（`Build Transport`/`Build Epistyle` 的判断） |
+
+`patch_external_dlls.py` 在 ilpatch 之后自动跑 `patch-code`（spec 存在才跑），每次从基线重来，天然幂等。
+
+### 为什么不直接翻 display_name
+
+`display_name` 是玩家看到的文本，必须中文；`name`（InternalName）是查找键，必须英文。
+**凡是 C# 拿 display_name 做比较的地方，只能在代码层改成 InternalName，不能靠字典。**
+
+### 徽标为什么不能进字典
+
+`Friendly` / `Dark Alliance` / `Hostile` 这几个字面量在同一个方法里**既当比较键又当显示文本**
+（`Allegiance == "Dark Alliance"` 和 `buffer.Add("Dark Alliance", "666666")` 共用一个 #US 条目）。
+进字典=把比较键翻掉，`Dark Alliance` 会掉进 else 分支直接打印原始数据，症状和没翻一模一样。
+只有 `patch-code` 的按序号替换能只改显示那一条指令。
+
+### 另一处：Eidolons
+
+`KDL_VanillaEntries.xml` 的「替代生成逻辑」描述句尾 `全是Eidolons` → `全是幻象`
+（译法与 `Dark Spire Eidolon`=黑暗尖塔幻象 一致）。改在 `zh_tm.tsv`（唯一真源）＋同步
+`build_output/` 与项目 `GameData/` 副本，deploy 已重新铺过。
+
+### 校验方式
+
+- `patch-code` 自带 `expect` 条数核对 + 写盘回读复核（改完重新 Load，数一遍还剩几条 DisplayName）
+- 部署后对游戏目录 DLL 反汇编抽查：三个方法 `DisplayName=0`，徽标指令为中文、比较指令仍英文
+- 部署脚本 XML 校验 809 个文件 0 失败
+- **未做实机验证**：DZ 终端要开局跑到黑暗天顶入侵才能复现，留给下一轮进游戏确认
+  （观察点：`ArcenDebugLog.txt` 里不应再出现 `Failed to initialize conversion list` / `doesn't have a list`）
+

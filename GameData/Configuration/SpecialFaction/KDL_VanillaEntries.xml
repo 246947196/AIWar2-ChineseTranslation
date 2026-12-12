@@ -250,7 +250,7 @@
                     sort_group="200" setting_type="IntSlider" default="5" min="1" max="10"/>
       <custom_field name="EnableExpansion" is_advanced_setting="true" display_name="启用扩张" description="启用后，如果黑暗尖塔现有的复仇生成器附近有未防御的行星，它们可以生成新的复仇生成器。"
                   sort_group="300" setting_type="BoolToggle" default="true"  />
-	  <custom_field name="AlternateSpawningStyle" is_advanced_setting="true" display_name="替代生成逻辑" description="启用后，使用不同的单位生成逻辑。单位组成将更加多样化，而不是通常的最终全是Eidolons。"
+	  <custom_field name="AlternateSpawningStyle" is_advanced_setting="true" display_name="替代生成逻辑" description="启用后，使用不同的单位生成逻辑。单位组成将更加多样化，而不是通常的最终全是幻象。"
 					sort_group="350" setting_type="BoolToggle" default="false"  />
 
   </faction>

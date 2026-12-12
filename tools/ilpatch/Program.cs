@@ -14,6 +14,8 @@ using dnlib.DotNet.Writer;
 //   extract    <dll> <out.json>   dump translatable Ldstr as {"text":""} skeleton
 //   dump-ldstr <dll> <out.json>   dump ALL unique Ldstr as ["str1","str2",...] (unfiltered)
 //   patch      <dll> <dict.json>  replace Ldstr via dictionary, write in place (with .bak)
+//   patch-code <dll> <spec.json>  method-scoped code patches (DisplayName->InternalName field
+//                                 swap / single-occurrence Ldstr swap), write in place
 
 class Program
 {
@@ -34,6 +36,7 @@ class Program
                 case "extract": return Extract(args);
                 case "dump-ldstr": return DumpLdstr(args);
                 case "patch": return Patch(args);
+                case "patch-code": return PatchCode(args);
                 default:
                     Console.WriteLine($"Unknown mode: {mode}");
                     return 1;
@@ -222,6 +225,189 @@ class Program
             Console.Error.WriteLine($"[patch] {Path.GetFileName(dll)}: replaced {replaced}, skipped {skipped}");
         if (skippedList.Count > 0)
             Console.Error.WriteLine("[patch] sample skipped (no dict entry):\n  " + string.Join("\n  ", skippedList));
+        return 0;
+    }
+
+    // ---------------------------------------------------------------------------------
+    // patch-code: 方法作用域的代码补丁。
+    //
+    // 背景：外部代码 DLL 现在都是「当前版本原版 DLL + ldstr 译文」，而原版有几处用
+    // DisplayName（会被汉化的 display_name）做**逻辑比较**，汉化后比较必然失败
+    // （典型：Dark Zenith 终端 ConversionList 为空 → 崩溃）。ldstr 补丁只能改字符串，
+    // 改不了字段读取，所以这里按方法精确改指令：
+    //   displayToInternal  把方法体内所有 ldfld ...::DisplayName 换成 ...::InternalName
+    //                      （核对替换条数，条数不符即报错，防止游戏更新后静默错位）
+    //   ldstr              把方法体内第 N 次出现的某个 ldstr 换成另一串
+    //                      （用于「同一个字面量既当比较键又当显示文本」的情况：
+    //                        只改显示那一条指令，比较那条保持英文）
+    // spec 格式见 tools/ilpatch/<asm>.ilcode.json。
+    // ---------------------------------------------------------------------------------
+    internal class CodeSpec
+    {
+        public List<FieldSwap>? DisplayToInternal { get; set; }
+        public List<LiteralSwap>? Ldstr { get; set; }
+    }
+
+    internal class FieldSwap
+    {
+        public string Type { get; set; } = "";
+        public string Method { get; set; } = "";
+        public int Expect { get; set; }
+    }
+
+    internal class LiteralSwap
+    {
+        public string Type { get; set; } = "";
+        public string Method { get; set; } = "";
+        public string From { get; set; } = "";
+        public string To { get; set; } = "";
+        public int Occurrence { get; set; } = 1;   // 1-based；0 = 全部
+    }
+
+    static List<MethodDef> FindMethods(ModuleDefMD module, string typeName, string methodName)
+    {
+        var found = new List<MethodDef>();
+        foreach (var t in AllTypes(module))
+        {
+            if (t.Name != typeName)
+                continue;
+            foreach (var m in t.Methods)
+                if (m.Name == methodName && m.Body != null)
+                    found.Add(m);
+        }
+        if (found.Count == 0)
+            throw new Exception($"type/method not found: {typeName}::{methodName}");
+        return found;
+    }
+
+    static IField FieldRefFor(ModuleDef module, IField orig, string targetName)
+    {
+        var declType = orig.DeclaringType;
+        foreach (var mr in module.GetMemberRefs())
+        {
+            if (mr.FieldSig != null && mr.Name == targetName && mr.Class == declType)
+                return mr;
+        }
+        return new MemberRefUser(module, targetName, new FieldSig(orig.FieldSig.Type), declType);
+    }
+
+    static int PatchCode(string[] args)
+    {
+        if (args.Length < 3) { Console.WriteLine("need dll + spec.json"); return 1; }
+        var dll = args[1];
+        var specPath = args[2];
+        var dry = args.Any(a => a == "--dry");
+
+        if (!File.Exists(dll)) { Console.Error.WriteLine($"dll not found: {dll}"); return 2; }
+        if (!File.Exists(specPath)) { Console.Error.WriteLine($"spec not found: {specPath}"); return 2; }
+
+        var json = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true,
+            ReadCommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true,
+        };
+        var spec = JsonSerializer.Deserialize<CodeSpec>(File.ReadAllText(specPath), json);
+        if (spec == null) { Console.Error.WriteLine("spec parse failed"); return 2; }
+
+        using var module = ModuleDefMD.Load(dll);
+
+        int fields = 0, literals = 0;
+        if (spec.DisplayToInternal != null)
+        {
+            foreach (var s in spec.DisplayToInternal)
+            {
+                int n = 0;
+                foreach (var m in FindMethods(module, s.Type, s.Method))
+                    foreach (var instr in m.Body.Instructions)
+                    {
+                        if (instr.OpCode != OpCodes.Ldfld) continue;
+                        if (instr.Operand is not IField f) continue;
+                        if (f.Name != "DisplayName") continue;
+                        instr.Operand = FieldRefFor(module, f, "InternalName");
+                        n++;
+                    }
+                if (s.Expect > 0 && n != s.Expect)
+                    throw new Exception($"{s.Type}::{s.Method}: expected {s.Expect} DisplayName reads, found {n} (game version changed? re-audit the spec)");
+                if (n == 0)
+                    throw new Exception($"{s.Type}::{s.Method}: no DisplayName read found");
+                fields += n;
+                Console.Error.WriteLine($"[patch-code] {s.Type}::{s.Method}: {n} x DisplayName -> InternalName");
+            }
+        }
+        if (spec.Ldstr != null)
+        {
+            foreach (var s in spec.Ldstr)
+            {
+                int n = 0; bool done = false;
+                foreach (var m in FindMethods(module, s.Type, s.Method))
+                    foreach (var instr in m.Body.Instructions)
+                    {
+                        if (instr.OpCode != OpCodes.Ldstr || instr.Operand is not string cur) continue;
+                        if (cur != s.From) continue;
+                        n++;
+                        if (s.Occurrence == 0 || n == s.Occurrence)
+                        {
+                            instr.Operand = s.To;
+                            done = true;
+                            literals++;
+                        }
+                    }
+                if (!done)
+                    throw new Exception($"{s.Type}::{s.Method}: literal '{s.From}' occurrence {s.Occurrence} not found (found {n})");
+                Console.Error.WriteLine($"[patch-code] {s.Type}::{s.Method}: '{s.From}' #{s.Occurrence} -> '{s.To}' (found {n})");
+            }
+        }
+
+        if (dry)
+        {
+            Console.Error.WriteLine($"[dry] would patch {fields} field reads, {literals} literals");
+            return 0;
+        }
+
+        var opts = new ModuleWriterOptions(module);
+        opts.MetadataOptions.Flags |= MetadataFlags.KeepOldMaxStack;
+        var outPath = dll + ".ilcode.tmp";
+        module.Write(outPath, opts);
+
+        // 回读校验：确认改动真的落盘
+        using (var verify = ModuleDefMD.Load(outPath))
+        {
+            int stillDisplay = 0;
+            if (spec.DisplayToInternal != null)
+                foreach (var s in spec.DisplayToInternal)
+                    foreach (var m in FindMethods(verify, s.Type, s.Method))
+                        foreach (var instr in m.Body.Instructions)
+                            if (instr.OpCode == OpCodes.Ldfld && instr.Operand is IField f && f.Name == "DisplayName")
+                                stillDisplay++;
+            if (spec.Ldstr != null)
+                foreach (var s in spec.Ldstr)
+                    foreach (var m in FindMethods(verify, s.Type, s.Method))
+                        foreach (var instr in m.Body.Instructions)
+                            if (instr.OpCode == OpCodes.Ldstr && instr.Operand is string cur && cur == s.From && s.Occurrence == 0)
+                                stillDisplay++;
+            if (stillDisplay > 0)
+                throw new Exception($"round-trip verify failed: {stillDisplay} expected replacements missing in written module");
+        }
+
+        try
+        {
+            File.Copy(outPath, dll, true);
+        }
+        catch (IOException)
+        {
+            FallbackSideBySide(outPath, dll);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            FallbackSideBySide(outPath, dll);
+        }
+        finally
+        {
+            if (File.Exists(outPath)) File.Delete(outPath);
+        }
+
+        Console.Error.WriteLine($"[patch-code] {Path.GetFileName(dll)}: {fields} field reads, {literals} literals patched");
         return 0;
     }
 
