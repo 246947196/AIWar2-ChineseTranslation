@@ -63,6 +63,64 @@
       "from": "Hostile To All",
       "to": "敌对",
       "occurrence": 2
+    },
+    {
+      "_comment": "6.015 悬浮词条紧凑写法：'If target ' + 'armor' + '>=' + 数值 + 'mm'。armor/mass 在 dll_key_strings 里是被保护的字面量（同时当 XML 属性键用），字典改不了，只能只改 GetConditionShort 里显示那一条指令。",
+      "type": "DamageModifierText",
+      "method": "GetConditionShort",
+      "from": "armor",
+      "to": "装甲",
+      "occurrence": 0
+    },
+    {
+      "type": "DamageModifierText",
+      "method": "GetConditionShort",
+      "from": "mass",
+      "to": "质量",
+      "occurrence": 0
+    },
+    {
+      "_comment": "船体头部标签：hull/shields/armor/mass/engine/albedo 都在 dll_key_strings（XML 属性键）里被保护，字典改不了；这里只替换 AppendVar_Ship_Header 内显示用的那几条指令，其它方法/属性键仍是英文。",
+      "type": "EntityTextWriter",
+      "method": "AppendVar_Ship_Header",
+      "from": "hull",
+      "to": "船体",
+      "occurrence": 0
+    },
+    {
+      "type": "EntityTextWriter",
+      "method": "AppendVar_Ship_Header",
+      "from": "shields",
+      "to": "护盾",
+      "occurrence": 0
+    },
+    {
+      "type": "EntityTextWriter",
+      "method": "AppendVar_Ship_Header",
+      "from": "armor",
+      "to": "装甲",
+      "occurrence": 0
+    },
+    {
+      "type": "EntityTextWriter",
+      "method": "AppendVar_Ship_Header",
+      "from": "mass",
+      "to": "质量",
+      "occurrence": 0
+    },
+    {
+      "type": "EntityTextWriter",
+      "method": "AppendVar_Ship_Header",
+      "from": "engine",
+      "to": "引擎",
+      "occurrence": 0
+    },
+    {
+      "type": "EntityTextWriter",
+      "method": "AppendVar_Ship_Header",
+      "from": "albedo",
+      "to": "反照率",
+      "occurrence": 0
     }
   ]
 }

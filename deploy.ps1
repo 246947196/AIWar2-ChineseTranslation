@@ -57,7 +57,11 @@ Write-Host "=== AI War 2 Deployment ===" -ForegroundColor Cyan
 Write-Host ""
 
 # ---- Pre-flight: game process check ----
-$gameProc = Get-Process -Name "AIWar2" -ErrorAction SilentlyContinue
+# 注意：Windows 有时会留下「0 线程 0 句柄」的僵尸进程条目（游戏早已退出，
+# 但 Get-Process -Name 仍能枚举到，取 .Id 会报 Cannot find a process）。
+# 必须用 Get-Process -Id 再确认一次，否则部署会被永久拦住。
+$gameProc = Get-Process -Name "AIWar2" -ErrorAction SilentlyContinue |
+    Where-Object { Get-Process -Id $_.Id -ErrorAction SilentlyContinue }
 if ($gameProc) {
     Write-Host "WARNING: AI War 2 is still running!" -ForegroundColor Yellow
     Write-Host "  Patched DLLs will NOT take effect until the game is restarted." -ForegroundColor Yellow

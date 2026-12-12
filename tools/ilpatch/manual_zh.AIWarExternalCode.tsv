@@ -709,3 +709,332 @@ Total DZ Strength: <color=#ff0000>	暗黑天顶总强度：<color=#ff0000>
 </color>.</b>	</color>。</b>
 \nHere is how you got your Essence: \n	\n以下是你获取精华的方式：\n
  Target Planet 	，目标星球 
+ FLEET-	 舰队-
+ mm	 毫米
+<color=#f25e1c>PHASE WARP</color>: Phases to 	<color=#f25e1c>相位跃迁</color>: 跃迁至 
+Help Build	协助建造
+Assist Factory	协助工厂
+Rep Eng	维修引擎
+Rep Hull	维修船体
+Rep Shld	维修护盾
+Reinforces the Hunter fleet with ships of strength 	以强度 的舰船增援猎手舰队 
+xAIP every time a train arrives.	×AIP，每次有一班列车抵达。
+Reinforces the Warden fleet with ships of strength 	以强度 的舰船增援守卫舰队 
+Spawns a new station on the map when 	当 时，在地图上生成一座新站 
+ have arrived.	 已抵达。
+Spawns a Golem on the map when 	当 时，在地图上生成一座魔像 
+Spawns a wave for the AI every time a train arrives.	每次有一班列车抵达时，为 AI 生成一波进攻
+Spawns a wave for the AI when 	当 时，为 AI 生成一波进攻 
+Spawns a Fortress on the map when 	当 时，在地图上生成一座堡垒 
+Spawns a Dire Guardian on the map when 	当 时，在地图上生成一座精英守护者 
+Spawns a Hunter / Killer on the map when 	当 时，在地图上生成一座猎杀者 
+Spawns a Ravenous Shadow on the map when 	当 时，在地图上生成一只贪食暗影 
+Gives the AI an additional 	为 AI 额外提供 
+xAIP strength for its next CPA for each train that arrives.	每有一班列车抵达，其下一次 CPA 获得 ×AIP 强度。
+xAIP strength for its next Wave for each train that arrives.	每有一班列车抵达，其下一波进攻获得 ×AIP 强度。
+xAIP strength for its next Wormhole Invasion for each train that arrives.	每有一班列车抵达，其下一次虫洞入侵获得 ×AIP 强度。
+Spawns a Fenrir prototype on the map when 	当 时，在地图上生成一台芬里尔原型机 
+Spawns a Reanimator prototype on the map when 	当 时，在地图上生成一台复活者原型机 
+Spawns an Umbra prototype on the map when 	当 时，在地图上生成一台暗影原型机 
+Spawns a Shellshocker prototype on the map when 	当 时，在地图上生成一台震壳原型机 
+Spawns a Custodian prototype on the map when 	当 时，在地图上生成一台监护者原型机 
+Spawns a Warspite prototype on the map when 	当 时，在地图上生成一台战仇原型机 
+Mark 7 Spawners: 	Mark 7 孵化巢： 
+  <color=#888888>(one Subjugator per 	  <color=#888888>（每 
+  Subjugators: 	  征服者： 
+  <color=#888888>Next at 	  <color=#888888>下次于 
+Next Subjugator arrives in 	下一名征服者将于 后抵达 
+<color=#888888>No Subjugator on the way. Spawning time: 	<color=#888888>暂无征服者在路上。生成时间： 
+A Subjugator at 	位于 的征服者 
+ turns into a Nemesis	 蜕变为天罚
+Nemesis alive	天罚存活
+Forming: 	成形中： 
+Evolve: Warrior at 	进化：战士位于 
+, Armory at 	，军械库位于 
+Hybridize: evolved Warrior at 	融合：已进化战士位于 
+ Armories: 	 军械库： 
+hybrids unlocked	已解锁融合体
+hybrids need 	融合体需要 
+ tech level 2	 科技等级 2
+Evolved Warriors: 	已进化战士： 
+    Hybrid Warriors: 	    融合战士： 
+Experience per second: 	每秒经验： 
+  <color=#888888>(half for hybrids and Subjugators)</color>	  <color=#888888>（融合体与征服者减半）</color>
+Mark 1 Spawner: 	Mark 1 孵化巢： 
+ metal/sec, 	 金属/秒， 
+ per mark	 每级 Mark
+ fireteams, min strength 	 个战斗小队，最低强度 
+ max strength 	 最高强度 
+ Armory</color> on <color=#aa4411>	 军械库</color>，位于 <color=#aa4411>
+Warping In Armory on 	正在折跃部署军械库： 
+<color=#bb33ff> Spawner</color> on <color=#aa44bb>	<color=#bb33ff> 孵化巢</color>，位于 <color=#aa44bb>
+Warping In Spawner on 	正在折跃部署孵化巢： 
+<color=#bb33ff> Fortress</color> on <color=#aa44bb>	<color=#bb33ff> 堡垒</color>，位于 <color=#aa44bb>
+Warping In Fortress on 	正在折跃部署堡垒： 
+ spawners, 	 座孵化巢， 
+ armories.	 座军械库。
+Time for next Seed 	下一次种子时间： 
+metal income 	金属收入 
+Top tier spawners in galaxy: <color=#aaaaff>	银河内最高等级孵化巢：<color=#aaaaff>
+Top Tier spawners required per Subjugator: <color=#aaaaff>	每名征服者所需最高等级孵化巢：<color=#aaaaff>
+Hybrids by mark level: 	按 Mark 等级划分的融合体： 
+ Hybrids: 	 融合体： 
+ Subjugators 	 征服者 
+ Warriors that could upgrade but that are busy: 	 可升级但正忙碌的战士： 
+, warriors that are off to upgrade 	，前去升级的战士 
+Cutters: 	切割者： 
+Group Ships By 	舰船分组方式： 
+Local Fleets 	本地舰队 
+Watched Fleets 	关注舰队 
+ Allied Fleets	 同盟舰队
+Ships Shown As 	舰船显示为： 
+Don't Show	不显示
+ Ship Damage	 舰船伤害
+ Ship Metal Loss	 舰船金属损失
+ at the foe's location. 	 位于敌方位置。 
+<color=#f25e1c>ATTACK BONUS</color>: 	<color=#f25e1c>攻击加成</color>: 
+For every 	每 
+If 	如果 
+If this ship 	如果本舰 
+If attacker 	如果攻击方 
+If the attacker 	如果攻击方 
+If target 	如果目标 
+If the target 	如果目标 
+The invasion will start in 	入侵将于 后开始 
+ seconds (	 秒（
+The DZ has not yet taken its Territorial Sphere; it controls 	DZ 尚未划定其领土范围；其控制着 
+ hops though.
+	 个星门跳跃，不过。
+The AI will next send an exo against the DZ in 	AI 下次将于 后派出远征军进攻 DZ 
+Faction overall mark level: 	势力总体 Mark 等级： 
+ATTACK PENALTY	攻击惩罚
+ATTACK BONUS	攻击加成
+DEFENSIVE PENALTY	防御惩罚
+DEFENSIVE BONUS	防御加成
+, attacker does <color=#ffdf72>	，攻击方造成 <color=#ffdf72>
+, do <color=#ffdf72>	，造成 <color=#ffdf72>
+engine stun	引擎瘫痪
+reload slow	装填迟缓
+weaken aura	削弱光环
+Build a 	建造一座 
+ structure from this list: 	 结构，选自下列清单： 
+The DZ will prioritize defending planets adjacent to enemies	DZ 将优先防御与敌人相邻的行星
+Dark Zenith Invasion	暗日入侵
+Subjugators and the Nemesis	征服者与天罚
+Evolving and hybridizing Warriors	战士的进化与融合
+Apostate Bodyguard	叛徒护卫
+Apostate Bodyguards	叛徒护卫队
+ spawned	 已生成
+none. 	无。 
+this has been here for	此单位已在此停留
+Build Drones	建造无人机
+Factory Work	工厂作业
+Self Build	自建造
+Autotargeting Per Weapon (	每武器自动瞄准（
+ (In Range)	 （射程内）
+, etc.	，等
+ (None In Range)	 （无在射程内目标）
+We don't have access to a required resource	我们无法使用所需资源
+We are missing pre-reqs for this upgrade (or it has already been unlocked)	缺少该升级的前置条件（或其已解锁）
+Already this type	已是该类型
+Needs Mk	需要 Mk
+Need 	需要 
+ Hacking	 黑客
+ Essence	 精华
+Hacking tied up in active hacks	黑客单位正忙于进行中的黑客行动
+The scourge may field one Subjugator for every 	天灾每拥有一名征服者可对应 
+ Spawners at Mark 7. 	 个 Mark 7 孵化者。 
+A Subjugator will start forming at a Mark 7 Spawner and arrives in 	征服者将在 Mark 7 孵化者处开始成型，并于 
+The Nemesis	宿敌
+When a Subjugator reaches Mark 	当征服者达到 Mark 
+ it can transform into a Nemesis. 	 级时，可变形为宿敌。 
+The transformation takes 	变形需要 
+. Only one Nemesis can exist at a time.	。同一时间仅存在一名宿敌。
+ or higher that reaches an Armory of Mark 	 或更高等级，抵达 Mark 
+ or higher evolves into that Armory's race. Evolved Warriors are much stronger than base Warriors.	 或更高等级时，将进化为该军工厂所属种族。进化战士远强于基础战士。
+ or higher becomes a Hybrid of the two races. 	 或更高等级时，将成为两个种族的混血。 
+The Armory's race must also be at tech level 2.	军工厂的种族还须达到科技等级 2。
+ experience per second. 	 点经验/秒。 
+A Warrior with enough experience can mark up when it visits an Armory, if the Armory is at a higher mark level. This makes it important to level up your Armories.	经验充足的战士在造访军工厂时可提升等级，前提是军工厂等级更高。因此升级你的军工厂十分重要。
+Spawner income	孵化者产出
+gravity well	引力井
+its 	其 
+The splice will destabilize in 	拼接体将在 
+Splice energy critical.	拼接能量危急。
+If a carrier can't move toward its destination after 	若运载舰在 
+ seconds on a planet, it will release an extra-strong wave of Malware. Countdown: 	 秒内未能在行星上驶向目的地，将释放一波超强恶意程序。倒计时： 
+: spawns daemons for each 10% of hull lost. 	：每损失 10% 船体即生成恶魔。 
+No daemons triggered yet.	尚未触发恶魔。
+ daemon wave	 波恶魔波
+Currently at 	当前处于 
+If killed now, the Adversary will respawn at 	若现在被击杀，敌手将在 
+Current Protocol: 	当前协议： 
+No active Protocol. 	无激活协议。 
+enemy strength	敌方实力
+Enemies on planet	行星上的敌军
+no units that can hack	没有可黑客的单位
+No blueprints	无蓝图
+see tooltip	详见提示
+ of battle	 的战斗
+Firing:	开火：
+  <size=70%><color=#999999>(present 	  <size=70%><color=#999999>（在场 
+% of battle)</color></size>	% 的战斗）</color></size>
+ (hull damage only)	 （仅船体伤害）
+ (personal shield damage only)	 （仅个人护盾伤害）
+ (forcefield damage only)	 （仅力场伤害）
+ (shield damage only)	 （仅护盾伤害）
+Destroyed <color=#	已摧毁 <color=#
+<size=80%>Attack waves on planet 	<size=80%>行星 
+ are suppressed.</size>	 的攻击波已被压制。</size>
+ forces: 	 兵力： 
+Build Harvester	建造采集者
+ hops between Temen)	 次于 Temen 间跃迁）
+Turns 	将 
+ DMG	 伤害
+ maximum hull health of this	 本舰最大船体生命值
+ maximum hull health of target	 目标最大船体生命值
+ units of maximum hull health this ship has	 单位本舰最大船体生命值
+ units of maximum hull health the target has	 单位目标最大船体生命值
+ maximum personal shield health of this	 本舰最大个人护盾生命值
+ maximum personal shield health of target	 目标最大个人护盾生命值
+ units of maximum personal shield health this ship has	 单位本舰最大个人护盾生命值
+ units of maximum personal shield health the target has	 单位目标最大个人护盾生命值
+ maximum forcefield health this ship has	 本舰最大力场生命值
+ maximum forcefield health of target	 目标最大力场生命值
+ units of maximum forcefield health this ship has	 单位本舰最大力场生命值
+ units of maximum forcefield health the target has	 单位目标最大力场生命值
+ of remaining hull	 的剩余船体
+ of target remaining hull	 的目标剩余船体
+ of hull health this ship has remaining	 的本舰剩余船体生命值
+ of hull health the target has remaining	 的目标剩余船体生命值
+ of remaining personal shields	 的剩余个人护盾
+ of target remaining personal shields	 的目标剩余个人护盾
+ of personal shields this ship has remaining	 的本舰剩余个人护盾
+ of personal shields the target has remaining	 的目标剩余个人护盾
+ range	 射程
+ this is from attacker	 来自攻击方
+ target is from this	 目标来自本舰
+ this ship is from the attacker	 本舰来自攻击方
+ the target is from this ship	 目标来自本舰
+ current speed of this	 本舰当前速度
+ current speed of target	 目标当前速度
+ speed units this ship is currently moving	 本舰当前移动速度
+ speed units the target is currently moving	 目标当前移动速度
+ of armor this has	 的本舰装甲
+ of target armor	 的目标装甲
+ of armor this ship has	 的本舰装甲
+ of armor the target has	 的目标装甲值
+ of energy usage this has	 的本舰能量消耗
+ of target energy usage	 的目标能量消耗
+ of energy usage this ship has	 的本舰能量消耗
+ of energy usage the target has	 的目标能量消耗
+ albedo	 反照率
+ this has	 本舰拥有
+ of target	 的目标
+ this ship has	 本舰拥有
+ the target has	 目标拥有
+ this has been here	 本舰已在此处
+ this unit has been at this planet	 本单位已在本行星
+ target has been here	 目标已在此处
+ the target has been at this planet	 目标已在本行星
+ of hull target is missing	 的目标缺失船体
+ of hull health the target is missing	 的目标缺失船体生命值
+ of hull this is missing	 的本舰缺失船体
+ of hull health this ship is missing	 的本舰缺失船体生命值
+ of shield target is missing	 的目标缺失护盾
+ of shield health the target is missing	 的目标缺失护盾生命值
+ of shield this is missing	 的本舰缺失护盾
+ of shield health this ship is missing	 的本舰缺失护盾生命值
+ net energy	 净能量
+ this ships faction has	 本舰阵营拥有
+x  	倍  
+% spawned)	% 已生成)
+% corrosion)	% 腐蚀)
+Ramp +	攀升 +
+Bonus +	加成 +
+From allies +	来自盟友 +
+Reduced -	削减 -
+Forcefield -	力场 -
+%hull)	%船体)
+ drawn from allies	 取自盟友
+ avoided	 规避
+ prevented	 阻止
+ prevented for other fleets	 为其他舰队阻止
+ debuff-sec)	 减益/秒)
+Pinned:	被钉住：
+ dealt to held targets	 对被牵制目标造成
+ for other fleets	 为其他舰队
+ HP	 生命值
+s engine	的引擎
+ revived	 已复活
+ revived)	 已复活)
+ total	 总计
+Transports: 	运输舰： 
+ loaded / 	 已装载 / 
+ empty)	 空载)
+  [needs 	  [需要 
+  (stalled 	  (停滞 
+Warping in on 	正在跃迁至 
+  [transport inbound]	  [运输舰抵达中]
+  [no transport]	  [无运输舰]
+Constructors: 	建造舰： 
+Constructor on 	建造舰位于 
+ Doesn't know what it is doing.	 不知该做什么。
+ will build 	 将建造 
+Epistyles per planet: 	每行星 Epistyle： 
+Terminii per planet: 	每行星 Terminii： 
+Harvesters per Metal Terminus: 	每金属 Terminus 的 Harvester： 
+s left. It can't move or fight until it's done. 	剩余。完成前无法移动或战斗。 
+its Ziggurat	其 Ziggurat
+ is not working	 未在运作
+. It will rest beside its Ziggurat, and will awaken when the Ziggurat is repaired. 	。它将在 Ziggurat 旁休整，待 Ziggurat 修复后苏醒。 
+it is immobile and defeated. 	它已无法移动并被击败。 
+ is down, so the Lamassu will wait until it is repaired. 	 已被摧毁，因此 Lamassu 将等待直至其修复。 
+ will reawaken the Lamassu at home in 	 将在家中唤醒 Lamassu，用时 
+s. 	秒。 
+flying to 	飞往 
+its target	其目标
+fighting at 	交战于 
+to the 	至 
+ hops from the 	 次跳跃，从 
+). The Lamassu is returning to take its new Body. 	）。Lamassu 正在返回以领取其新躯体。 
+ resource points.	 资源点。
+Transports will move resources between Terminii and Epistyles. Critical for your economy. See DZ Logistics to see how many transports you have now	运输舰会在 Terminii 与 Epistyles 之间运送资源。对经济至关重要。查看 DZ 后勤即可了解当前运输舰数量
+ Harvester will generate more 	 Harvester 将产出更多 
+ for an 	 用于一台 
+  Offense	  进攻
+  Infrastructure	  基础设施
+  Upgrade	  升级
+  Pirate	  海盗
+By default the DZ will automatically choose a reasonable next Epistyle, but if you want to control the choice, you can select the planet and type at the top of the DZ Economy Manager window	默认情况下，DZ 会自动选择合理的下一座 Epistyle；若想自行控制，可在 DZ 经济管理窗口顶部选择行星与类型
+ is the foundation of the Dark Zenith economy	 是 Dark Zenith 经济的基础
+When this upgrade is finished, every current Epistyle will produce 	此升级完成后，现有每座 Epistyle 将产出 
+ of this resource automatically every 	 的该资源，每 
+Left click will build this once, and right click will continue building this until directed otherwise	左键单击建造一次，右键单击将持续建造，直至另行指示
+<color=#c74639>Null item, this is a bug.</color>	<color=#c74639>空条目，这是一个错误。</color>
+<color=#c74639>Null Resource Conversion</color>	<color=#c74639>空资源转换</color>
+<color=#c74639>No Flagship</color>	<color=#c74639>无旗舰</color>
+<color=#c74639>Null moon</color>	<color=#c74639>空卫星</color>
+<color=#c74639>No race</color>	<color=#c74639>无种族</color>
+<color=#c74639>Null NecromancerUpgrade</color>	<color=#c74639>空 NecromancerUpgrade</color>
+<color=#c74639>Not Possible (	<color=#c74639>不可行（
+<color=#c74639>Null Target</color>	<color=#c74639>空目标</color>
+x:</color> for every 	倍：</color> 每 
+x extra:</color> for every 	额外倍：</color> 每 
+, up to 	，上限 
+x extra	额外倍
+x:</color> if 	倍：</color> 若 
+your faction has	你的阵营拥有
+the target 	目标 
+this ship 	本舰 
+Civil War	内战
+ is on team red	 在红队
+ is on team blue	 在蓝队
+ is on team green	 在绿队
+ ships of one type	 艘同型舰船
+ from this list: 	 来自此列表： 
+ in ~	 约
+No reason given	未给出理由
+ XP	 经验值
+mm	毫米
+ GW	 吉瓦

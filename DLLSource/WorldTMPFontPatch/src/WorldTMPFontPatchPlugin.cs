@@ -7,6 +7,7 @@ using BepInEx;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
 namespace WorldTMPFontPatch;
@@ -100,15 +101,35 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
             AssetBundle bundle = AssetBundle.LoadFromFile(fontPath);
             if (bundle == null) return;
 
-            if (cachedLegacyFont == null)
+            Font bundleFont = bundle.LoadAsset<Font>(fontName);
+            if (cachedLegacyFont == null && bundleFont != null) cachedLegacyFont = bundleFont;
+
+            // Unity 6 的 TMP 对旧版（2021 构建）SDF 资产的度量解析会出错：
+            // 拉丁字形的 advance 偏窄，字挤在一起、长英文行还会量窄后溢出面板。
+            // 不再加载旧资产，直接用当前运行时的 TMP 从 TTF 重新生成动态字体，
+            // 让 FaceInfo / advance 按 Unity 6 的口径来。
+            if (bundleFont != null)
             {
-                Font bundleFont = bundle.LoadAsset<Font>(fontName);
-                if (bundleFont != null) cachedLegacyFont = bundleFont;
+                cachedTMPFont = TMP_FontAsset.CreateFontAsset(
+                    bundleFont, 90, 9, GlyphRenderMode.SDFAA, 2048, 2048,
+                    AtlasPopulationMode.Dynamic, true);
+                if (cachedTMPFont != null)
+                {
+                    cachedTMPFont.name = $"{fontName} SDF (runtime)";
+                    cachedTMPFont.boldStyle = 0.6f;
+                    cachedTMPFont.boldSpacing = 9f;
+                    Log($"TMP Font: {fontName} regenerated at runtime (Unity {Application.unityVersion})");
+                }
             }
 
-            cachedTMPFont = bundle.LoadAsset<TMP_FontAsset>($"{fontName} SDF");
-            if (cachedTMPFont != null) Log($"TMP Font: {fontName} SDF loaded");
-            else Debug.LogWarning($"[WorldTMPFontPatch] TMP_FontAsset '{fontName} SDF' not found in bundle");
+            if (cachedTMPFont == null)
+            {
+                cachedTMPFont = bundle.LoadAsset<TMP_FontAsset>($"{fontName} SDF");
+                if (cachedTMPFont != null) Log($"TMP Font: {fontName} SDF loaded (fallback legacy asset)");
+            }
+
+            if (cachedTMPFont == null)
+                Debug.LogWarning($"[WorldTMPFontPatch] TMP_FontAsset '{fontName} SDF' not created or found");
 
             bundle.Unload(false);
         }

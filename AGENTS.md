@@ -1354,3 +1354,47 @@ aiallied / player）各跑一遍前缀匹配：
 - `GetConversionFromListByNameIfPossible` 本来就同时比 `DisplayName.Contains` 和
   `InternalName.Contains`，天然吃前缀，不用改。
 
+
+## 6.015 第三轮：UI 字面量系统性补齐 + 字体重建真正上线（2026-12-12 21:3x）
+
+### 1) UI 文本半英文的根因
+6.015 把旧版「`<color=…>攻击加成</color>: 上述武器…`」这种**前缀+正文整串**拆成了
+「裸标签 + 短片段」逐段拼接（`DamageModifierText::GetLabel` 返回裸 `ATTACK BONUS`，
+条件/单位变成 `If target `、`armor`、`mm`、`x</color> damage to target` 这类碎片）。
+字典是按 7-18 中文源码对齐抽出来的，源码里根本没有裸标签，于是整片 UI 抓不到译文。
+
+### 2) 做法（不再按截图补单条）
+1. dnlib 全量 `dump-ldstr` 三份基线 DLL → `%TEMP%\lit_<asm>.csv`
+2. 按「UI 类型白名单 + 同方法内既已译又未译」筛出候选 638 条（External 594 / Viz 44）
+3. 三片并行翻译，合入前逐条校验：原文确在候选集、首尾空白数量一致、
+   富文本标签序列一致、`{N}/%s/%d` 占位符一致 → 实收 332 条
+4. 写入 `tools\ilpatch\manual_zh.<asm>.tsv`（覆盖层，重抽字典不会被冲掉）
+5. 被安全闸挡住、只能靠指令级替换的：`armor/mass/hull/shields/engine/albedo`
+   在 `dll_key_strings.txt` 里是 XML 属性键，**字典改不了也不能改**（同一个 ldstr 还要查表），
+   因此在 `tools\ilpatch\AIWarExternalCode.ilcode.json` 的 `ldstr` 里按方法只替换显示那条：
+   `DamageModifierText::GetConditionShort`（armor/mass）、
+   `EntityTextWriter::AppendVar_Ship_Header`（hull×3/shields×2/armor/mass/engine/albedo）
+6. 单位：`mm`→毫米、` GW`→吉瓦
+
+哈希：External `D31A9D32` / Deep `62A2E7BE` / Viz `EE085D38`（Viz 由 `7AE8B17C` 基线重建，
+汉化没丢）。
+
+### 3) 字体粘连：修复一直没上线
+`DLLSource\WorldTMPFontPatch\src\WorldTMPFontPatchPlugin.cs` 12-12 21:05 已经是
+「用 Unity 6 的 TMP 从 TTF 重新生成动态字体」的版本，但 `BepInEx\plugins\ChineseTranslation\WorldTMPFontPatch.dll`
+一直是 **11-02 的老产物**——21:03 那局日志只有 `TMP Font: mi_sans SDF loaded`
+（走的是回退分支，加载 2021 构建的旧 SDF 资产，拉丁 advance 偏窄 → 数字/英文粘连）。
+本轮修好编译链并重出：csproj 补 `netstandard` + `UnityEngine.TextCoreFontEngineModule`
++ `TextCoreTextEngineModule` 引用，Unity 引用从 `ReliableDLLStorage` 改指
+`AIWar2_Data\Managed`（运行时真身）。产物 25088B `ADAE0309`。
+`FontMetricsFix.dll`（用户侧，替换 `WorldTMPFontPatch.cachedTMPFont` 字段）与本插件同向，
+两者最后写入字段者生效，结果等价。
+
+### 4) deploy.ps1
+Windows 会留下 `0 线程 0 句柄` 的 AIWar2 僵尸条目，`Get-Process -Name` 照样枚举到，
+导致部署永远卡在 `Read-Host`。已改成再用 `Get-Process -Id` 复核一次才算「真在运行」。
+
+### 5) verify_audit_entries 现状
+新增 1162 条，错误 5（`Build Harvester` / `Civil War` 命中安全闸、Viz 3 条原文不在基线
+ldstr 池）+ 译法冲突 1（空串键）。这 5 条属 `audit\` 里的历史条目，**实际下发的字典
+已被闸门挡掉**（`_AIWarExternalCode.guarded.tmp.json` 里二者为空），不影响游戏文本。
