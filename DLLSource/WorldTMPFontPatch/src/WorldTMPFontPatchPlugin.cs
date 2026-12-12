@@ -92,6 +92,12 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
             }
 
             string fontPath = Path.Combine(Paths.PluginPath, "I18NFont4UnityGame", fontName);
+            // 私有副本：Unity 不允许同一路径的 AssetBundle 被加载两次（第二次 LoadFromFile 直接返回
+            // null，静默跳过）。其它字体插件（FontMetricsFix）也会加载 I18NFont4UnityGame\mi_sans，
+            // 谁先谁后就决定了这里能不能拿到包。改用自备副本，互不干扰。
+            string privatePath = Path.Combine(Paths.PluginPath, "ChineseTranslation", fontName + ".bundle");
+            if (File.Exists(privatePath)) fontPath = privatePath;
+            Log($"STEP fontName={fontName} path={fontPath} exists={File.Exists(fontPath)}");
             if (!File.Exists(fontPath))
             {
                 Debug.LogWarning($"[WorldTMPFontPatch] Font bundle not found: {fontPath}");
@@ -99,26 +105,82 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
             }
 
             AssetBundle bundle = AssetBundle.LoadFromFile(fontPath);
-            if (bundle == null) return;
+            bool ownsBundle = bundle != null;
+            Font bundleFont = null;
+            if (bundle != null)
+            {
+                bundleFont = bundle.LoadAsset<Font>(fontName);
+                Log($"STEP bundle loaded from file, font={(bundleFont == null ? "null" : "ok")}");
+            }
+            else
+            {
+                // Unity 按**文件内容**去重：即使是我们自己的副本，只要同一个包已经被别的插件
+                // 加载过（FontMetricsFix 会先加载却因 CreateFontAsset 抛错而从不 Unload），
+                // LoadFromFile 就直接返回 null，报 "another AssetBundle with the same files is
+                // already loaded"。这里改为复用已经加载的那个包。
+                foreach (AssetBundle b in AssetBundle.GetAllLoadedAssetBundles())
+                {
+                    if (b == null) continue;
+                    Font f = null;
+                    try { f = b.LoadAsset<Font>(fontName); } catch { }
+                    if (f != null) { bundleFont = f; bundle = b; Log("STEP reused already-loaded bundle"); break; }
+                }
+            }
 
-            Font bundleFont = bundle.LoadAsset<Font>(fontName);
+            if (bundle == null)
+            {
+                Debug.LogError($"[WorldTMPFontPatch] no AssetBundle available for font '{fontName}'");
+                return;
+            }
+
+            if (bundleFont == null)
+                Log($"WARN: bundle font '{fontName}' is null in {Path.GetFileName(fontPath)}");
             if (cachedLegacyFont == null && bundleFont != null) cachedLegacyFont = bundleFont;
 
             // Unity 6 的 TMP 对旧版（2021 构建）SDF 资产的度量解析会出错：
             // 拉丁字形的 advance 偏窄，字挤在一起、长英文行还会量窄后溢出面板。
             // 不再加载旧资产，直接用当前运行时的 TMP 从 TTF 重新生成动态字体，
             // 让 FaceInfo / advance 按 Unity 6 的口径来。
+            //
+            // 参数矩阵：21:27 实测 90/9/2048 这组在 Unity 6 的 TMP 上抛
+            // "Failed to create texture because of invalid parameters"，所以逐组试，
+            // 每组的成败都写进 ChatLogRestore.txt，方便一眼看出哪组能用。
             if (bundleFont != null)
             {
-                cachedTMPFont = TMP_FontAsset.CreateFontAsset(
-                    bundleFont, 90, 9, GlyphRenderMode.SDFAA, 2048, 2048,
-                    AtlasPopulationMode.Dynamic, true);
+                var trials = new (int size, int pad, int atlas, bool multi, string tag)[]
+                {
+                    (72, 5, 1024, true, "72/5/1024/multi"),
+                    (90, 9, 2048, true, "90/9/2048/multi"),
+                    (64, 4, 512, true, "64/4/512/multi"),
+                    (72, 5, 1024, false, "72/5/1024/single"),
+                    (90, 9, 1024, false, "90/9/1024/single"),
+                };
+                foreach (var t in trials)
+                {
+                    try
+                    {
+                        cachedTMPFont = TMP_FontAsset.CreateFontAsset(
+                            bundleFont, t.size, t.pad, GlyphRenderMode.SDFAA, t.atlas, t.atlas,
+                            AtlasPopulationMode.Dynamic, t.multi);
+                        if (cachedTMPFont != null)
+                        {
+                            Log($"TMP Font: runtime rebuild OK with [{t.tag}] (Unity {Application.unityVersion})");
+                            break;
+                        }
+                        Log($"TMP Font: [{t.tag}] returned null");
+                    }
+                    catch (Exception ex)
+                    {
+                        Log($"TMP Font: [{t.tag}] FAILED: {ex.GetType().Name}: {ex.Message}");
+                        cachedTMPFont = null;
+                    }
+                }
+
                 if (cachedTMPFont != null)
                 {
                     cachedTMPFont.name = $"{fontName} SDF (runtime)";
                     cachedTMPFont.boldStyle = 0.6f;
                     cachedTMPFont.boldSpacing = 9f;
-                    Log($"TMP Font: {fontName} regenerated at runtime (Unity {Application.unityVersion})");
                 }
             }
 
@@ -131,7 +193,8 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
             if (cachedTMPFont == null)
                 Debug.LogWarning($"[WorldTMPFontPatch] TMP_FontAsset '{fontName} SDF' not created or found");
 
-            bundle.Unload(false);
+            // 只卸载自己 LoadFromFile 拿到的包；复用的是别人的包，卸载会把对方弄坏
+            if (ownsBundle) bundle.Unload(false);
         }
         catch (Exception ex) { Debug.LogError($"[WorldTMPFontPatch] Font error: {ex.Message}"); }
     }

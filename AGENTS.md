@@ -1398,3 +1398,28 @@ Windows 会留下 `0 线程 0 句柄` 的 AIWar2 僵尸条目，`Get-Process -Na
 新增 1162 条，错误 5（`Build Harvester` / `Civil War` 命中安全闸、Viz 3 条原文不在基线
 ldstr 池）+ 译法冲突 1（空串键）。这 5 条属 `audit\` 里的历史条目，**实际下发的字典
 已被闸门挡掉**（`_AIWarExternalCode.guarded.tmp.json` 里二者为空），不影响游戏文本。
+
+### 6) 字体粘连的实测结论（21:27–21:37 五次实机启动）
+用试参数矩阵在真机跑，结论很硬：
+
+- **运行时重建 TMP 字体在 Unity 6 下做不到**：`TMP_FontAsset.CreateFontAsset(...)` 在
+  512/1024/2048 图集、pad 4/5/9、single/multi 全组合下都抛
+  `UnityException: Failed to create texture because of invalid parameters`，
+  栈是 `TMP_FontAsset.CreateFontAsset → new Texture2D(w,h,TextureFormat.Alpha8,…)` ——
+  游戏自带的 TMP 版本还在用 `TextureFormat.Alpha8` 建图集，Unity 6 直接判非法参数。
+  => 任何"运行时重新生成字体"的方案（WorldTMPFontPatch 新代码、用户的 FontMetricsFix）必然失败。
+- **`AssetBundle.LoadFromFile` 是按文件内容去重的**：FontMetricsFix 先加载
+  `I18NFont4UnityGame\mi_sans` 后因上面那个异常**从不 Unload**，之后任何插件再加载同一个包
+  （哪怕拷成另一份 `mi_sans.bundle`）都会拿到 null，Unity 只留一句
+  `another AssetBundle with the same files is already loaded`（写在 Player.log，不进 BepInEx 日志）。
+  这就是 21:27 那局 `WorldTMPFontPatch` 一条字体日志都没有、字全用回原版字体的原因。
+- **已修**：WorldTMPFontPatch 现在 LoadFromFile 拿不到包时用
+  `AssetBundle.GetAllLoadedAssetBundles()` 复用已经加载的那个包（日志 `STEP reused already-loaded bundle`），
+  只在自己 LoadFromFile 成功时才 Unload；重建失败则回退加载包内 `mi_sans SDF` 旧资产。
+  实测 21:37 启动：`reused already-loaded bundle` → 5 组参数全 FAILED → `SDF loaded (fallback legacy asset)`，
+  字体替换恢复正常（21:27 那局是彻底没替换）。
+- 遗留：`FontMetricsFix.dll` 每次启动都会报一条红错并白占一个已加载包；它和本插件目标重复，
+  且已被证明不可行。**建议删掉或改名成 .off**，等把 SDF 资产在 Unity 6 编辑器里重烘焙后再谈。
+- 数字/英文粘连（`1,0Ø`）只剩下一条真路子：**离线重做 SDF 资产**（用 Unity 6 的 TMP 烘焙出
+  正确 advance 的 `mi_sans SDF`，替换 `I18NFont4UnityGame\mi_sans` 里的 TMP_FontAsset）。
+  运行时这条路已被上面的 Alpha8 事实堵死。
