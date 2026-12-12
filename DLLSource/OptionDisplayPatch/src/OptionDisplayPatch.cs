@@ -1034,7 +1034,7 @@ namespace OptionDisplayPatch
                     // real implementation). AccessTools.Method(type, name) is ambiguous there,
                     // so select the real implementation by its parameter count.
                     foreach (MethodInfo candidate in type.GetMethods(
-                        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static))
+                        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance))
                     {
                         if (candidate.Name != methodName ||
                             candidate.GetParameters().Length != parameterCount)

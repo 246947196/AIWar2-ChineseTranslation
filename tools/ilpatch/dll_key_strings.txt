@@ -947,3 +947,4 @@ zmhere
 NO
 YES
 yes
+Placement Mode Gimbal

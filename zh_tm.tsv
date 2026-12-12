@@ -19765,3 +19765,122 @@ Player Ark Sidekick 	玩家方舟伙伴	player_type:lobby_prefix
 Scourge Empire 	灾祸帝国	player_type:uncontrolled_name
 Uncontrolled Ark Sidekick 	失控方舟伙伴	player_type:uncontrolled_name
 DZ Sidekick 	黑暗天顶伙伴	player_type:lobby_prefix
+View Full Damage Multipliers	查看完整伤害倍率	manual:6015gap
+Hold this key and click a ship to open the full list of damage multipliers it has against known enemy ships.  Works in the ships sidebar, the fleet panel and the build sidebar, so it also works for ships you have none of.  Not available for enemy ships.  The strengths tooltip only shows the top of that list.  While this key is held, clicking a ship that has damage multipliers opens the list instead of its normal action.	按住此键并点击一艘舰船，可打开它对已知敌方舰船的完整伤害倍率列表。该功能在舰船侧栏、舰队面板和建造侧栏都可用，因此对你没有任何该型舰船的情况同样有效。对敌方舰船不可用。强度工具提示只显示该列表的顶部内容。按住此键时，点击拥有伤害倍率的舰船会打开该列表，而不是执行其常规操作。	manual:6015gap
+A mighty Dark Spire Svikari force will join you. A mighty new foe will fight you to the bitter end.	一支强大的黑暗尖塔斯维卡里部队将加入你。一个强大的新敌人将与你死战到底。	manual:6015gap
+A strong Dark Spire Svikari force will join you. A dangerous new faction will try to stop you.	一支强力的黑暗尖塔斯维卡里部队将加入你。一个危险的新派系将试图阻止你。	manual:6015gap
+A moderate Dark Spire Svikari force will join you. A new hostile faction will rise against you.	一支中等的黑暗尖塔斯维卡里部队将加入你。一个新的敌对派系将崛起对抗你。	manual:6015gap
+A smaller Dark Spire Svikari force will join you. A weak new hostile faction will attempt to resist you.	一支较小的黑暗尖塔斯维卡里部队将加入你。一个弱小的新敌对派系将试图抵抗你。	manual:6015gap
+Dark Spire Svikari: <color=#75dd75>Easier</color>	黑暗尖塔斯维卡里：<color=#75dd75>简单</color>	manual:6015gap
+Dark Spire Svikari: <color=#f25e1c>Easier</color>	黑暗尖塔斯维卡里：<color=#f25e1c>简单</color>	manual:6015gap
+Dark Spire Svikari: <color=#ffd965>Easier</color>	黑暗尖塔斯维卡里：<color=#ffd965>简单</color>	manual:6015gap
+Dark Spire Svikari: <color=#75dd75>Moderate</color>	黑暗尖塔斯维卡里：<color=#75dd75>中等</color>	manual:6015gap
+Dark Spire Svikari: <color=#f25e1c>Moderate</color>	黑暗尖塔斯维卡里：<color=#f25e1c>中等</color>	manual:6015gap
+Dark Spire Svikari: <color=#ffd965>Moderate</color>	黑暗尖塔斯维卡里：<color=#ffd965>中等</color>	manual:6015gap
+Dark Spire Svikari: <color=#75dd75>Hard</color>	黑暗尖塔斯维卡里：<color=#75dd75>困难</color>	manual:6015gap
+Dark Spire Svikari: <color=#f25e1c>Hard</color>	黑暗尖塔斯维卡里：<color=#f25e1c>困难</color>	manual:6015gap
+Dark Spire Svikari: <color=#ffd965>Hard</color>	黑暗尖塔斯维卡里：<color=#ffd965>困难</color>	manual:6015gap
+Dark Spire Svikari: <color=#75dd75>Brutal</color>	黑暗尖塔斯维卡里：<color=#75dd75>残暴</color>	manual:6015gap
+Dark Spire Svikari: <color=#f25e1c>Brutal</color>	黑暗尖塔斯维卡里：<color=#f25e1c>残暴</color>	manual:6015gap
+Dark Spire Svikari: <color=#ffd965>Brutal</color>	黑暗尖塔斯维卡里：<color=#ffd965>残暴</color>	manual:6015gap
+A mighty Malware force will join you. A mighty new foe will fight you to the bitter end.	一支强大的恶意软件部队将加入你。一个强大的新敌人将与你死战到底。	manual:6015gap
+A strong Malware force will join you. A dangerous new faction will try to stop you.	一支强力的恶意软件部队将加入你。一个危险的新派系将试图阻止你。	manual:6015gap
+A moderate Malware force will join you. A new hostile faction will rise against you.	一支中等的恶意软件部队将加入你。一个新的敌对派系将崛起对抗你。	manual:6015gap
+A smaller Malware force will join you. A weak new hostile faction will attempt to resist you.	一支较小的恶意软件部队将加入你。一个弱小的新敌对派系将试图抵抗你。	manual:6015gap
+Malware: <color=#75dd75>Easier</color>	恶意软件：<color=#75dd75>简单</color>	manual:6015gap
+Malware: <color=#f25e1c>Easier</color>	恶意软件：<color=#f25e1c>简单</color>	manual:6015gap
+Malware: <color=#ffd965>Easier</color>	恶意软件：<color=#ffd965>简单</color>	manual:6015gap
+Malware: <color=#75dd75>Moderate</color>	恶意软件：<color=#75dd75>中等</color>	manual:6015gap
+Malware: <color=#f25e1c>Moderate</color>	恶意软件：<color=#f25e1c>中等</color>	manual:6015gap
+Malware: <color=#ffd965>Moderate</color>	恶意软件：<color=#ffd965>中等</color>	manual:6015gap
+Malware: <color=#75dd75>Hard</color>	恶意软件：<color=#75dd75>困难</color>	manual:6015gap
+Malware: <color=#f25e1c>Hard</color>	恶意软件：<color=#f25e1c>困难</color>	manual:6015gap
+Malware: <color=#ffd965>Hard</color>	恶意软件：<color=#ffd965>困难</color>	manual:6015gap
+Malware: <color=#75dd75>Brutal</color>	恶意软件：<color=#75dd75>残暴</color>	manual:6015gap
+Malware: <color=#f25e1c>Brutal</color>	恶意软件：<color=#f25e1c>残暴</color>	manual:6015gap
+Malware: <color=#ffd965>Brutal</color>	恶意软件：<color=#ffd965>残暴</color>	manual:6015gap
+A mighty Nanocaust force will join you. A coalition will form to put you and your abomination down.	一支强大的纳米灾变部队将加入你。一个联盟将组建起来，把你和你的造物镇压下去。	manual:6015gap
+A strong Nanocaust force will join you. An extremely dangerous faction will bring the fight to you.	一支强力的纳米灾变部队将加入你。一个极其危险的派系将把战火烧到你面前。	manual:6015gap
+A moderate Nanocaust force will join you. A dangerous new faction will try to stop you.	一支中等的纳米灾变部队将加入你。一个危险的新派系将试图阻止你。	manual:6015gap
+A smaller Nanocaust force will join you. A new hostile faction will rise against you.	一支较小的纳米灾变部队将加入你。一个新的敌对派系将崛起对抗你。	manual:6015gap
+Nanocaust: <color=#75dd75>Easier</color>	纳米灾变：<color=#75dd75>简单</color>	manual:6015gap
+Nanocaust: <color=#f25e1c>Easier</color>	纳米灾变：<color=#f25e1c>简单</color>	manual:6015gap
+Nanocaust: <color=#ffd965>Easier</color>	纳米灾变：<color=#ffd965>简单</color>	manual:6015gap
+Nanocaust: <color=#75dd75>Moderate</color>	纳米灾变：<color=#75dd75>中等</color>	manual:6015gap
+Nanocaust: <color=#f25e1c>Moderate</color>	纳米灾变：<color=#f25e1c>中等</color>	manual:6015gap
+Nanocaust: <color=#ffd965>Moderate</color>	纳米灾变：<color=#ffd965>中等</color>	manual:6015gap
+Nanocaust: <color=#75dd75>Hard</color>	纳米灾变：<color=#75dd75>困难</color>	manual:6015gap
+Nanocaust: <color=#f25e1c>Hard</color>	纳米灾变：<color=#f25e1c>困难</color>	manual:6015gap
+Nanocaust: <color=#ffd965>Hard</color>	纳米灾变：<color=#ffd965>困难</color>	manual:6015gap
+Nanocaust: <color=#75dd75>Brutal</color>	纳米灾变：<color=#75dd75>残暴</color>	manual:6015gap
+Nanocaust: <color=#f25e1c>Brutal</color>	纳米灾变：<color=#f25e1c>残暴</color>	manual:6015gap
+Nanocaust: <color=#ffd965>Brutal</color>	纳米灾变：<color=#ffd965>残暴</color>	manual:6015gap
+A mighty Neinzul Custodians force will join you. Its houses will retain their established allegiances.	一支强大的奈因祖尔守护者部队将加入你。它的各家族将保留既有的效忠关系。	manual:6015gap
+A strong Neinzul Custodians force will join you. Its houses will retain their established allegiances.	一支强力的奈因祖尔守护者部队将加入你。它的各家族将保留既有的效忠关系。	manual:6015gap
+A moderate Neinzul Custodians force will join you. Its houses will retain their established allegiances.	一支中等的奈因祖尔守护者部队将加入你。它的各家族将保留既有的效忠关系。	manual:6015gap
+A smaller Neinzul Custodians force will join you. Its houses will retain their established allegiances.	一支较小的奈因祖尔守护者部队将加入你。它的各家族将保留既有的效忠关系。	manual:6015gap
+Neinzul Custodians: <color=#75dd75>Easier</color>	奈因祖尔守护者：<color=#75dd75>简单</color>	manual:6015gap
+Neinzul Custodians: <color=#f25e1c>Easier</color>	奈因祖尔守护者：<color=#f25e1c>简单</color>	manual:6015gap
+Neinzul Custodians: <color=#ffd965>Easier</color>	奈因祖尔守护者：<color=#ffd965>简单</color>	manual:6015gap
+Neinzul Custodians: <color=#75dd75>Moderate</color>	奈因祖尔守护者：<color=#75dd75>中等</color>	manual:6015gap
+Neinzul Custodians: <color=#f25e1c>Moderate</color>	奈因祖尔守护者：<color=#f25e1c>中等</color>	manual:6015gap
+Neinzul Custodians: <color=#ffd965>Moderate</color>	奈因祖尔守护者：<color=#ffd965>中等</color>	manual:6015gap
+Neinzul Custodians: <color=#75dd75>Hard</color>	奈因祖尔守护者：<color=#75dd75>困难</color>	manual:6015gap
+Neinzul Custodians: <color=#f25e1c>Hard</color>	奈因祖尔守护者：<color=#f25e1c>困难</color>	manual:6015gap
+Neinzul Custodians: <color=#ffd965>Hard</color>	奈因祖尔守护者：<color=#ffd965>困难</color>	manual:6015gap
+Neinzul Custodians: <color=#75dd75>Brutal</color>	奈因祖尔守护者：<color=#75dd75>残暴</color>	manual:6015gap
+Neinzul Custodians: <color=#f25e1c>Brutal</color>	奈因祖尔守护者：<color=#f25e1c>残暴</color>	manual:6015gap
+Neinzul Custodians: <color=#ffd965>Brutal</color>	奈因祖尔守护者：<color=#ffd965>残暴</color>	manual:6015gap
+A mighty Renegade Spire force will join you. An extremely dangerous faction will bring the fight to you.	一支强大的叛变尖塔部队将加入你。一个极其危险的派系将把战火烧到你面前。	manual:6015gap
+A strong Renegade Spire force will join you. A mighty new foe will fight you to the bitter end.	一支强力的叛变尖塔部队将加入你。一个强大的新敌人将与你死战到底。	manual:6015gap
+A moderate Renegade Spire force will join you. A dangerous new faction will try to stop you.	一支中等的叛变尖塔部队将加入你。一个危险的新派系将试图阻止你。	manual:6015gap
+A smaller Renegade Spire force will join you. A new hostile faction will rise against you.	一支较小的叛变尖塔部队将加入你。一个新的敌对派系将崛起对抗你。	manual:6015gap
+Renegade Spire: <color=#75dd75>Easier</color>	叛变尖塔：<color=#75dd75>简单</color>	manual:6015gap
+Renegade Spire: <color=#f25e1c>Easier</color>	叛变尖塔：<color=#f25e1c>简单</color>	manual:6015gap
+Renegade Spire: <color=#ffd965>Easier</color>	叛变尖塔：<color=#ffd965>简单</color>	manual:6015gap
+Renegade Spire: <color=#75dd75>Moderate</color>	叛变尖塔：<color=#75dd75>中等</color>	manual:6015gap
+Renegade Spire: <color=#f25e1c>Moderate</color>	叛变尖塔：<color=#f25e1c>中等</color>	manual:6015gap
+Renegade Spire: <color=#ffd965>Moderate</color>	叛变尖塔：<color=#ffd965>中等</color>	manual:6015gap
+Renegade Spire: <color=#75dd75>Hard</color>	叛变尖塔：<color=#75dd75>困难</color>	manual:6015gap
+Renegade Spire: <color=#f25e1c>Hard</color>	叛变尖塔：<color=#f25e1c>困难</color>	manual:6015gap
+Renegade Spire: <color=#ffd965>Hard</color>	叛变尖塔：<color=#ffd965>困难</color>	manual:6015gap
+Renegade Spire: <color=#75dd75>Brutal</color>	叛变尖塔：<color=#75dd75>残暴</color>	manual:6015gap
+Renegade Spire: <color=#f25e1c>Brutal</color>	叛变尖塔：<color=#f25e1c>残暴</color>	manual:6015gap
+Renegade Spire: <color=#ffd965>Brutal</color>	叛变尖塔：<color=#ffd965>残暴</color>	manual:6015gap
+A mighty Templar force will join you. A mighty new foe will fight you to the bitter end.	一支强大的圣殿骑士部队将加入你。一个强大的新敌人将与你死战到底。	manual:6015gap
+A strong Templar force will join you. A dangerous new faction will try to stop you.	一支强力的圣殿骑士部队将加入你。一个危险的新派系将试图阻止你。	manual:6015gap
+A moderate Templar force will join you. A new hostile faction will rise against you.	一支中等的圣殿骑士部队将加入你。一个新的敌对派系将崛起对抗你。	manual:6015gap
+A smaller Templar force will join you. A weak new hostile faction will attempt to resist you.	一支较小的圣殿骑士部队将加入你。一个弱小的新敌对派系将试图抵抗你。	manual:6015gap
+Templar: <color=#75dd75>Easier</color>	圣殿骑士：<color=#75dd75>简单</color>	manual:6015gap
+Templar: <color=#f25e1c>Easier</color>	圣殿骑士：<color=#f25e1c>简单</color>	manual:6015gap
+Templar: <color=#ffd965>Easier</color>	圣殿骑士：<color=#ffd965>简单</color>	manual:6015gap
+Templar: <color=#75dd75>Moderate</color>	圣殿骑士：<color=#75dd75>中等</color>	manual:6015gap
+Templar: <color=#f25e1c>Moderate</color>	圣殿骑士：<color=#f25e1c>中等</color>	manual:6015gap
+Templar: <color=#ffd965>Moderate</color>	圣殿骑士：<color=#ffd965>中等</color>	manual:6015gap
+Templar: <color=#75dd75>Hard</color>	圣殿骑士：<color=#75dd75>困难</color>	manual:6015gap
+Templar: <color=#f25e1c>Hard</color>	圣殿骑士：<color=#f25e1c>困难</color>	manual:6015gap
+Templar: <color=#ffd965>Hard</color>	圣殿骑士：<color=#ffd965>困难</color>	manual:6015gap
+Templar: <color=#75dd75>Brutal</color>	圣殿骑士：<color=#75dd75>残暴</color>	manual:6015gap
+Templar: <color=#f25e1c>Brutal</color>	圣殿骑士：<color=#f25e1c>残暴</color>	manual:6015gap
+Templar: <color=#ffd965>Brutal</color>	圣殿骑士：<color=#ffd965>残暴</color>	manual:6015gap
+This beacon appears to be connected to the 'Dark Spire Svikari'. Hacking it may bring their forces into the galaxy, but we should be ready to face additional enemies in response.	这座信标似乎与“黑暗尖塔斯维卡里”相连。入侵它可能会把他们的部队带入银河，但我们要做好准备应对随之而来的更多敌人。	manual:6015gap
+This beacon appears to be connected to the 'Malware'. Hacking it may bring their forces into the galaxy, but we should be ready to face additional enemies in response.	这座信标似乎与“恶意软件”相连。入侵它可能会把他们的部队带入银河，但我们要做好准备应对随之而来的更多敌人。	manual:6015gap
+This beacon appears to be connected to the 'Nanocaust'. Hacking it may bring their forces into the galaxy, but we should be ready to face additional enemies in response.	这座信标似乎与“纳米灾变”相连。入侵它可能会把他们的部队带入银河，但我们要做好准备应对随之而来的更多敌人。	manual:6015gap
+This beacon appears to be connected to the 'Neinzul Custodians'. Hacking it may bring their forces into the galaxy, but we should be ready to face additional enemies in response.	这座信标似乎与“奈因祖尔守护者”相连。入侵它可能会把他们的部队带入银河，但我们要做好准备应对随之而来的更多敌人。	manual:6015gap
+This beacon appears to be connected to the 'Renegade Spire'. Hacking it may bring their forces into the galaxy, but we should be ready to face additional enemies in response.	这座信标似乎与“叛变尖塔”相连。入侵它可能会把他们的部队带入银河，但我们要做好准备应对随之而来的更多敌人。	manual:6015gap
+This beacon appears to be connected to the 'Templar Without Necromancer'. Hacking it may bring their forces into the galaxy, but we should be ready to face additional enemies in response.	这座信标似乎与“无死灵法师的圣殿骑士”相连。入侵它可能会把他们的部队带入银河，但我们要做好准备应对随之而来的更多敌人。	manual:6015gap
+Dark Spire Svikari Beacon	黑暗尖塔斯维卡里信标	manual:6015gap
+Malware Beacon	恶意软件信标	manual:6015gap
+Nanocaust Balanced Beacon	纳米灾变平衡信标	manual:6015gap
+Neinzul Custodians Beacon	奈因祖尔守护者信标	manual:6015gap
+Renegade Spire Beacon	叛变尖塔信标	manual:6015gap
+Templar Beacon	圣殿骑士信标	manual:6015gap
+Custodians BEAC	守护者信标	manual:6015gap
+Nano Balanced	纳米平衡	manual:6015gap
+Renegade Spire	叛变尖塔	manual:6015gap
+A focused hostile faction pool for the higher-cost Balanced Beacon options.	用于高成本平衡信标选项的集中敌对派系池。	manual:6015gap
+The hostile faction pool used by Balanced Beacons, including Renegade Spire.	平衡信标使用的敌对派系池，包含叛变尖塔。	manual:6015gap
+Dread Concord	恐惧协约	manual:6015gap
+Dread Empires	恐惧帝国	manual:6015gap
+At the beginning of the game, metal will be a big constraint for you. Start by upgrading economy technology, and building an additional metal generator. Try building a Minor Neinzul Stronghold on a nearby system for more metal generators, then use a planetary drill on a high-orichalcum planet. Defend these planets with your moon.	游戏初期，金属会成为你的主要瓶颈。先升级经济科技，并额外建造一座金属发电机。试着在附近星系建造一座小型奈因祖尔要塞以获得更多金属发电机，然后在富含奥利哈钢的星球上使用行星钻机。用你的卫星防守这些星球。	manual:6015gap
+{FactionColor}Dyson Sidekick</color>: Getting Started	{FactionColor}戴森伙伴</color>：新手入门	manual:6015gap

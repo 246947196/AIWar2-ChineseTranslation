@@ -1026,3 +1026,39 @@ Total strength decrease of all ` → `
 
 **部署**：`deploy.ps1 -Force -IncludeExternalDlls`（17:52 落盘），备份 `_backup\game_20261205_175317.zip`。游戏未运行（`Get-Process AIWar2` 无输出）。
 
+## 十八、6.015 Unity 6 引擎升级整轮重打（2026-12-12）
+
+**版本变更**：6013_DamageMultipliers → 6014_UnityUpgrade → 6015_WormholeNameFix，Steam build 27329168，12-12 14:01 落盘。Unity 2021.3.45f2 → **6000.3.30f1（Unity 6.3）**，仍是 Mono（`MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll`），无 IL2CPP。新原版基线：Core 2,012,160 / `B4CF6AE88728899B`，Universal 1,240,576 / `1D1D9B86464558F4`，Visualization 193,536 / `DA8A8588831CB2F5`；外部三份 4,568,576 / `06F1897CC3688921`、2,059,264 / `FCD9870035D2BA45`、320,000 / `7AE8B17C85AF0572`。
+
+**BepInEx 侧**：升级 **5.4.23.6 + Doorstop 4.6**（官方 win_x64 包），`doorstop_config.ini` 保留 `dll_search_path_override = PatchedAssemblies`。注意：升级后游戏目录一度又变回 5.4.23.2 + 4.3（`BepInEx.dll` 文件版本 5.4.23.2、winhttp 4.3），必须核对文件版本而不是只看日志行；项目内 `BepInEx\core`、`winhttp.dll`、`.doorstop_version` 同步升级，否则 `deploy.ps1` 会把旧框架铺回游戏。
+
+**本轮定位的三个真问题**：
+1. **旧核心 DLL 被 deploy 铺回**：`deploy.ps1` 从仓库 `PatchedAssemblies\` 部署核心 DLL，而仓库里还是 6.012 的产物；游戏里表现为 `MissingMethodException: Arcen.Universal.ArcenFramerateTracker.LapSection(int,long)`、随即 `level0 is corrupted` 崩溃。正确做法是把新原版打好的补丁写进**仓库** `PatchedAssemblies\` 再部署，不能只改游戏侧目录。
+2. **`Placement Mode Gimbal` 是对象名**：`ArcenAIW2Visualization` 里这条字面量被当显示文本译成「放置模式万向节」，Unity 6 下启动即崩（同样报 `level0 corrupted`，本质是对象查找失败）。已加入 `tools\ilpatch\dll_key_strings.txt` 安全闸，译文回退英文；逐个 DLL 替换定位，Universal/Core 单独替换均正常。
+3. **状态面板方法由 static 变 instance**：6.015 把 `GetHunterFleetStateForDisplay` / `GetWardenFleetStateForDisplay` / `GetMarauderStateForDisplay` / `GetZenithArchitraveStateForDisplay` / `tThreat::ThreatWindow_FillText` 改成实例方法，`PatchTooltipMethod` 只按 `Static` 反射导致 5 个挂钩「方法未找到」。`BindingFlags` 补 `Instance` 后 47 个挂钩全部命中、0 未找到。
+
+**XML**：`localize_xml.py build` → 632 个文件 / 23,330 处替换 / 结构自检 0 失败；缺口从 72 条（71 条唯一）补到 **0**（`AdditionalBalancedBeacons` 平衡信标全档描述、`DysonSidekick` 日志、`KDL_Input_Central` 伤害倍率说明等，共写入 119 行词条）。
+
+**外部 DLL**（`patch_external_dlls.py --refresh-base` 一次）：`AIWarExternalCode` 39,346 条 ldstr / 替换 10,122；`AIWarExternalDeepProcessingCode` 13,524 / 364；`AIWarExternalVisualizationCode` 1,242 / 122；含中文 5,867 / 204 / 110。`verify_audit_entries` 711 / 98 / 11 条，错误 0。字面量池按新基线重抽（19,159 / 7,515 / 845）。
+
+**核心 DLL**（新原版 dump-ldstr → extract → `merge_all.py --force` → `ilpatch patch`）：Core 7,142 条骨架 / 译 794、Universal 3,377 / 162、Visualization 552 / 12；`verify_patch.py` 三份 **0 missing**。骨架较上版 Core +99 条（新版本新增字面量，本轮未译，留待下一轮）。
+
+**修复后冒烟**：`BepInEx\LogOutput.log` 里 `AssemblyRedirector` 三份核心 DLL 全部替换成功；7 个插件全部加载；`OptionDisplayPatch` 映射 125 条、**47 个补丁挂钩全部挂载、0 个「方法未找到」**；`AITypeDisplayPatch`、`WorldTMPFontPatch`、`I18NFont4UnityGame`、`ArcenUIAssetRedirect` 正常。主菜单截图确认全中文、版本 `v 6.015`，随后正常退出（`Get-Process AIWar2` 无运行实例）。
+
+**产物（游戏侧现行版本）**：
+
+| DLL | 字节 | SHA-256 前 16 |
+|---|---|---|
+| `PatchedAssemblies\ArcenAIW2Core.dll` | 1,977,856 | `A88EFCDF38D95462` |
+| `PatchedAssemblies\ArcenUniversal.dll` | 1,226,752 | `7EEB2659992475C3` |
+| `PatchedAssemblies\ArcenAIW2Visualization.dll` | 192,512 | `8C57F2F517EC4333` |
+| `GameData\ModdableLogicDLLs\AIWarExternalCode.dll` | 4,192,768 | `4459F3D0E8E3CF02` |
+| `GameData\ModdableLogicDLLs\AIWarExternalDeepProcessingCode.dll` | 2,039,296 | `B9F1B43261465BCA` |
+| `GameData\ModdableLogicDLLs\AIWarExternalVisualizationCode.dll` | 309,248 | `B2395E6FD750A9F1` |
+| `BepInEx\plugins\ChineseTranslation\OptionDisplayPatch.dll` | 46,592 | `1B3EA5D78CF8F300` |
+
+**备份**：`_backup\game_20261212_153503.zip`（部署前，3,268 文件 / 169.0 MB → 54.7 MB）。仓库 `PatchedAssemblies\*.bak`、`DLLBin\*.bak`、上轮 6.012 产物已清理，只保留现役版本。
+
+**遗留**：①主菜单底部日期仍为 `December 11th, 2026`（日期格式串，待定是否改中文格式）；②6.015 新增字面量（Core 骨架 +99 等）尚未翻译，需按 6.012 的口径单独补一轮；③`OptionDisplayPatch` 的 5 个状态面板转写器已随实例方法修复生效，但 Unity 6 下 `tThreat` 面板的 ` (+` / `<1` 锚点规则需进游戏看一次实测。
+
+
