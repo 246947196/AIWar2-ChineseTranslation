@@ -1059,6 +1059,20 @@ Total strength decrease of all ` → `
 
 **备份**：`_backup\game_20261212_153503.zip`（部署前，3,268 文件 / 169.0 MB → 54.7 MB）。仓库 `PatchedAssemblies\*.bak`、`DLLBin\*.bak`、上轮 6.012 产物、`DLLBin` 里遗留的 7 月 `ArcenAIW2Visualization.dll`（会被 deploy 误铺进 `GameData\ModdableLogicDLLs`）均已清理，只保留现役版本。游戏目录 `BepInEx\core` 另有 9 个 `*.stale`（旧 5.4.23.2 副本，被已退出进程残留的映射段占用，重启后可删，文件名不参与加载）。
 
-**遗留**：①主菜单底部日期仍为 `December 11th, 2026`（日期格式串，待定是否改中文格式）；②6.015 新增字面量（Core 骨架 +99 等）尚未翻译，需按 6.012 的口径单独补一轮；③`OptionDisplayPatch` 的 5 个状态面板转写器已随实例方法修复生效，但 Unity 6 下 `tThreat` 面板的 ` (+` / `<1` 锚点规则需进游戏看一次实测。
+**遗留**：①~~主菜单底部日期仍为 `December 11th, 2026`（日期格式串，待定是否改中文格式）~~ → 已于第十九节改中文格式；②6.015 新增字面量（Core 骨架 +99 等）尚未翻译，需按 6.012 的口径单独补一轮；③`OptionDisplayPatch` 的 5 个状态面板转写器已随实例方法修复生效，但 Unity 6 下 `tThreat` 面板的 ` (+` / `<1` 锚点规则需进游戏看一次实测。
+
+## 十九、主菜单版本日期改中文格式（2026-12-12）
+
+**链路**：主菜单底部一行由 `Arcen.AIW2.External.Window_MainMenu+tVersion::GetTextToShowFromVolatile` 拼出：`"v " + 版本号 + ", 最后更新 " + GameVersionTable.Instance.CurrentVersion.ReleaseDateText`。日期不是 `DateTime` 格式化，而是 XML 数据——`GameData\Configuration\GameVersion\KDL_GameVersions.xml` 每个 `<game_version>` 的 `release_date_text` 属性，原版写的是英文长日期（`December 11th, 2026`）。全代码只有这一处引用 `ReleaseDateText`，不参与任何 `==`/存档/版本比较，纯显示。
+
+**改法**：`tools\localize_xml.py build` 时对 `release_date_text` 做确定性转换，不占 TM、不新增 895 条日期词条：匹配 `Month D(st|nd|rd|th), YYYY`（含 `Feb`/`Mar` 等缩写月份）→ `YYYY年M月D日`；不匹配的占位值（`????`、`Unreleased`、空串、`Never, This IS Fake`）原样保留。上游以后新增版本只需更新 XML，日期自动中文化，不会回到英文。
+
+**重建**：源必须是纯英文原版——用 6.015 首轮部署前备份 `_backup\game_20261212_151120.zip`（抽样 200 个 XML，CJK 0）而非已中文化的游戏目录：
+`python tools\localize_xml.py build --from-zip _backup\game_20261212_151120.zip` → 633 文件 / 替换 23,330 处 / 日期转中文 **888** 处 / 缺口 0 / 结构自检 0 失败。与上一版 `build_output` 逐文件 SHA-256 比对：**仅新增 `GameData\Configuration\GameVersion\KDL_GameVersions.xml`，其余 632 个文件字节完全一致**。
+
+**部署**：`deploy.ps1 -Force`（部署前自动备份 `_backup\game_20261212_160716.zip`，58,109,351 B），633 个 XML 铺入 `GameData\Configuration`。部署后核对：
+- 游戏侧 `KDL_GameVersions.xml`：`release_date_text` 中文日期 888 条、英文日期残留 0 条；当前版本行 `6015_WormholeNameFix … release_date_text="2026年12月11日"`。
+- 外部三份 DLL、`OptionDisplayPatch.dll`、`PatchedAssemblies` 三份核心 DLL 与仓库哈希全部 SAME（本轮未改 DLL）。
+- 未启动游戏：纯显示数据，`localize_xml.py` 已对全部输出做 XML 解析自检（0 失败）；主菜单实际渲染待下次进游戏顺带确认。
 
 

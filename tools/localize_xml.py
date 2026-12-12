@@ -79,6 +79,34 @@ DISPLAY_OPTION_MAPS = {
 
 _ENTITIES = {'&quot;': '"', '&apos;': "'", '&lt;': '<', '&gt;': '>', '&amp;': '&'}
 
+# ------------------------------------------------------- 版本日期（release_date_text）
+# 主菜单底部「v 6.015, 最后更新 December 11th, 2026」里的日期来自
+# KDL_GameVersions.xml 的 release_date_text 属性，是英文长日期（带序数后缀）。
+# 该属性只被 Window_MainMenu+tVersion 当显示串拼出（代码里没有任何比较），
+# 所以在构建时统一转成中文格式「2026年12月11日」；上游加新版本时自动生效，
+# 不用往 TM 里补日期条目。不匹配英文日期格式的值（占位串等）原样保留。
+_MONTHS = {
+    'January': 1, 'February': 2, 'March': 3, 'April': 4, 'May': 5, 'June': 6,
+    'July': 7, 'August': 8, 'September': 9, 'October': 10, 'November': 11,
+    'December': 12,
+    'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'Jun': 6, 'Jul': 7, 'Aug': 8,
+    'Sep': 9, 'Sept': 9, 'Oct': 10, 'Nov': 11, 'Dec': 12,
+}
+
+_EN_DATE = re.compile(
+    r'^\s*([A-Z][a-z]+)\.?\s+(\d{1,2})\s*(?:st|nd|rd|th)\s*,\s*(\d{4})\s*$')
+
+
+def en_date_to_zh(val):
+    """'December 11th, 2026' -> '2026年12月11日'；不认识的格式返回 None。"""
+    m = _EN_DATE.match(val)
+    if not m:
+        return None
+    month = _MONTHS.get(m.group(1))
+    if not month:
+        return None
+    return f'{m.group(3)}年{month}月{int(m.group(2))}日'
+
 
 def _normcrlf(s):
     # 同一段文本在不同文件里可能 CRLF / LF 混用，归一再查表，否则同一句会分裂成两个键
@@ -559,6 +587,17 @@ def cmd_build(args):
             hits = 0
             for at in iter_attrs(text):
                 attr = at.name
+                if attr == 'release_date_text':
+                    # 版本日期：英文长日期 -> 中文格式（只影响主菜单底部显示）
+                    val = _normcrlf(unesc(at.raw))
+                    zh_date = en_date_to_zh(val)
+                    if zh_date and zh_date != val:
+                        pieces.append(text[pos:at.start])
+                        pieces.append(esc(zh_date))
+                        pos = at.end
+                        hits += 1
+                        stats['date'] += 1
+                    continue
                 if attr == 'arbitrary_options' and at.path[-1] in DISPLAY_OPTION_MAPS:
                     val = _normcrlf(unesc(at.raw))
                     opts = [x.strip() for x in val.split(',') if x.strip()]
@@ -619,7 +658,8 @@ def cmd_build(args):
     print(f'生成 {stats["file"]} 个文件，替换 {stats["hit"]} 处，'
           f'未命中文本 {stats["gap"]} 处，'
           f'因被代码比较而保留英文 {stats["kept_en"]} 处，'
-          f'新增选项显示名 {stats["display_attr"]} 处')
+          f'新增选项显示名 {stats["display_attr"]} 处，'
+          f'日期转中文 {stats["date"]} 处')
     print(f'输出目录: {os.path.relpath(out_root, PROJECT)}')
 
     gaps.sort()
