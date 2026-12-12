@@ -1057,7 +1057,7 @@ Total strength decrease of all ` → `
 | `GameData\ModdableLogicDLLs\AIWarExternalVisualizationCode.dll` | 309,248 | `B2395E6FD750A9F1` |
 | `BepInEx\plugins\ChineseTranslation\OptionDisplayPatch.dll` | 46,592 | `1B3EA5D78CF8F300` |
 
-**备份**：`_backup\game_20261212_153503.zip`（部署前，3,268 文件 / 169.0 MB → 54.7 MB）。仓库 `PatchedAssemblies\*.bak`、`DLLBin\*.bak`、上轮 6.012 产物已清理，只保留现役版本。
+**备份**：`_backup\game_20261212_153503.zip`（部署前，3,268 文件 / 169.0 MB → 54.7 MB）。仓库 `PatchedAssemblies\*.bak`、`DLLBin\*.bak`、上轮 6.012 产物、`DLLBin` 里遗留的 7 月 `ArcenAIW2Visualization.dll`（会被 deploy 误铺进 `GameData\ModdableLogicDLLs`）均已清理，只保留现役版本。游戏目录 `BepInEx\core` 另有 9 个 `*.stale`（旧 5.4.23.2 副本，被已退出进程残留的映射段占用，重启后可删，文件名不参与加载）。
 
 **遗留**：①主菜单底部日期仍为 `December 11th, 2026`（日期格式串，待定是否改中文格式）；②6.015 新增字面量（Core 骨架 +99 等）尚未翻译，需按 6.012 的口径单独补一轮；③`OptionDisplayPatch` 的 5 个状态面板转写器已随实例方法修复生效，但 Unity 6 下 `tThreat` 面板的 ` (+` / `<1` 锚点规则需进游戏看一次实测。
 
