@@ -3736,7 +3736,7 @@ Can move from planet to planet and build various structures on them, even if you
 Can move from planet to planet and build various structures on them, even if you don't own it. Also rebuilds structures from their remains. This Battlestation has a very powerful Tachyon Array.	可以在行星间移动并在其上建造各种建筑，即使你不拥有该行星。还能从废墟中重建建筑。该机动平台配备了非常强大的快子阵列。	entity:description
 Can move from planet to planet and build various structures on them, even if you don't own it. Also rebuilds structures from their remains. This Battlestation has a very powerful Tractor Array and can use modified AI turrets.	可以在行星间移动并在其上建造各种建筑，即使你不拥有该行星。还能从废墟中重建建筑。该机动平台配备了非常强大的牵引光束阵列，并能使用改进型AI炮塔。	entity:description
 Can move from planet to planet and build various structures on them, even if you don't own it. Also rebuilds structures from their remains. This Battlestation has greatly improved shields that extend out around itself.	可以在行星间移动并在其上建造各种建筑，即使你不拥有该行星。还能从废墟中重建建筑。该机动平台配备了大幅改进的护盾系统，能够向外扩展形成防护区域。	entity:description
-Can move from planet to planet and build various structures on them, even if you don't own it. Also rebuilds structures from their remains. This Battlestation has very powerful engineering capabilities.	Can move from planet to planet and build various 建筑 on them, even if you don't own it. Also rebuilds 建筑 from their remains. This 战斗空间站 has very powerful engineering capabilities.	entity:description
+Can move from planet to planet and build various structures on them, even if you don't own it. Also rebuilds structures from their remains. This Battlestation has very powerful engineering capabilities.	可以在行星间移动并在其上建造各种建筑，即使你不拥有该行星。还能从废墟中重建建筑。该机动平台具备非常强大的工程能力。	entity:description
 Can move from planet to planet and build various structures on them, even if you don't own it. Also rebuilds structures from their remains. This Battlestation has very powerful engineering capabilities.	可以在行星间移动并在其上建造各种建筑，即使你不拥有该行星。还能从废墟中重建建筑。该机动平台具备非常强大的工程能力。	entity:description
 Can move from planet to planet and build various structures on them, even if you don't own it. This Battlestation has very powerful engineering capabilities.	可在行星间移动，并在其上建造各种建筑，即便你不拥有该行星。这座战斗空间站拥有极强的工程能力。	entity:description
 Can move from planet to planet and build various structures on them, even if you don't own it. This moon has been shattered, and can be claimed by the Dark Zenith.	可在行星间移动，并在其上建造各种建筑，即便你不拥有该行星。这颗卫星已经碎裂，可被暗天顶占据。	entity:description
@@ -6076,7 +6076,7 @@ Enable Fimbulwinter	启用芬布尔之冬	custom_field:display_name
 Enable Performance Logging	启用性能日志	setting:display_name
 Enable Reinforcement Logging	启用增援系统日志	setting:display_name
 Enable Showdown Devices	启用决战装置	galaxy_setting:display_name
-Enable different features of Lost Humans.	Enable different features of 失落人类s.	setting_subcategory:description
+Enable different features of Lost Humans.	启用失落人类的不同功能。	setting_subcategory:description
 Enable different features of the Leere mod.	启用戾尔模组的不同功能。	setting_subcategory:description
 Enable logging associated with .save and .savemet file loading and saving.	启用与.save和.savemet文件加载和保存相关的日志记录。	setting:description
 Enable or disable the Diamond Custodians, which are allied to the AI.	启用或禁用与AI结盟的钻石守护者。	custom_field:description
@@ -11443,7 +11443,7 @@ Orbital Tritium Sniper Turret	轨道氚狙击炮塔	entity:display_name
 Orbital Unarmed Guard Post	轨道无武装守卫哨站	entity:display_name
 Orbital Vampire Turret	轨道吸血炮塔	entity:display_name
 Orbital Vengeful Sniper Array	轨道复仇狙击阵列	entity:display_name
-Orbital factory of an alien moon. If a Fleet Flagship is on the same or adjacent planet, and is missing ships, then this will automatically produce replacements which will warp directly to that Flagship.	Orbital factory of an alien moon. If a 舰队 旗舰 is on the same or adjacent planet, and is missing ships, then this will automatically produce replacements which will warp directly to that 旗舰.	entity:description
+Orbital factory of an alien moon. If a Fleet Flagship is on the same or adjacent planet, and is missing ships, then this will automatically produce replacements which will warp directly to that Flagship.	外星卫星的轨道工厂。若同一星球或相邻星球上有一支舰队旗舰且舰船缺编，此处会自动生产替代舰船并将其直接传送到该旗舰处。	entity:description
 Orbitals	轨道单位	thematic_group_type:display_name
 Orbiting defensive structure that exploits long distances to deal massive damage to enemies. Repulses smaller ships that get too close with inertia missiles, knocking ships back and inflicting engine stun. Inertia missiles do more damage to ships that are immune to the knockback effect.	一种轨道防御结构，利用长距离对敌人造成巨大伤害。使用惯性导弹击退过于靠近的小型舰船，将其击退并使其引擎瘫痪。惯性导弹对免疫击退效果的舰船造成更高伤害。	entity:description
 Orbits flagships and screens smaller ships by knocking them back with its inertia rockets. Ships that resist its knockback take more damage. Can load into transports.	环绕旗舰运行，通过惯性火箭击退小型舰船。抵抗其击退效果的舰船将受到更多伤害。可以装载到运输船中。	entity:description
@@ -12061,7 +12061,7 @@ Press this button to open the AMU OCD window. This UI allows the user to navigat
 Press this button to open the AMU faction relations window, an overview over all factions and what relations they have to each other. Extremely useful for games with random factions.	按下此按钮打开AMU派系关系窗口，概览所有派系及其相互关系。对于随机派系游戏极为有用。	input_action:description
 Press this button to open the AMU resource display, an overview over all resources including custom ones created with the AMU framework.	按下此按钮打开AMU资源显示，概览所有资源，包括使用AMU框架创建的自定义资源。	input_action:description
 Press this button to open the AMU tracing window, an overview over all debug flags for AMU-managed structures (such as ManagedWorldInfo- and ManagedFaction-based classes).	按下此按钮打开AMU跟踪窗口，概览所有AMU管理结构的调试标志（如ManagedWorldInfo和ManagedFaction基类）。	input_action:description
-Press this button to open the Kaizers Marauders Upgrade Display, an overview over all research options for Kaizers Marauders.	Press this button to open the 凯泽掠夺者 Upgrade Display, an overview over all research options for 凯泽掠夺者.	input_action:description
+Press this button to open the Kaizers Marauders Upgrade Display, an overview over all research options for Kaizers Marauders.	按下此按钮可打开凯泽掠夺者升级界面，查看凯泽掠夺者所有可研究选项的总览。	input_action:description
 Press this button with the mouse hovered over it to select it, or hold this button and drag the mouse to create a selection area.	将鼠标悬停在其上并按下此按钮以选择它，或者按住此按钮并拖动鼠标以创建选择区域。	input_action:description
 Pressing this button combo during a group selection will only select turrets	在群组选择时按下这个按钮组合将只选择炮塔	input_action:description
 Pressing this button combo will open or close the fleet status window for fleets at the planet you are currently at.  You can also open that window from the bottom left bar on the galaxy map.	按下这个按钮组合将打开或关闭你当前所在行星的舰队状态窗口。你也可以从星系地图左下角的栏目打开该窗口。	input_action:description
@@ -13309,7 +13309,7 @@ Settings related to AI Shield Generators.	与AI护盾发生器相关的设置。
 Settings related to AIP and AIP gain.	与AI进度及其增长相关的设置。	setting_subcategory:description
 Settings related to Fuel.\n\nThese settings mostly exist to make balancing easier, they will likely be changed or removed in the future.	与燃料相关的设置。\r\n\r\n这些设置主要是为了使平衡更容易，它们可能会在将来被更改或移除。	setting_subcategory:description
 Settings related to Hacking and Hacking gain.	与入侵及其点数获取相关的设置。	setting_subcategory:description
-Settings related to Lost Humans.	Settings related to 失落人类s.	setting_category:description
+Settings related to Lost Humans.	失落人类相关设置。	setting_category:description
 Settings related to Science and Science gain.	与科学研究及其点数获取相关的设置。	setting_subcategory:description
 Settings related to Ship Line Upgrades mod.	与单位线升级模组相关的设置。	setting_subcategory:description
 Settings related to capturable repositioning.	与可占领物重定位相关的设置。	setting_subcategory:description
@@ -13537,7 +13537,7 @@ Shows how much science and hacking points are left to be gathered on each planet
 Shows primarily 'standard' information, but also integrates Deepstrike Information.	主要显示『标准』信息，同时整合深度打击相关信息。	display_mode:tooltip
 Shows the net energy change for each planet.	显示每颗行星的净能量变化。	display_mode:tooltip
 Shows the net metal change for each planet.	显示每颗行星的净金属变化。	display_mode:tooltip
-Shows the strength of all active Leere Auras on the map, as well as the currently active Aura, if any, appended onto each Planet's name.	Shows the strength of all active 戾尔光环s on the map, as well as the currently active Aura, if any, appended onto each Planet's name.	display_mode:tooltip
+Shows the strength of all active Leere Auras on the map, as well as the currently active Aura, if any, appended onto each Planet's name.	在地图上显示所有活动戾尔光环的强度，以及当前激活的光环（若有），并附加显示在每个星球名称后。	display_mode:tooltip
 Shows which planets are larger or smaller in terms of buildable space.  Larger planets are easier to defend and harder to attack... unless you have snipers.  Small planets are very hard to defend, but also very hard to attack if the enemy outnumbers you enough.  It's realy the combination of size plus other factors that leads to the end result.	显示哪些行星在可建造空间方面更大或更小。较大的行星更容易防守，也更难攻击……除非您有狙击手。小行星很难防守，但如果敌人数量远远超过您，也很难攻击。最终结果实际上是大小和其他因素的综合作用。	display_mode:tooltip
 Shows which planets are more valuable in terms of how many Asteroid Mining Powerplants are present.  You will want to strongly consider using economy-focused command stations on those with high counts.  Six is considered the average baseline count for asteroid counts at a planet.  Shows the same icons as the Normal view.	显示哪些行星在小行星采矿发电厂数量方面更有价值。您会强烈考虑在数量较多的行星上使用以经济为重点的指挥站。六被认为是一个行星上小行星数量的平均基线计数。显示的图标与正常视图相同。	display_mode:tooltip
 Shows which planets are more valuable in terms of how many Metal Harvester spots are present.  More metal harvesters means more metal income regardless of what kind of command station you put there.  Six is considered the average baseline count for metal harvester counts at a planet.  Shows the same icons as the Normal view.	显示哪些行星在金属采集器点位数量方面更有价值。无论您在那里放置哪种指挥站，更多的金属采集器意味着更多的金属收入。六被认为是一个行星上金属采集器数量的平均基线计数。显示的图标与正常视图相同。	display_mode:tooltip
@@ -14557,13 +14557,13 @@ Structures for building defense focused structures.	用于建造防御型建筑�
 Structures for building new ships.	用于建造新舰船的建筑。	build_category:description
 Structures for building up your Fallen Spire city - more unlock with each city level all the way to 7.	用于建设堕落尖塔之城的建筑 - 随着城市等级提升至7级，会解锁更多建筑。	build_category:description
 Structures for building up your Necromancer Necropolis.	用于建设你的死灵法师墓地的建筑。	build_category:description
-Structures for building up your Spire city - more unlock with each city level all the way to 7.	建筑 for building up your 尖塔 city - more unlock with each city level all the way to 7.	build_category:description
+Structures for building up your Spire city - more unlock with each city level all the way to 7.	用于建设尖塔城市的建筑——城市每升一级都会解锁更多建筑，直至 7 级。	build_category:description
 Structures for improving your mummies.	用于强化你的木乃伊的建筑。	build_category:description
 Structures for improving your skeletons.	用于强化你的骷髅的建筑。	build_category:description
 Structures for improving your wights.	用于强化你的幽灵战士的建筑。	build_category:description
 Structures related to the Swarm.	与蜂群相关的建筑。	build_category:description
 Structures that benefit all of a planets local space. Granted by Reclaimers research and development.	使行星所有局部空间受益的结构。由回收者研发授予。	build_category:description
-Structures that will upgrade your Stronghold to grant new ship classes.	建筑 that will upgrade your 要塞 to grant new ship classes.	build_category:description
+Structures that will upgrade your Stronghold to grant new ship classes.	可升级你的要塞并解锁新舰船类型的建筑。	build_category:description
 Studying the Tank Devourer's armor allows for a new approach to structuring our ships: Dimension-reactive armor, when incoming damage reaches a certain threshold, self-distorts into another dimension takes the bullet with it, sacrificing itself for the rest of the ship. In return a Tremor Fusion Bomb strikes armor plates to resonate with them, the more armor the worse, inflicting vibrational damage to the hull below.	研究坦克吞噬者的装甲使我们能够采用一种新的单位结构方法：维度反应装甲，当 incoming 伤害达到一定阈值时，会自行扭曲进入另一个维度，带着子弹一起，为单位其余部分牺牲自己。作为回报，震颤聚变炸弹会打击装甲板并与之共振，装甲越多效果越差，对下方的船体造成振动伤害。	entity:description
 Stunner	眩晕器	system:display_name
 Stunning Finale	眩晕终曲	system:display_name
@@ -17197,37 +17197,37 @@ Unlocks Spectral Wights	解锁幽灵般的幽灵	record:display_name
 Unlocks Spectres	解锁幽灵	record:display_name
 Unlocks Vengeful Wights	解锁复仇幽灵	record:display_name
 Unlocks Withered Mummies	解锁枯萎木乃伊	record:display_name
-Unlocks the base variant and upgrades of the Acidic Light Corvette.	Unlocks the base variant and upgrades of the 酸性轻型护卫舰.	marauder_tech:description
-Unlocks the base variant and upgrades of the Adaptor Turret.	Unlocks the base variant and upgrades of the 适配者 炮塔.	marauder_tech:description
-Unlocks the base variant and upgrades of the Amplifier Battleship.	Unlocks the base variant and upgrades of the 放大器 战列舰.	marauder_tech:description
-Unlocks the base variant and upgrades of the Beam Dreadnought.	Unlocks the base variant and upgrades of the 光束 无畏舰.	marauder_tech:description
-Unlocks the base variant and upgrades of the Beam Sniper Turret.	Unlocks the base variant and upgrades of the 光束 狙击手 炮塔.	marauder_tech:description
-Unlocks the base variant and upgrades of the Blockade Station.	Unlocks the base variant and upgrades of the 封锁 站.	marauder_tech:description
-Unlocks the base variant and upgrades of the Bulk Heavy Frigate.	Unlocks the base variant and upgrades of the 堡垒重型护卫舰.	marauder_tech:description
-Unlocks the base variant and upgrades of the Coil Beam Turret.	Unlocks the base variant and upgrades of the 线圈 光束 炮塔.	marauder_tech:description
-Unlocks the base variant and upgrades of the Corrosive Turret.	Unlocks the base variant and upgrades of the 腐蚀 炮塔.	marauder_tech:description
-Unlocks the base variant and upgrades of the Disrupter Corvette.	Unlocks the base variant and upgrades of the 干扰者护卫舰.	marauder_tech:description
-Unlocks the base variant and upgrades of the Drone Battleship.	Unlocks the base variant and upgrades of the 无人机 战列舰.	marauder_tech:description
-Unlocks the base variant and upgrades of the Forceshield.	Unlocks the base variant and upgrades of the 力场盾.	marauder_tech:description
-Unlocks the base variant and upgrades of the Goo Minefield.	Unlocks the base variant and upgrades of the 粘液 Minefield.	marauder_tech:description
-Unlocks the base variant and upgrades of the Hunter Fighter.	Unlocks the base variant and upgrades of the 猎人 战斗机.	marauder_tech:description
-Unlocks the base variant and upgrades of the Ionosphere Raider.	Unlocks the base variant and upgrades of the 电离层 突击者.	marauder_tech:description
-Unlocks the base variant and upgrades of the Lightshow Cruiser.	Unlocks the base variant and upgrades of the 光秀巡洋舰.	marauder_tech:description
-Unlocks the base variant and upgrades of the Mine Destroyer.	Unlocks the base variant and upgrades of the Mine 驱逐舰.	marauder_tech:description
-Unlocks the base variant and upgrades of the Phase Cannon Turret.	Unlocks the base variant and upgrades of the 相位 加农炮 炮塔.	marauder_tech:description
-Unlocks the base variant and upgrades of the Rampage Frigate.	Unlocks the base variant and upgrades of the 狂怒护卫舰.	marauder_tech:description
-Unlocks the base variant and upgrades of the Tachyon Raider.	Unlocks the base variant and upgrades of the 快子 突击者.	marauder_tech:description
-Unlocks the base variant and upgrades of the Torpedo Bomber.	Unlocks the base variant and upgrades of the 鱼雷轰炸机.	marauder_tech:description
-Unlocks the base variant and upgrades of the Torpedo Submarine.	Unlocks the base variant and upgrades of the 鱼雷 潜艇.	marauder_tech:description
-Unlocks the upgrades of the Adaptor Raider.	Unlocks the upgrades of the 适配者 突击者.	marauder_tech:description
-Unlocks the upgrades of the Breach Torpedo Turret.	Unlocks the upgrades of the 突破 鱼雷 炮塔.	marauder_tech:description
-Unlocks the upgrades of the Chain Minefield.	Unlocks the upgrades of the 链式 Minefield.	marauder_tech:description
-Unlocks the upgrades of the Consumer Turret.	Unlocks the upgrades of the 消耗者 炮塔.	marauder_tech:description
-Unlocks the upgrades of the Light Raider.	Unlocks the upgrades of the Light 突击者.	marauder_tech:description
-Unlocks the upgrades of the MSting Light Frigate.	Unlocks the upgrades of the M螫刺轻型护卫舰.	marauder_tech:description
-Unlocks the upgrades of the Marauder Capital.	Unlocks the upgrades of the 掠夺者 首都.	marauder_tech:description
-Unlocks the upgrades of the Mortar Heavy Corvette.	Unlocks the upgrades of the 迫击炮重型护卫舰.	marauder_tech:description
-Unlocks the upgrades of the Needle Interceptor.	Unlocks the upgrades of the 飞针拦截机.	marauder_tech:description
+Unlocks the base variant and upgrades of the Acidic Light Corvette.	解锁 酸性轻型护卫舰 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Adaptor Turret.	解锁 适配者炮塔 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Amplifier Battleship.	解锁 放大器战列舰 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Beam Dreadnought.	解锁 光束无畏舰 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Beam Sniper Turret.	解锁 光束狙击手炮塔 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Blockade Station.	解锁 封锁站 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Bulk Heavy Frigate.	解锁 堡垒重型护卫舰 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Coil Beam Turret.	解锁 线圈光束炮塔 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Corrosive Turret.	解锁 腐蚀炮塔 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Disrupter Corvette.	解锁 干扰者护卫舰 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Drone Battleship.	解锁 无人机战列舰 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Forceshield.	解锁 力场盾 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Goo Minefield.	解锁 粘液雷区 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Hunter Fighter.	解锁 猎人战斗机 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Ionosphere Raider.	解锁 电离层突击者 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Lightshow Cruiser.	解锁 光秀巡洋舰 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Mine Destroyer.	解锁 地雷驱逐舰 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Phase Cannon Turret.	解锁 相位加农炮炮塔 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Rampage Frigate.	解锁 狂怒护卫舰 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Tachyon Raider.	解锁 快子突击者 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Torpedo Bomber.	解锁 鱼雷轰炸机 的基础型号及升级。	marauder_tech:description
+Unlocks the base variant and upgrades of the Torpedo Submarine.	解锁 鱼雷潜艇 的基础型号及升级。	marauder_tech:description
+Unlocks the upgrades of the Adaptor Raider.	解锁 适配者突击者 的升级。	marauder_tech:description
+Unlocks the upgrades of the Breach Torpedo Turret.	解锁 突破鱼雷炮塔 的升级。	marauder_tech:description
+Unlocks the upgrades of the Chain Minefield.	解锁 链式雷区 的升级。	marauder_tech:description
+Unlocks the upgrades of the Consumer Turret.	解锁 消耗者炮塔 的升级。	marauder_tech:description
+Unlocks the upgrades of the Light Raider.	解锁 轻型突击者 的升级。	marauder_tech:description
+Unlocks the upgrades of the MSting Light Frigate.	解锁 M螫刺轻型护卫舰 的升级。	marauder_tech:description
+Unlocks the upgrades of the Marauder Capital.	解锁 掠夺者首都 的升级。	marauder_tech:description
+Unlocks the upgrades of the Mortar Heavy Corvette.	解锁 迫击炮重型护卫舰 的升级。	marauder_tech:description
+Unlocks the upgrades of the Needle Interceptor.	解锁 飞针拦截机 的升级。	marauder_tech:description
 Unmanned and automated bomb that detonates on impact, destroying itself to paralyse and inflict zombification while releasing highly damaging submunitions.	无人自动炸弹，撞击时引爆，自我摧毁以造成麻痹和僵尸化，同时释放高伤害子母弹。	entity:description
 Unmanned automated bomb that detonates on impact, destroying itself and dealing damage to multiple enemies in an area.	无人自动炸弹，撞击时引爆，自毁并对区域内的多个敌人造成伤害。	entity:description
 Unmanned automated bomb that detonates on impact, destroying itself and dealing damage to multiple enemies in an area.	自动无人炸弹，撞击时引爆，摧毁自身并对范围内多个敌人造成伤害。	entity:description
@@ -17298,10 +17298,14 @@ Upgrades all bubble forcefields that you are able to build at your various comma
 Upgrades all bubble forcefields that you are able to build at your various command stations.  Also improves mobile bubble forcefield generators (Forcefield Frigates, etc).	升级您可以在各种指挥站建造的所有球形力场护盾。同时也改进移动式球形力场护盾发生器（力场护盾护卫舰等）。	item:description
 Upgrades any battlestations or citadels you may have or acquire.  These structures allow you to build extra defensive turrets, mines, etc on either your own planets or as a 'beachhead' on enemy planets.	升级你可能拥有或获得的任何机动平台或要塞。这些结构允许你在自己的行星或敌人的行星上作为'滩头阵地'建造额外的防御炮塔、地雷等。	item:description
 Upgrades the effectiveness and durability of the engineers that you can build from command station or from certain mobile factories.  Once engineers reach mark 3, they also become cloaked, which is incredibly super-duper useful if you are using engineers in dangerous areas.	提升从指挥站或某些移动工厂建造的工程师的效率和耐久性。工程师达到3级后还会获得隐形能力，在危险区域使用工程师时极其有用。	item:description
-Upgrades the mark levels of all centerpieces. Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	升级所有核心单位的等级。 Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\r\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	marauder_tech:description
-Upgrades the mark levels of all defenses. Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	升级所有防御的等级。 Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\r\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	marauder_tech:description
-Upgrades the mark levels of all economy units. Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	升级所有经济单位的等级。 Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\r\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	marauder_tech:description
-Upgrades the mark levels of all fleet ships. Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	升级所有舰队单位的等级。 Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\r\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	marauder_tech:description
+Upgrades the mark levels of all centerpieces. Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	升级所有核心单位的等级。 初始为 1，每次升级使新生成舰船的初始标记等级有 25% 的概率比自然阈值高 1（例如标记等级 1.25 表示单位以标记等级 1 生成的概率为 75%，以标记等级 2 生成的概率为 25%）。
+当达到新阈值时，所有现有的较低标记等级单位都可升级到该阈值。	marauder_tech:description
+Upgrades the mark levels of all defenses. Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	升级所有防御单位的等级。 初始为 1，每次升级使新生成舰船的初始标记等级有 25% 的概率比自然阈值高 1（例如标记等级 1.25 表示单位以标记等级 1 生成的概率为 75%，以标记等级 2 生成的概率为 25%）。
+当达到新阈值时，所有现有的较低标记等级单位都可升级到该阈值。	marauder_tech:description
+Upgrades the mark levels of all economy units. Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	升级所有经济单位的等级。 初始为 1，每次升级使新生成舰船的初始标记等级有 25% 的概率比自然阈值高 1（例如标记等级 1.25 表示单位以标记等级 1 生成的概率为 75%，以标记等级 2 生成的概率为 25%）。
+当达到新阈值时，所有现有的较低标记等级单位都可升级到该阈值。	marauder_tech:description
+Upgrades the mark levels of all fleet ships. Starts at 1, each upgrade add a 25% for the starting mark level of newly spawned ships to be 1 greater than the natural number threshold (i.e. a mark level of 1.25 means that there's a 75% chance for the unit to spawn at mark level 1, and 25% chance of spawning at mark level 2').\nWhen it reaches a new threshold all existing units of lower mark can be upgraded to the threshold.	升级所有舰队单位的等级。 初始为 1，每次升级使新生成舰船的初始标记等级有 25% 的概率比自然阈值高 1（例如标记等级 1.25 表示单位以标记等级 1 生成的概率为 75%，以标记等级 2 生成的概率为 25%）。
+当达到新阈值时，所有现有的较低标记等级单位都可升级到该阈值。	marauder_tech:description
 Uriel	乌列尔	entity:display_name
 Uriel	乌列尔	entity:display_name_for_sidebar
 Use Battlestations or Citadels for Beachheads	使用战斗空间站或堡垒建立滩头阵地	tip:display_name
