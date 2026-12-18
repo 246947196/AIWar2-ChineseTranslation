@@ -258,13 +258,20 @@ foreach ($asmName in @("ArcenAIW2Core", "ArcenUniversal", "ArcenAIW2Visualizatio
     }
 }
 
-# Deploy I18NFont4UnityGame plugin
+# Deploy I18NFont4UnityGame plugin（已停用：与 FontMetricsFix/WorldTMPFontPatch 争抢同一个
+# mi_sans 字体包，LoadFont 失败后其 TMPFontPatch 对每个 UI 预制体都抛 NullReferenceException，
+# 启动时刷数百条红色错误；字体替换现由 WorldTMPFontPatch 负责，这里只保留素材并强制禁用）
 Write-Host ""
 Write-Host "Deploying I18NFont4UnityGame plugin..." -ForegroundColor Yellow
-New-Item -ItemType Directory -Path "$gameDir\BepInEx\plugins\I18NFont4UnityGame" -Force | Out-Null
-Copy-Item "$translationDir\BepInEx\plugins\I18NFont4UnityGame\I18NFont4UnityGame.dll" "$gameDir\BepInEx\plugins\I18NFont4UnityGame\" -Force
-Copy-Item "$translationDir\BepInEx\plugins\I18NFont4UnityGame\sarasa_gothic" "$gameDir\BepInEx\plugins\I18NFont4UnityGame\" -Force -Recurse
-Write-Host "I18NFont4UnityGame plugin deployed" -ForegroundColor Green
+$fontPluginDir = "$gameDir\BepInEx\plugins\I18NFont4UnityGame"
+New-Item -ItemType Directory -Path $fontPluginDir -Force | Out-Null
+Copy-Item "$translationDir\BepInEx\plugins\I18NFont4UnityGame\sarasa_gothic" $fontPluginDir -Force -Recurse
+$fontPluginDll = Join-Path $fontPluginDir "I18NFont4UnityGame.dll"
+if (Test-Path $fontPluginDll) {
+    Move-Item -LiteralPath $fontPluginDll -Destination "$fontPluginDll.disabled" -Force
+    Write-Host "  已禁用: I18NFont4UnityGame.dll -> .disabled（避免启动时刷 NullReferenceException）" -ForegroundColor Gray
+}
+Write-Host "I18NFont4UnityGame plugin disabled (font bundle kept for WorldTMPFontPatch)" -ForegroundColor Green
 
 # Deploy translation XML files
 Write-Host ""
