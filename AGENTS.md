@@ -1456,3 +1456,11 @@ ldstr 池）+ 译法冲突 1（空串键）。这 5 条属 `audit\` 里的历史
 - 现象：启动后控制台连续刷 500+ 条红色 `NullReferenceException: xiaoye97.I18NFont4UnityGame.TMPFontPatch`（上一版 12-12 其实也有 1041 条，非新插件引起）。
 - 根因：`I18NFont4UnityGame.LoadFont` 要从 `plugins\I18NFont4UnityGame\mi_sans` 加载 AssetBundle，但同内容包已被 FontMetricsFix/WorldTMPFontPatch 加载，`LoadFromFile` 返回 null（`can't be loaded because another AssetBundle with the same files is already loaded`），其字体字段为空后每个 UI 预制体 `OnEnable` 都抛 NRE。字体替换本来就由 WorldTMPFontPatch 接管，这个插件是纯副作用。
 - 处置：游戏目录里把 `BepInEx\plugins\I18NFont4UnityGame\I18NFont4UnityGame.dll` 改名为 `.dll.disabled`；`deploy.ps1` 该段改为只拷 `sarasa_gothic` 素材并把旧 dll 强制改名禁用。`mi_sans` 字体包保留（WorldTMPFontPatch 复用）。
+
+## 清掉启动时剩余红字（2026-12-18）
+
+- 禁用 I18NFont 后还剩 6 条红色 Unity 错误，全部来自 `WorldTMPFontPatch.EnsureFonts` 自己：
+  1 条 `The AssetBundle '...I18NFont4UnityGame\mi_sans' can't be loaded because another AssetBundle with the same files is already loaded.`（先调 LoadFromFile 才去复用已加载包）；
+  5 条 `Texture must have width greater than 0.`（5 组 `TMP_FontAsset.CreateFontAsset` 运行时重建试验在 Unity 6 上全失败并抛异常）。
+- 已改：先遍历 `AssetBundle.GetAllLoadedAssetBundles()` 复用已加载的 `mi_sans`，找不到才 `LoadFromFile`；删掉 5 组运行时重建试验，直接加载包内 `mi_sans SDF`。
+- 注意：游戏运行时 `BepInEx\plugins\ChineseTranslation\WorldTMPFontPatch.dll` 被锁，需退出游戏后再覆盖。
