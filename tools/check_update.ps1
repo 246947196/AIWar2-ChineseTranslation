@@ -9,8 +9,9 @@ param(
     [switch]$force
 )
 
-$translationDir = $PSScriptRoot
-$gameDir = Split-Path $PSScriptRoot -Parent
+# 脚本位于 tools/ 下：项目根 = tools 的上一级，游戏根 = 项目根的上一级
+$translationDir = Split-Path $PSScriptRoot -Parent
+$gameDir = Split-Path $translationDir -Parent
 $snapshotFile = Join-Path $translationDir "translation_snapshot.json"
 $configDir = Join-Path $gameDir "GameData\Configuration"
 $codeExtDir = Join-Path $gameDir "CodeExternal"

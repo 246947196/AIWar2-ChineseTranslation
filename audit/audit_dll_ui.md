@@ -1089,4 +1089,35 @@ Total strength decrease of all ` → `
 
 **验证**：用户实机运行、进图游玩确认全部显示正常，无粘连、无报错、中文正常。这是 6.015 下效果最好的一版。
 
+## 二十一、6.016 GeneralFixes 更新整轮重打（2026-12-18）
+
+**版本变更**：6015_WormholeNameFix → **6016_GeneralFixes**（原版 release_date_text `December 14th, 2026`，构建时自动转 `2026年12月14日`）；Steam build 27393630，12-15 10:26 落盘，更新写入 775 个文件。
+
+**6.016 原版改动（对照 6.015 原版备份 zip）**：XML 仅 5 个文件有内容变化——`KDL_Ships_FleetShips.xml` 与 `XMLMods\DysonSidekick\GameEntity\DS_Drones.xml` 增 `drone_not_from_design_template="true"`；`KDL_Ships_LargeScary.xml` 增 `visuals_scale_multiplier="75"`；`KDL_GameVersions.xml` 增 6016 条目；`TextVarMaps_Vanilla.xml` 模板 `backspace`→`title`、`indent=3.6em`、`space=-0.2em`（非显示属性，不走 TM）。**无新增玩家可见文本**。
+
+**6.016 原版基线哈希（SHA-256 前 16）**：
+
+| DLL / 资源 | 字节 | SHA-256 前 16 |
+|---|---|---|
+| `AIWar2_Data\Managed\ArcenAIW2Core.dll` | 2,012,672 | `D688EA28550BBFB1` |
+| `AIWar2_Data\Managed\ArcenUniversal.dll` | 1,241,600 | `6DC01BBB20D5AFE2` |
+| `AIWar2_Data\Managed\ArcenAIW2Visualization.dll` | 193,536 | `0F2913D885EC96B9` |
+| `GameData\ModdableLogicDLLs\AIWarExternalCode.dll` | 4,570,112 | `F40F02F77C3608D0` |
+| `GameData\ModdableLogicDLLs\AIWarExternalDeepProcessingCode.dll` | 2,060,288 | `56758177763EF7BD` |
+| `GameData\ModdableLogicDLLs\AIWarExternalVisualizationCode.dll` | 320,000 | `223BEB03F1FCF76F` |
+| `AssetBundles_Win\arcenui` | 221,889,056 | `846035130CA988F9`（12-12 14:01，6.016 未变） |
+
+**残留中文文件的处理**：Steam 更新只覆盖了 627/633 个已部署 XML；剩下 6 个 6.015 部署的中文文件（`XMLMods\DysonSidekick\TechUpgrade\SpireSidekick_Techs.xml`、`XMLMods\MacrophageHistiocytes\...\MacrophageHistiocytes.xml`、`XMLMods\Poi\DeathEffectType\Poi_DeathEffects.xml`、`XMLMods\Reclaimers\ShipClassData\CLAIM_ShipClass.xml`、`Expansions\2_Zenith_Onslaught\...\Z_Fleets.xml`、`Expansions\3_The_Neinzul_Abyss\...\NA_ObjectiveCategories.xml`，时间戳仍是 12-12 16:06）Steam 未动（6.016 没改这些文件）。先按 6.015 原版备份 `_backup\game_20261212_151120.zip` 把这 6 个恢复为英文，再 `localize_xml.py build` → **633 文件 / 替换 23,330 处 / 未命中 0 / 保留英文 983 / 新增选项显示名 3 / 日期转中文 889 / 自检 0 失败**。
+
+**工具链修复**：
+- `tools/check_update.ps1` 移到 `tools/` 后 `$translationDir=$PSScriptRoot` / `$gameDir=Split-Path $PSScriptRoot -Parent` 差了一级，`KDL_GameVersions.xml` 找不到直接报错。已改为 `$translationDir=Split-Path $PSScriptRoot -Parent`、`$gameDir=Split-Path $translationDir -Parent`。
+- 快照要用 **Windows PowerShell 5.1**（`powershell.exe`）跑：pwsh 7 下 `JavaScriptSerializer` 报 `System.Web.UI.WebResourceAttribute` 加载失败，arcenui 字符串数会记成 0。快照 `game_version` 5.825 → **6.16**（XML 189 文件 / 368 串、DLL 源码 824 文件、核心 DLL 3、arcenui 266 串）。`.cs` 字面量统计的 `[linq.Enumerable]::Sum` 报错仍在（只影响打印，不影响快照）。
+- `tools/ilpatch/verify_patch.py` 原来硬编码 `bin/Release/net8.0/ilpatch.exe`（目录为空），加回退到 `bin/ilpatch.exe`。
+
+**外部 DLL**：`python tools\patch_external_dlls.py --refresh-base` 一次通过，`patch-code` 全部命中（Ext 8 field / 17 literal，Deep 2 field / 5 literal）。产物：`9BB15347BBD1DC52`（4,183,552 B，含中文 6,178）、`E04B610DCBBFCF9F`（2,040,832 B，204）、`0E8445958A85AAAE`（309,248 B，111）；`external_base.json` 已更新。
+
+**核心 DLL**：新原版 → `dump-ldstr`/`extract` → `merge_all.py --force` → `ilpatch patch` → `verify_patch.py`：Core `E20754088D4E2193`（1,978,368 B，794/794 applied）、Universal `48438675470216EB`（1,228,288 B，162/162）、Visualization `6CA4BFB4F63F2E19`（192,512 B，12/12），三份 **0 pending / 0 missing**。注意：ilpatch 写目标遇到占用会落旁路 `<asm>.new.dll`，必须手工覆盖（本轮三份都走了旁路，已覆盖）。
+
+**部署**：`deploy.ps1 -Force`；自动备份 `_backup\game_20261218_214247.zip`（3,268 文件 / 169.6 MB → 55.3 MB）；XML 校验 809 个 0 失败；Version OK baseline 6.16 = game 6.16；Config 174 + 扩展 128 + XMLMods 331 个 XML、QuickStarts2 95+4 tooltip、TotalConversions 3 文件、8 个 DLL；部署后仓库与游戏侧 8 份 DLL 哈希全部一致；游戏目录中文文件 740 个。arcenui 汉化包（11-02 构建）未重打。**本轮未启动游戏**，主菜单/进图渲染待实机确认。仓库 `DLLBin\*.bak`、`PatchedAssemblies\*.bak` 已清理。
+
 

@@ -20,6 +20,8 @@ def main():
             sys.exit(1)
 
     ilpatch = os.path.join(os.path.dirname(__file__), "bin", "Release", "net8.0", "ilpatch.exe")
+    if not os.path.exists(ilpatch):
+        ilpatch = os.path.join(os.path.dirname(__file__), "bin", "ilpatch.exe")
 
     # Get ALL unique ldstr from DLL via dump-ldstr (clean JSON, no fragmentation)
     tmp = os.path.join(tempfile.gettempdir(), "verify_all_ldstr.json")

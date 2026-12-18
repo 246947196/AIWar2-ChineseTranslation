@@ -1423,3 +1423,17 @@ ldstr 池）+ 译法冲突 1（空串键）。这 5 条属 `audit\` 里的历史
 - 数字/英文粘连（`1,0Ø`）只剩下一条真路子：**离线重做 SDF 资产**（用 Unity 6 的 TMP 烘焙出
   正确 advance 的 `mi_sans SDF`，替换 `I18NFont4UnityGame\mi_sans` 里的 TMP_FontAsset）。
   运行时这条路已被上面的 Alpha8 事实堵死。
+
+## 6.016 GeneralFixes 更新重打（2026-12-18）
+
+详见 `audit\audit_dll_ui.md` 第二十一节。要点：
+
+- 6.016 无新增可见文本（XML 缺口 0，633 文件 / 23,330 处），只重打 DLL。
+- Steam 更新后 6 个未改动的中文 XML 残留（SpireSidekick_Techs / MacrophageHistiocytes /
+  Poi_DeathEffects / CLAIM_ShipClass / Z_Fleets / NA_ObjectiveCategories）需先从
+  `_backup\game_20261212_151120.zip` 恢复英文再 `localize_xml.py build`，否则只出 627 个文件。
+- `tools\check_update.ps1` 路径推导已修（脚本在 tools\ 下取父级/祖父级）；快照必须用
+  Windows PowerShell 5.1 跑（pwsh 7 的 JavaScriptSerializer 读不了 arcenui_translations.json）。
+- `verify_patch.py` 增加 `bin\ilpatch.exe` 回退路径；ilpatch 落 `<asm>.new.dll` 时须手工覆盖。
+- 6.016 产物哈希：Core `E2075408` / Universal `48438675` / Viz `6CA4BFB4`；
+  External `9BB15347` / Deep `E04B610D` / ExtViz `0E844595`；基线 `external_base.json` 已更新。

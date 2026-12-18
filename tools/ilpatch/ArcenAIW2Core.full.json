@@ -3926,6 +3926,7 @@
   "' but none of those exist!",
   "DumpBalanceStatsToCSV-referenceDataBufferCSV",
   "DumpBalanceStatsToCSV-strengthDataBuffer",
+  "Info: stopped the GameEntityReferenceData.csv dump for a reload.",
   "Info: will dump ",
   " rows for GameEntityReferenceData.csv and GameEntityStrengthList.txt.",
   "GameEntityReferenceData.csv",

@@ -1448,6 +1448,7 @@
   "Tag: ": "标签：",
   "Error:GetRandomRowWithTag called with '": "",
   "' but none of those exist!": "",
+  "Info: stopped the GameEntityReferenceData.csv dump for a reload.": "",
   "Info: will dump ": "",
   " rows for GameEntityReferenceData.csv and GameEntityStrengthList.txt.": "",
   "GameEntityReferenceData.csv": "",
