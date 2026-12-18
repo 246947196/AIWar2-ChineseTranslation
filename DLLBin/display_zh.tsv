@@ -1,0 +1,8 @@
+# display_zh.tsv —— 显示层整句模板表（RuntimeZh）
+# 格式：原句<TAB>译文
+#   原句列可以含 {d} 作为数字槽位（匹配 -?12,345 / 0.5 / 25%）；不含 {d} 就是精确整串替换。
+#   译文列用 {0} {1} ... 按槽位出现顺序回填。
+#   换行写作 \n，制表符写作 \t；# 开头为注释。
+# 数据来源：玩一局后把 captured_en.tsv 里“半中文半英文/整句英文”的渲染串整理到这里。
+# 示例（不要取消注释，文本不真实）：
+# ATTACK BONUS: If target armor >= {d}mm, then the above weapon does <color=#ffdf72>3x</color> damage to the target's hull (assuming shields are down).  	攻击加成：若目标装甲 ≥ {0}mm，则上述武器对目标船体造成 <color=#ffdf72>3x</color> 伤害（假设护盾已失效）。

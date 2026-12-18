@@ -34,6 +34,7 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         PatchCharMapping.Ensure();
         Harmony.CreateAndPatchAll(typeof(WorldTMPFontPatchPlugin));
         TextCapture.Init();
+        RuntimeZh.Init();
         EnsureFonts();
     }
 
@@ -43,6 +44,9 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
     }
 
     private float _nextCaptureFlush;
+    private float _nextDamageModifierTry;
+    private int _damageModifierTries;
+    private bool _damageModifierReady;
 
     private void Update()
     {
@@ -51,6 +55,21 @@ public class WorldTMPFontPatchPlugin : BaseUnityPlugin
         {
             _nextCaptureFlush = Time.unscaledTime + 15f;
             TextCapture.Flush();
+        }
+
+        // AIWarExternalCode 由游戏稍后加载，等它出现后再挂伤害修正转写
+        if (!_damageModifierReady && _damageModifierTries < 15 && Time.unscaledTime >= _nextDamageModifierTry)
+        {
+            _nextDamageModifierTry = Time.unscaledTime + 2f;
+            _damageModifierTries++;
+            try
+            {
+                if (Type.GetType("Arcen.AIW2.External.Window_PrototypeInGameHoverEntityInfo, AIWarExternalCode") != null)
+                {
+                    if (DamageModifierZh.Init()) _damageModifierReady = true;
+                }
+            }
+            catch { }
         }
     }
 

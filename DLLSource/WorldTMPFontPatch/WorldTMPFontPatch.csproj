@@ -77,6 +77,14 @@
       <HintPath>..\..\..\AIWar2_Data\Managed\ArcenUniversal.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="ArcenAIW2Core">
+      <HintPath>..\..\..\AIWar2_Data\Managed\ArcenAIW2Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="AIWarExternalCode">
+      <HintPath>..\..\..\GameData\ModdableLogicDLLs\AIWarExternalCode.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <!-- Unity 6 的托管程序集按 netstandard 2.1 编译；net472 工程必须引用该门面，否则 CS0012 -->
     <Reference Include="netstandard">
       <HintPath>..\..\..\AIWar2_Data\Managed\netstandard.dll</HintPath>
@@ -95,6 +103,8 @@
     <Compile Include="src\WorldTMPFontPatchPlugin.cs" />
     <Compile Include="src\PatchCharMapping.cs" />
     <Compile Include="src\TextCapture.cs" />
+    <Compile Include="src\RuntimeZh.cs" />
+    <Compile Include="src\DamageModifierZh.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

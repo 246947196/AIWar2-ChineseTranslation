@@ -1437,3 +1437,16 @@ ldstr 池）+ 译法冲突 1（空串键）。这 5 条属 `audit\` 里的历史
 - `verify_patch.py` 增加 `bin\ilpatch.exe` 回退路径；ilpatch 落 `<asm>.new.dll` 时须手工覆盖。
 - 6.016 产物哈希：Core `E2075408` / Universal `48438675` / Viz `6CA4BFB4`；
   External `9BB15347` / Deep `E04B610D` / ExtViz `0E844595`；基线 `external_base.json` 已更新。
+
+## 碎片字符串路线落地：显示层整句模板 + 伤害修正转写（2026-12-18）
+
+用户反馈“碎片拼接怪句”后落地两条路线，已部署（待实测回收 captured_en.tsv）：
+
+- **WorldTMPFontPatch 插件 v2**（`DLLBin\WorldTMPFontPatch.dll` 重编 40 KB，哈希 `39DC26F5`）：
+  - `src\TextCapture.cs` v2：不再滤掉含中文的串，凡含 2+ 连续拉丁字母的渲染串全采；按文本去重累加，启动读回旧 `captured_en.tsv` 合并，不再覆盖；caller 取 3 帧并带 `obj=对象名`。
+  - `src\RuntimeZh.cs`：激活为显示层整句模板引擎，读 `BepInEx\plugins\ChineseTranslation\display_zh.tsv`（原句<TAB>译文）。英文列 `{d}` 为数字槽位（可匹配 `-?12,345/0.5/25%`），中文列 `{0}{1}` 按槽位回填；精确整串优先，其次模板（字面量长者优先），整串不中再逐行匹配；对 `TMP_Text.set_text` / `UI.Text.set_text` 做 Harmony prefix 改 `ref string value` 并带缓存。
+  - `src\DamageModifierZh.cs`：路线B试点。Harmony prefix 重写 `Window_PrototypeInGameHoverEntityInfo.WriteDamageModifierData` 与 `DamageModifierText.AddCompactLine`，覆盖 BasedOn / ComparisonType / AppliesTo / MultiplesOf / MaxMultiplier 全分支；未知枚举或异常返回 true 走原版英文。AIWarExternalCode 运行时才加载，故由插件 `Update()` 每 2 秒轮询、最多 15 次后挂载。
+  - csproj 新增 Compile：`src\RuntimeZh.cs`、`src\DamageModifierZh.cs`；新增引用 `AIWar2_Data\Managed\ArcenAIW2Core.dll` 与 `GameData\ModdableLogicDLLs\AIWarExternalCode.dll`（Private=False）。
+  - 编译：框架 MSBuild + `/p:CscToolPath=...roslyn412\tasks\net472`，改源后先清 `obj`/`bin`。
+- `deploy.ps1` 新增拷贝 `DLLBin\display_zh.tsv` 到插件目录；`DLLBin\*.dll` 被 .gitignore 忽略，二进制需另行备份。
+- 待回收：用户实测后取 `BepInEx\plugins\ChineseTranslation\captured_en.tsv`（含半中半英与整句英文），筛选整理进 `display_zh.tsv`。

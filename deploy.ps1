@@ -566,6 +566,14 @@ if (Test-Path $optionDisplayMap) {
     Write-Host "  option_display_zh.tsv not found in DLLBin, skipping" -ForegroundColor DarkYellow
 }
 
+$displayZhMap = Join-Path $translationDir "DLLBin\display_zh.tsv"
+if (Test-Path $displayZhMap) {
+    Copy-Item $displayZhMap "$pluginDir\" -Force
+    Write-Host "  Deployed: display_zh.tsv ($([math]::Round((Get-Item $displayZhMap).Length/1KB)) KB)" -ForegroundColor Gray
+} else {
+    Write-Host "  display_zh.tsv not found in DLLBin, skipping" -ForegroundColor DarkYellow
+}
+
 # Deploy extracted TTF font for WorldTMPFontPatch
 $ttfSrc = Join-Path $translationDir "tools\mi_sans.ttf"
 $ttfDst = "$pluginDir\mi_sans.ttf"
